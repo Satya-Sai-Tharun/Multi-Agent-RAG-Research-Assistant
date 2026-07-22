@@ -3,6 +3,8 @@
 A fully **local**, production-grade **Multi-Agent RAG (Retrieval-Augmented Generation)** system.  
 Upload PDFs or provide URLs — then ask complex research questions with **cited, grounded answers** powered entirely by local LLMs via [Ollama](https://ollama.com).
 
+> **This repo is mid-migration.** Everything below describes the running Ollama-only prototype. A target multi-tenant architecture with a swappable LLM provider layer (Ollama, **LM Studio**, OpenAI) is being built under `backend/app/` — see [`ARCHITECTURE.md`](./ARCHITECTURE.md) and [`ROADMAP.md`](./ROADMAP.md). It isn't wired into the running server yet.
+
 ---
 
 ## 🏗️ Architecture

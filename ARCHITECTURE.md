@@ -149,7 +149,7 @@ backend/app/
 │   ├── planner.py    retriever.py    reranker.py
 │   ├── synthesizer.py         verifier.py
 ├── providers/
-│   ├── llm/                   # ✅ base · ollama · openai · registry (+caching)
+│   ├── llm/                   # ✅ base · ollama · lmstudio · openai · registry (+caching)
 │   ├── embeddings/            # ✅ base · ollama · registry
 │   └── storage/               # ✅ base · local · registry
 ├── repositories/
