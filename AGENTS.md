@@ -143,7 +143,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt     # requirements.txt + pytest/ruff/mypy
 cp .env.example .env                    # then fill in
 uvicorn app.main:app --reload           # target entrypoint
-ruff check . && mypy app/
+ruff check app tests && mypy app        # same commands CI runs, see .github/workflows/ci.yml
 
 # Frontend
 cd frontend

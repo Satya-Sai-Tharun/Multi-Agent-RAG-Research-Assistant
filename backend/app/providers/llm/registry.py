@@ -7,7 +7,7 @@ Composition happens here and only here:
 from __future__ import annotations
 
 import hashlib
-from typing import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Callable
 
 from cachetools import TTLCache
 

@@ -2,9 +2,9 @@
 Backend test suite — basic smoke tests for agents and API endpoints.
 Run with: pytest backend/tests/ -v
 """
-import pytest
 from unittest.mock import MagicMock
 
+import pytest
 
 # ─── Ingestion Agent Tests ────────────────────────────────────────────────────
 
@@ -97,7 +97,8 @@ class TestSchemas:
         assert req.stream is False
 
     def test_query_request_too_short(self):
-        from api.schemas import QueryRequest
         import pydantic
+
+        from api.schemas import QueryRequest
         with pytest.raises(pydantic.ValidationError):
             QueryRequest(query="")  # min_length=1 → empty strings are still invalid
