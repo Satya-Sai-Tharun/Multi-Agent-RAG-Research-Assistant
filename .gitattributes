@@ -1,0 +1,23 @@
+# Normalize line endings. Without this, committing from Windows rewrites every
+# line of every file, burying real changes in whitespace-only diffs.
+* text=auto eol=lf
+
+# Shell scripts must be LF or they fail inside Linux containers.
+*.sh    text eol=lf
+Dockerfile text eol=lf
+
+# Windows-native files stay CRLF.
+*.bat   text eol=crlf
+*.ps1   text eol=crlf
+
+# Binary — never touch, never diff.
+*.png binary
+*.jpg binary
+*.ico binary
+*.pdf binary
+*.pkl binary
+*.woff  binary
+*.woff2 binary
+
+# Generated: collapse in PR review.
+package-lock.json linguist-generated=true -diff
