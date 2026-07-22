@@ -10,7 +10,7 @@ Everything that talks to the outside world lives here. Nothing else in the codeb
 
 ```
 providers/
-├── llm/          base.py · ollama.py · openai.py · registry.py
+├── llm/          base.py · ollama.py · lmstudio.py · openai.py · registry.py
 ├── embeddings/   base.py · ollama.py · registry.py
 └── storage/      base.py · local.py · s3.py · registry.py
 ```

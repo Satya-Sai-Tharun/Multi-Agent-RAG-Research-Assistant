@@ -45,10 +45,12 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
 
     # ─── LLM ──────────────────────────────────────────────────────────────────
-    llm_provider: Literal["ollama", "openai", "anthropic"] = "ollama"
+    llm_provider: Literal["ollama", "lmstudio", "openai", "anthropic"] = "ollama"
     ollama_base_url: str = "http://localhost:11434"
     llm_model: str = "llama3.2:3b"
     planner_model: str = "llama3.2:1b"
+    lmstudio_base_url: str = "http://localhost:1234"
+    lmstudio_model: str = "local-model"
     openai_api_key: str | None = None
     anthropic_api_key: str | None = None
 

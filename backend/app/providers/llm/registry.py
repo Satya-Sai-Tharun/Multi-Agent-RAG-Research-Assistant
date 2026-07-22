@@ -34,6 +34,12 @@ def _build_ollama() -> LLMProvider:
     return OllamaLLMProvider()
 
 
+@register("lmstudio")
+def _build_lmstudio() -> LLMProvider:
+    from app.providers.llm.lmstudio import LMStudioLLMProvider
+    return LMStudioLLMProvider()
+
+
 @register("openai")
 def _build_openai() -> LLMProvider:
     from app.providers.llm.openai import OpenAILLMProvider
