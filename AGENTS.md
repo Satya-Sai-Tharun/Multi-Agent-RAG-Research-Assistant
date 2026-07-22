@@ -140,7 +140,7 @@ pytest --cov=app --cov-report=term-missing
 # Backend
 cd backend
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt     # requirements.txt + pytest/ruff/mypy
 cp .env.example .env                    # then fill in
 uvicorn app.main:app --reload           # target entrypoint
 ruff check . && mypy app/

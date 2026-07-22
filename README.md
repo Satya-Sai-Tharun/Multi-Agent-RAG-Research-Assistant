@@ -141,6 +141,7 @@ TOP_K=5                        # chunks retrieved per sub-query
 ```bash
 cd backend
 source .venv/bin/activate
+pip install -r requirements-dev.txt   # adds pytest + lint tooling on top of requirements.txt
 pytest tests/ -v
 ```
 
