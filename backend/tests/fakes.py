@@ -7,7 +7,7 @@ reaching for a mock.
 """
 from __future__ import annotations
 
-from typing import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Sequence
 
 from app.providers.llm.base import CompletionRequest, CompletionResponse, Usage
 

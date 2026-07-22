@@ -7,7 +7,7 @@ provider. Requires: pip install openai
 from __future__ import annotations
 
 import time
-from typing import AsyncIterator
+from collections.abc import AsyncIterator
 
 from app.core.config import settings
 from app.core.errors import ProviderError
