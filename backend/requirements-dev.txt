@@ -1,0 +1,11 @@
+# Dev-only tooling. Not installed in the production image.
+-r requirements.txt
+
+# ── Testing ───────────────────────────────────────────────────────────────────
+pytest>=8.2.2
+pytest-asyncio>=0.23.7
+pytest-cov>=5.0.0
+
+# ── Lint / type check (see backend/AGENTS.md, CI workflow) ────────────────────
+ruff>=0.6.0
+mypy>=1.11.0
