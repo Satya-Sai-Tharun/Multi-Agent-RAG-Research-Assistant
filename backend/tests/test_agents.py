@@ -9,19 +9,32 @@ from unittest.mock import MagicMock
 # ─── Ingestion Agent Tests ────────────────────────────────────────────────────
 
 class TestTextSplitter:
+    """
+    IngestionAgent no longer has a bespoke TextSplitter -- it configures
+    langchain's RecursiveCharacterTextSplitter directly (see agents/ingestion.py
+    __init__). These tests exercise the same splitter with the same
+    constructor arguments IngestionAgent uses, so they stay meaningful without
+    reaching into a full IngestionAgent (which eagerly constructs the Ollama
+    client at import time and would need a running server).
+    """
+
     def test_short_text_not_split(self):
-        from agents.ingestion import TextSplitter
-        splitter = TextSplitter(chunk_size=500, chunk_overlap=50)
+        from langchain_text_splitters import RecursiveCharacterTextSplitter
+        splitter = RecursiveCharacterTextSplitter(
+            chunk_size=500, chunk_overlap=50, separators=["\n\n", "\n", ". ", " ", ""]
+        )
         text = "Hello world"
-        result = splitter.split(text)
+        result = splitter.split_text(text)
         assert len(result) == 1
         assert result[0] == "Hello world"
 
     def test_long_text_split(self):
-        from agents.ingestion import TextSplitter
-        splitter = TextSplitter(chunk_size=100, chunk_overlap=10)
+        from langchain_text_splitters import RecursiveCharacterTextSplitter
+        splitter = RecursiveCharacterTextSplitter(
+            chunk_size=100, chunk_overlap=10, separators=["\n\n", "\n", ". ", " ", ""]
+        )
         text = "word " * 100
-        result = splitter.split(text)
+        result = splitter.split_text(text)
         assert len(result) > 1
         for chunk in result:
             assert len(chunk) <= 200  # with overlap tolerance
