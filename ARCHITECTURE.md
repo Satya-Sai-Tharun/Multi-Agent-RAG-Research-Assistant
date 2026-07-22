@@ -309,8 +309,8 @@ The React tree is reasonable; the data layer is not. Chat history lives only in 
 
 Ordered. The first two are not optional.
 
-1. **Purge git history.** The files are untracked now, but `.env` and three résumé PDFs remain in every clone. Run `git filter-repo --path backend/.env --path backend/uploads --path backend/chroma_db --invert-paths`, force-push, and rotate anything that was in that file. Until this is done, treat those values as public.
-2. **Fix the test suite.** 6 of 8 tests currently fail on stale imports. The agent pipeline has no working coverage at all.
+1. **Purge git history.** *(still outstanding — needs explicit sign-off, see ROADMAP.md Phase 0)* The files are untracked now, but `.env` and three résumé PDFs remain in every clone. Run `git filter-repo --path backend/.env --path backend/uploads --path backend/chroma_db --invert-paths`, force-push, and notify anyone with a clone. Audited every historical `.env` — no API keys or credentials were ever in it, so there's nothing to rotate; the résumé PDFs (PII) are the real reason this still needs doing.
+2. **Fix the test suite.** *(done)* `pytest tests/test_agents.py` — 8 of 8 passing.
 3. Introduce tenancy and auth — reshapes everything else, so it goes first among features.
 4. Migrate the vector store to Postgres + pgvector; delete the pickle path entirely.
 5. Move ingestion to a durable queue with retries and a dead-letter path.

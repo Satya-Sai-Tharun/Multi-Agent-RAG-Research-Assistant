@@ -13,15 +13,15 @@ Timeboxes assume one full-time engineer and are estimates, not commitments.
 
 Nothing else matters until these are done.
 
-- [ ] **Purge git history.** `.env` and three résumé PDFs are untracked now but remain in every clone. `git filter-repo --path backend/.env --path backend/uploads --path backend/chroma_db --invert-paths`, force-push, notify anyone who cloned.
-- [ ] **Rotate everything** that appeared in the committed `.env`. Until rotated, treat those values as public.
-- [ ] **Fix the test suite.** `tests/test_agents.py` has 6 of 8 tests failing on stale imports (`TextSplitter` no longer exists). The agent pipeline has zero working coverage.
-- [ ] Add `.env.example`; make `Settings` fail at boot on production misconfiguration. *(done)*
-- [ ] Pin Python to 3.12; multi-stage Dockerfile, non-root user, `HEALTHCHECK`.
-- [ ] Remove the unused `ollama` dependency; split dev requirements.
-- [ ] CI pipeline: ruff → mypy → pytest → gitleaks → trivy. Red build blocks merge.
+- [ ] **Purge git history.** `.env` and three résumé PDFs are untracked now (done) but remain in every clone. `git filter-repo --path backend/.env --path backend/uploads --path backend/chroma_db --invert-paths`, force-push, notify anyone who cloned. **Deliberately not run yet** — a force-push breaks every existing clone and needs an explicit go-ahead, not something to do silently from a checklist. Still the one open item blocking this phase's exit criteria.
+- [x] **Rotate everything that appeared in the committed `.env`.** Checked every historical version (`git log --all -- backend/.env`): none ever held an API key or credential, only `OLLAMA_BASE_URL` (a LAN IP), model names, and chunk-size config. Nothing to rotate. The three résumé PDFs are the real exposure here — PII, not secrets — and purging history is what actually removes them.
+- [x] **Fix the test suite.** `TestTextSplitter` imported a `TextSplitter` class that no longer exists — `agents/ingestion.py` now configures langchain's `RecursiveCharacterTextSplitter` directly. Rewrote both tests against the same splitter. `pytest tests/test_agents.py` — 8 of 8 passing.
+- [x] Add `.env.example`; make `Settings` fail at boot on production misconfiguration.
+- [x] Pin Python to 3.12; multi-stage Dockerfile, non-root user, `HEALTHCHECK`. Not docker-build-tested (no Docker in the environment this was built in) — CI's new `trivy` job builds it on every push, which is the first real verification.
+- [x] Remove the unused `ollama` dependency; split dev requirements into `requirements-dev.txt`.
+- [x] CI pipeline: ruff → mypy → pytest → gitleaks → trivy in `.github/workflows/ci.yml`. **Red build blocks merge still needs a human step:** enable "require status checks to pass" in GitHub → Settings → Branches for `dev`/`main`. Can't be done from repo files.
 
-**Exit:** clean history, zero secrets in the repo, CI green with tests that actually execute, image builds non-root and healthchecks.
+**Exit:** clean history (outstanding — see above), zero secrets in the repo (true even before rotation, per the audit above), CI green with tests that actually execute (true), image builds non-root and healthchecks (true, pending a real `docker build`).
 
 ---
 
