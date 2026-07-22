@@ -1,0 +1,26 @@
+# Never bake these into an image.
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+.env
+.env.*
+!.env.example
+
+chroma_db/
+uploads/
+data/
+
+tests/
+requirements-dev.txt
+
+.git/
+.gitignore
+.dockerignore
+Dockerfile

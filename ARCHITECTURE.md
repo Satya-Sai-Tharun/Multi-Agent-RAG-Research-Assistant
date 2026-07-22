@@ -60,8 +60,9 @@ No request IDs, no tracing, no token accounting, no retrieval-quality metrics. W
 **11. Correctness gaps in retrieval.**
 Chunk deduplication keys on `text[:120]`, so two genuinely different chunks sharing a boilerplate header collapse into one and real content is silently dropped. Hybrid scoring adds a normalised cosine score to an unnormalised TF-IDF score with fixed 0.7/0.3 weights — the two are on different scales, so the blend is not meaningful.
 
-**12. Docker and dependency issues.**
-The backend image builds on `python:3.14-slim`, ahead of stable support for much of the pinned stack. It runs as root, has no healthcheck, no multi-stage build, and no non-root user. Both `ollama` and `httpx` are dependencies though only `httpx` is used.
+**12. Docker and dependency issues.** *(fixed — ROADMAP.md Phase 0)*
+~~The backend image builds on `python:3.14-slim`, ahead of stable support for much of the pinned stack. It runs as root, has no healthcheck, no multi-stage build, and no non-root user. Both `ollama` and `httpx` are dependencies though only `httpx` is used.~~
+Now: `python:3.12-slim`, multi-stage (wheels built in a `builder` stage, runtime stage has no compiler), runs as uid 1000, `HEALTHCHECK` against `/api/health`, `.dockerignore` keeps `.env`/`tests/`/local data out of the build context. The unused `ollama` dependency was removed from `requirements.txt`.
 
 ---
 
