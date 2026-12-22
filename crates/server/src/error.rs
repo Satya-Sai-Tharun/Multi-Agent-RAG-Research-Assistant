@@ -16,6 +16,9 @@ pub enum AppError {
     Duplicate,
     NotFailed,
     TooLarge,
+    Busy,
+    UnusableAnswer,
+    ModelUnavailable(anyhow::Error),
     DatabaseUnavailable(sqlx::Error),
     Internal(anyhow::Error),
 }
@@ -46,9 +49,9 @@ impl From<anyhow::Error> for AppError {
     }
 }
 
-impl IntoResponse for AppError {
-    fn into_response(self) -> Response {
-        let (status, code, title) = match self {
+impl AppError {
+    fn describe(&self) -> (StatusCode, &'static str, &'static str) {
+        match self {
             Self::Invalid(title) => (StatusCode::UNPROCESSABLE_ENTITY, "invalid_request", title),
             Self::Unauthenticated => (
                 StatusCode::UNAUTHORIZED,
@@ -70,6 +73,12 @@ impl IntoResponse for AppError {
                 "forbidden",
                 "Your role does not allow this.",
             ),
+            Self::NotFound => (StatusCode::NOT_FOUND, "not_found", "Not found."),
+            Self::SetupDone => (
+                StatusCode::CONFLICT,
+                "setup_done",
+                "The owner account already exists.",
+            ),
             Self::Duplicate => (
                 StatusCode::CONFLICT,
                 "duplicate",
@@ -85,30 +94,58 @@ impl IntoResponse for AppError {
                 "too_large",
                 "The file is larger than 50 MB.",
             ),
-            Self::NotFound => (StatusCode::NOT_FOUND, "not_found", "Not found."),
-            Self::SetupDone => (
-                StatusCode::CONFLICT,
-                "setup_done",
-                "The owner account already exists.",
+            Self::Busy => (
+                StatusCode::TOO_MANY_REQUESTS,
+                "busy",
+                "Too many questions are being answered. Try again shortly.",
             ),
-            Self::DatabaseUnavailable(error) => {
-                tracing::error!(%error, "database unavailable");
-                (
-                    StatusCode::SERVICE_UNAVAILABLE,
-                    "database_unavailable",
-                    "The database is not reachable. Try again shortly.",
-                )
-            }
-            Self::Internal(error) => {
-                // Display, not Debug: a Postgres error's Debug output can include row values.
-                tracing::error!(error = %format!("{error:#}"), "request failed");
-                (
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    "internal",
-                    "Something went wrong on the server.",
-                )
-            }
+            Self::UnusableAnswer => (
+                StatusCode::BAD_GATEWAY,
+                "unusable_answer",
+                "The language model gave no usable answer. Try asking in another way.",
+            ),
+            Self::ModelUnavailable(_) => (
+                StatusCode::BAD_GATEWAY,
+                "model_unavailable",
+                "The language model is not reachable. Your documents are safe; try again shortly.",
+            ),
+            Self::DatabaseUnavailable(_) => (
+                StatusCode::SERVICE_UNAVAILABLE,
+                "database_unavailable",
+                "The database is not reachable. Try again shortly.",
+            ),
+            Self::Internal(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "internal",
+                "Something went wrong on the server.",
+            ),
+        }
+    }
+
+    pub fn code(&self) -> &'static str {
+        self.describe().1
+    }
+
+    pub fn title(&self) -> &'static str {
+        self.describe().2
+    }
+
+    /// Logs failures of our own. Display, not Debug: a Postgres error's Debug output
+    /// can include row values.
+    pub fn log(&self) {
+        let error = match self {
+            Self::DatabaseUnavailable(error) => error.to_string(),
+            Self::ModelUnavailable(error) | Self::Internal(error) => format!("{error:#}"),
+            _ => return,
         };
+        tracing::error!(error, code = self.code(), "request failed");
+    }
+}
+
+impl IntoResponse for AppError {
+    fn into_response(self) -> Response {
+        self.log();
+        let (status, code, title) = self.describe();
         let mut response = status.into_response();
         response.extensions_mut().insert(Problem { code, title });
         response

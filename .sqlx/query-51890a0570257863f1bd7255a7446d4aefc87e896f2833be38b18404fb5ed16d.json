@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO citations (tenant_id, message_id, marker, chunk_id, document_id,\n                                        document_name, page, quote)\n                 SELECT $1, $2, $3, $4, id, $6, $7, $8 FROM documents WHERE id = $5 FOR KEY SHARE",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "51890a0570257863f1bd7255a7446d4aefc87e896f2833be38b18404fb5ed16d"
+}

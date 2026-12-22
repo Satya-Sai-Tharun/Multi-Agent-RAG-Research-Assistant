@@ -15,7 +15,14 @@ const SYSTEM_TABLES: [&str; 6] = [
     "memberships",
     "sessions",
 ];
-const TENANT_TABLES: [&str; 2] = ["chunks", "documents"];
+const TENANT_TABLES: [&str; 6] = [
+    "chunks",
+    "citations",
+    "conversations",
+    "documents",
+    "messages",
+    "query_traces",
+];
 
 /// One connection, so a setting that leaked from one transaction would reach the next.
 async fn pool_as(owner: &PgPool, role: &'static str) -> PgPool {
@@ -62,6 +69,27 @@ pub async fn tenant_with_data(owner: &PgPool, name: &str) -> TenantContext {
     .execute(owner)
     .await
     .unwrap();
+    sqlx::query(
+        "WITH u AS (INSERT INTO users (email, password_hash) VALUES ($2 || '@test', 'x') RETURNING id),
+              m AS (INSERT INTO memberships (tenant_id, user_id, role) SELECT $1, id, 'member' FROM u)
+         INSERT INTO conversations (tenant_id, user_id, title) SELECT $1, id, 'title' FROM u",
+    )
+    .bind(tenant_id)
+    .bind(name)
+    .execute(owner)
+    .await
+    .unwrap();
+    for sql in [
+        "INSERT INTO messages (tenant_id, conversation_id, role, content, status)
+         SELECT tenant_id, id, 'assistant', 'text', 'complete' FROM conversations WHERE tenant_id = $1",
+        "INSERT INTO citations (tenant_id, message_id, marker, chunk_id, document_id, document_name, quote)
+         SELECT m.tenant_id, m.id, 1, gen_random_uuid(), d.id, d.name, 'quote'
+         FROM messages m JOIN documents d USING (tenant_id) WHERE tenant_id = $1",
+        "INSERT INTO query_traces (tenant_id, message_id, stage, duration_ms, detail)
+         SELECT tenant_id, id, 'search', 1, '{}' FROM messages WHERE tenant_id = $1",
+    ] {
+        sqlx::query(sql).bind(tenant_id).execute(owner).await.unwrap();
+    }
     TenantContext { tenant_id }
 }
 
@@ -118,11 +146,13 @@ async fn a_tenant_cannot_reach_another_tenants_rows(owner: PgPool) {
             .unwrap();
         assert_eq!(seen, [b.tenant_id], "{table}: read");
 
-        let updated = sqlx::query(sql("UPDATE {t} SET id = id WHERE tenant_id = $1"))
-            .bind(a.tenant_id)
-            .execute(&mut *tx.tx)
-            .await
-            .unwrap();
+        let updated = sqlx::query(sql(
+            "UPDATE {t} SET tenant_id = tenant_id WHERE tenant_id = $1",
+        ))
+        .bind(a.tenant_id)
+        .execute(&mut *tx.tx)
+        .await
+        .unwrap();
         assert_eq!(updated.rows_affected(), 0, "{table}: update");
 
         let deleted = sqlx::query(sql("DELETE FROM {t}"))
@@ -145,7 +175,16 @@ async fn a_tenant_cannot_reach_another_tenants_rows(owner: PgPool) {
                     VALUES ($1, 'x', 'upload', 'other')";
     let chunk = "INSERT INTO chunks (tenant_id, document_id, ordinal, text, token_count, embedding, embedding_model)
                  VALUES ($1, gen_random_uuid(), 1, 'x', 1, array_fill(0, ARRAY[768])::vector, 'm')";
-    for insert in [document, chunk] {
+    let conversation = "INSERT INTO conversations (tenant_id, user_id, title)
+                        VALUES ($1, gen_random_uuid(), 'x')";
+    let message = "INSERT INTO messages (tenant_id, conversation_id, role, content, status)
+                   VALUES ($1, gen_random_uuid(), 'user', 'x', 'complete')";
+    let citation = "INSERT INTO citations (tenant_id, message_id, marker, chunk_id, document_id,
+                                           document_name, quote)
+                    VALUES ($1, gen_random_uuid(), 1, gen_random_uuid(), gen_random_uuid(), 'x', 'x')";
+    let trace = "INSERT INTO query_traces (tenant_id, message_id, stage, duration_ms, detail)
+                 VALUES ($1, gen_random_uuid(), 'x', 1, '{}')";
+    for insert in [document, chunk, conversation, message, citation, trace] {
         let mut tx = db.tenant(&b).await.unwrap();
         let result = sqlx::query(insert)
             .bind(a.tenant_id)

@@ -1,5 +1,6 @@
 //! All SQL lives here, and the connection pools do not leave this module.
 
+mod conversations;
 mod jobs;
 mod migrate;
 mod system;
@@ -16,12 +17,13 @@ use sqlx::{
 };
 use uuid::Uuid;
 
+pub use conversations::{Citation, Conversation, NewAnswer, Passage, Trace};
 pub use jobs::Job;
 #[cfg(test)]
 pub use migrate::MIGRATOR;
 pub use migrate::migrate;
 pub use system::{Session, SystemDb};
-pub use tenant::{Db, Document, NewChunk, Source};
+pub use tenant::{Db, Document, NewChunk, Source, TenantTx};
 
 /// Proof that a request or job belongs to a tenant. Only this module can build
 /// one, from a stored session or a claimed job.

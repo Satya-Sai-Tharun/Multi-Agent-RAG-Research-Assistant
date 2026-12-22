@@ -24,6 +24,7 @@ pub struct ServeConfig {
     pub app_db: PgConnectOptions,
     pub system_db: PgConnectOptions,
     pub data_dir: PathBuf,
+    pub models: ModelConfig,
 }
 
 impl ServeConfig {
@@ -39,6 +40,7 @@ impl ServeConfig {
             app_db: database_url("RAG_APP_DATABASE_URL")?,
             system_db: database_url("RAG_SYSTEM_DATABASE_URL")?,
             data_dir: data_dir(),
+            models: ModelConfig::from_env()?,
         })
     }
 }
@@ -77,13 +79,22 @@ pub struct ModelConfig {
     pub url: String,
     pub api_key: Option<String>,
     pub embedding_model: String,
+    pub chat_model: String,
+    /// Must match what the model server uses: Ollama silently cuts longer prompts.
+    pub context_tokens: usize,
 }
 
 impl ModelConfig {
     fn from_env() -> Result<Self> {
         let url = env::var("RAG_MODEL_URL").unwrap_or_else(|_| "http://localhost:11434/v1".into());
         Url::parse(&url).context("RAG_MODEL_URL is not a valid URL")?;
+        let chat_model = env::var("RAG_CHAT_MODEL").unwrap_or_else(|_| "llama3.2:3b".into());
+        let context_tokens = env::var("RAG_CONTEXT_TOKENS").unwrap_or_else(|_| "4096".into());
         Ok(Self {
+            chat_model,
+            context_tokens: context_tokens
+                .parse()
+                .context("RAG_CONTEXT_TOKENS must be a number")?,
             url: url.trim_end_matches('/').to_owned(),
             api_key: env::var("RAG_MODEL_API_KEY")
                 .ok()

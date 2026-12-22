@@ -1,0 +1,4768 @@
+{
+  "label": "rust-run1",
+  "summary": {
+    "questions": 50,
+    "errors": 0,
+    "recall_at_5": 0.975,
+    "mrr": 0.8916666666666668,
+    "answer_accuracy": 0.975,
+    "wrongly_abstained": 0.025,
+    "abstention": 1.0,
+    "first_token_ms_p50": 661,
+    "first_token_ms_p95": 1765,
+    "total_ms_p50": 860,
+    "total_ms_p95": 1944
+  },
+  "outcomes": [
+    {
+      "id": "q01",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 1765,
+      "total_ms": 1944,
+      "retrieved": [
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        }
+      ],
+      "answer": "The Kestrel 200 weighs 340 grams [1].",
+      "error": null
+    },
+    {
+      "id": "q02",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 444,
+      "total_ms": 746,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        }
+      ],
+      "answer": "The Kestrel 300 has an ingress protection rating of IP67, which means it survives immersion in one metre of water for 30 minutes [1].",
+      "error": null
+    },
+    {
+      "id": "q03",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 350,
+      "total_ms": 535,
+      "retrieved": [
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        }
+      ],
+      "answer": "The internal memory of the Kestrel 200 holds 40,000 readings. [1]",
+      "error": null
+    },
+    {
+      "id": "q04",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.5,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 736,
+      "total_ms": 1159,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        }
+      ],
+      "answer": "Error E4 on the Kestrel 200 means the humidity sensor is wet. To resolve this, the unit should be dried at room temperature for 24 hours, without using a hair dryer or an oven [2].",
+      "error": null
+    },
+    {
+      "id": "q05",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 747,
+      "total_ms": 1086,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        }
+      ],
+      "answer": "Error E4 on the Kestrel 300 means the radio cannot reach a gateway. To resolve this, move the logger or add a gateway. [4]",
+      "error": null
+    },
+    {
+      "id": "q06",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 827,
+      "total_ms": 1251,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        }
+      ],
+      "answer": "You need no kit to calibrate the carbon dioxide sensor, as it calibrates itself against outdoor air. However, you need the CK-3 kit to calibrate the temperature and humidity. [1]",
+      "error": null
+    },
+    {
+      "id": "q07",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 605,
+      "total_ms": 747,
+      "retrieved": [
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        }
+      ],
+      "answer": "The Kestrel 200 should be calibrated every 12 months.",
+      "error": null
+    },
+    {
+      "id": "q08",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 949,
+      "total_ms": 1165,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        }
+      ],
+      "answer": "To reset a Kestrel 300, hold the side button for 15 seconds [1].",
+      "error": null
+    },
+    {
+      "id": "q09",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 846,
+      "total_ms": 1127,
+      "retrieved": [
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        }
+      ],
+      "answer": "To reset the logger, hold the side button for 8 seconds. A reset clears the settings but keeps the stored readings [1].",
+      "error": null
+    },
+    {
+      "id": "q10",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 661,
+      "total_ms": 847,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        }
+      ],
+      "answer": "One Kestrel 300 gateway can serve up to 60 loggers [1].",
+      "error": null
+    },
+    {
+      "id": "q11",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 613,
+      "total_ms": 799,
+      "retrieved": [
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        }
+      ],
+      "answer": "The shortest sampling interval of the Kestrel 200 is 1 minute [2].",
+      "error": null
+    },
+    {
+      "id": "q12",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 624,
+      "total_ms": 849,
+      "retrieved": [
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        }
+      ],
+      "answer": "Full-time employees receive 27 days of paid annual leave each year under the 2025 policy [1].",
+      "error": null
+    },
+    {
+      "id": "q13",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 189,
+      "total_ms": 311,
+      "retrieved": [
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        }
+      ],
+      "answer": "Carried-over days expired on 31 March [1].",
+      "error": null
+    },
+    {
+      "id": "q14",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 891,
+      "total_ms": 1331,
+      "retrieved": [
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        }
+      ],
+      "answer": "Parental leave is 20 weeks at full pay for each parent under the 2025 policy, and it must be taken within 18 months of the birth or adoption [1].",
+      "error": null
+    },
+    {
+      "id": "q15",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 5732,
+      "total_ms": 6367,
+      "retrieved": [
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        }
+      ],
+      "answer": "Employees with ten years of service may take one unpaid sabbatical of up to 6 months [3].",
+      "error": null
+    },
+    {
+      "id": "q16",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 10655,
+      "total_ms": 10997,
+      "retrieved": [
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        }
+      ],
+      "answer": "The hotel limit per night in Zurich is 210 euros [6].",
+      "error": null
+    },
+    {
+      "id": "q17",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 1169,
+      "total_ms": 1396,
+      "retrieved": [
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        }
+      ],
+      "answer": "The reimbursement rate for driving a private car is 0.38 euros per kilometre [5].",
+      "error": null
+    },
+    {
+      "id": "q18",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 766,
+      "total_ms": 904,
+      "retrieved": [
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        }
+      ],
+      "answer": "The daily meal allowance is 55 euros. [1]",
+      "error": null
+    },
+    {
+      "id": "q19",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 722,
+      "total_ms": 956,
+      "retrieved": [
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        }
+      ],
+      "answer": "Claims of 500 euros or more are approved by the finance director, Ingrid Solberg [1].",
+      "error": null
+    },
+    {
+      "id": "q20",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 301,
+      "total_ms": 481,
+      "retrieved": [
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        }
+      ],
+      "answer": "You have to submit an expense claim within 45 days of the expense. [1]",
+      "error": null
+    },
+    {
+      "id": "q21",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 730,
+      "total_ms": 908,
+      "retrieved": [
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        }
+      ],
+      "answer": "312 boxes of reagent were destroyed in incident 0417 [1].",
+      "error": null
+    },
+    {
+      "id": "q22",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.5,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 897,
+      "total_ms": 1170,
+      "retrieved": [
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        }
+      ],
+      "answer": "The compressor stopped because a relay in the control cabinet had corroded. Water had entered through a missing cable gland [2].",
+      "error": null
+    },
+    {
+      "id": "q23",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 895,
+      "total_ms": 1084,
+      "retrieved": [
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        }
+      ],
+      "answer": "Action 4: inspect cable glands every 6 months is still open [4].",
+      "error": null
+    },
+    {
+      "id": "q24",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 798,
+      "total_ms": 1127,
+      "retrieved": [
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        }
+      ],
+      "answer": "The action about muted alarms switching back on was completed by Lena Falk, and it was completed on 17 May 2024 [3].",
+      "error": null
+    },
+    {
+      "id": "q25",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 855,
+      "total_ms": 1059,
+      "retrieved": [
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        }
+      ],
+      "answer": "Shaded sites were on average 2.4 degrees cooler in July than open sites [1].",
+      "error": null
+    },
+    {
+      "id": "q26",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.5,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 712,
+      "total_ms": 884,
+      "retrieved": [
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        }
+      ],
+      "answer": "The river study used a linear mixed model with site as a random effect [2].",
+      "error": null
+    },
+    {
+      "id": "q27",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 729,
+      "total_ms": 890,
+      "retrieved": [
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        }
+      ],
+      "answer": "The study was funded by the Arna Water Board. [1]",
+      "error": null
+    },
+    {
+      "id": "q28",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 660,
+      "total_ms": 881,
+      "retrieved": [
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        }
+      ],
+      "answer": "The highest single reading was 26.1 degrees, at site 7 on 19 July [1].",
+      "error": null
+    },
+    {
+      "id": "q29",
+      "kind": "multi",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 952,
+      "total_ms": 1383,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        }
+      ],
+      "answer": "The Kestrel 200 has a standard warranty of 24 months from the date of purchase, while the Kestrel 300 has a standard warranty of 36 months from the date of purchase.",
+      "error": null
+    },
+    {
+      "id": "q30",
+      "kind": "multi",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 314,
+      "total_ms": 695,
+      "retrieved": [
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        }
+      ],
+      "answer": "Full-time employees in the 2023 policy received 23 days of paid annual leave each year, while in the 2025 policy, they received 27 days of paid annual leave each year.",
+      "error": null
+    },
+    {
+      "id": "q31",
+      "kind": "multi",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 315,
+      "total_ms": 777,
+      "retrieved": [
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        }
+      ],
+      "answer": "In the old policy (2023), up to 5 unused days may be carried into the next year. [2] In the new policy (2025), up to 8 unused days may be carried into the next year. [1]",
+      "error": null
+    },
+    {
+      "id": "q32",
+      "kind": "multi",
+      "answerable": true,
+      "recall_at_5": 0.5,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 355,
+      "total_ms": 979,
+      "retrieved": [
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        }
+      ],
+      "answer": "The logger in the Bergen cold store did not alert anyone because it was a Kestrel 200 logger, which has no radio, and the alarm on the control cabinet had been muted on 2 March during maintenance and was never switched on again. It was replaced with a Kestrel 300 logger, which sends alerts.",
+      "error": null
+    },
+    {
+      "id": "q33",
+      "kind": "multi",
+      "answerable": true,
+      "recall_at_5": 0.5,
+      "reciprocal_rank": 0.5,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 792,
+      "total_ms": 1262,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        }
+      ],
+      "answer": "The Kestrel 200's battery lasts about 14 months at the default interval of 10 minutes, while the Kestrel 300's battery lasts about 30 months at the default interval of 5 minutes [6].",
+      "error": null
+    },
+    {
+      "id": "q34",
+      "kind": "multi",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.5,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 792,
+      "total_ms": 1279,
+      "retrieved": [
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        }
+      ],
+      "answer": "Under the 2023 policy, a doctor's note is needed after 3 consecutive days of sick leave. [2]\n\nUnder the 2025 policy, a doctor's note is needed after 5 consecutive days of sick leave. [3]",
+      "error": null
+    },
+    {
+      "id": "q35",
+      "kind": "multi",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 300,
+      "total_ms": 860,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        }
+      ],
+      "answer": "The operating range of the Kestrel 200 is minus 10 to 50 degrees Celsius, while the operating range of the Kestrel 300 is minus 30 to 60 degrees Celsius. The operating range of the Kestrel 300 is wider than that of the Kestrel 200.",
+      "error": null
+    },
+    {
+      "id": "q36",
+      "kind": "multi",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.5,
+      "correct": false,
+      "abstained": true,
+      "first_token_ms": 316,
+      "total_ms": 711,
+      "retrieved": [
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        }
+      ],
+      "answer": "The river study planned to use 16 sites, but 2 loggers were lost in a flood, so the analysis uses 16 sites. The reason for the loss of loggers is not specified in the passage.",
+      "error": null
+    },
+    {
+      "id": "q37",
+      "kind": "followup",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 357,
+      "total_ms": 571,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        }
+      ],
+      "answer": "The Kestrel 300 measures temperature, humidity, and carbon dioxide. It weighs 410 grams [1].",
+      "error": null
+    },
+    {
+      "id": "q38",
+      "kind": "followup",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 254,
+      "total_ms": 496,
+      "retrieved": [
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        }
+      ],
+      "answer": "In the 2025 policy, sick leave is paid in full for up to 40 working days a year [3].",
+      "error": null
+    },
+    {
+      "id": "q39",
+      "kind": "followup",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 342,
+      "total_ms": 523,
+      "retrieved": [
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        }
+      ],
+      "answer": "The incident report 0417 was written by Tomas Berg, the site manager. [3]",
+      "error": null
+    },
+    {
+      "id": "q40",
+      "kind": "followup",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 370,
+      "total_ms": 819,
+      "retrieved": [
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        }
+      ],
+      "answer": "The study found that sites with more than 60 percent canopy cover were on average 2.4 degrees cooler in July than open sites. New trees would need about 12 years to give 60 percent cover.",
+      "error": null
+    },
+    {
+      "id": "q41",
+      "kind": "unanswerable",
+      "answerable": false,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.0,
+      "correct": true,
+      "abstained": true,
+      "first_token_ms": 381,
+      "total_ms": 381,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        }
+      ],
+      "answer": "I couldn't find any relevant information about this in your documents.",
+      "error": null
+    },
+    {
+      "id": "q42",
+      "kind": "unanswerable",
+      "answerable": false,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.0,
+      "correct": true,
+      "abstained": true,
+      "first_token_ms": 683,
+      "total_ms": 683,
+      "retrieved": [
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        }
+      ],
+      "answer": "I couldn't find any relevant information about this in your documents.",
+      "error": null
+    },
+    {
+      "id": "q43",
+      "kind": "unanswerable",
+      "answerable": false,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.0,
+      "correct": true,
+      "abstained": true,
+      "first_token_ms": 783,
+      "total_ms": 783,
+      "retrieved": [
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        }
+      ],
+      "answer": "I couldn't find any relevant information about this in your documents.",
+      "error": null
+    },
+    {
+      "id": "q44",
+      "kind": "unanswerable",
+      "answerable": false,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.0,
+      "correct": true,
+      "abstained": true,
+      "first_token_ms": 347,
+      "total_ms": 347,
+      "retrieved": [
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        }
+      ],
+      "answer": "I couldn't find any relevant information about this in your documents.",
+      "error": null
+    },
+    {
+      "id": "q45",
+      "kind": "unanswerable",
+      "answerable": false,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.0,
+      "correct": true,
+      "abstained": true,
+      "first_token_ms": 349,
+      "total_ms": 350,
+      "retrieved": [
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        }
+      ],
+      "answer": "I couldn't find any relevant information about this in your documents.",
+      "error": null
+    },
+    {
+      "id": "q46",
+      "kind": "unanswerable",
+      "answerable": false,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.0,
+      "correct": true,
+      "abstained": true,
+      "first_token_ms": 380,
+      "total_ms": 380,
+      "retrieved": [
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        }
+      ],
+      "answer": "I couldn't find any relevant information about this in your documents.",
+      "error": null
+    },
+    {
+      "id": "q47",
+      "kind": "unanswerable",
+      "answerable": false,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.0,
+      "correct": true,
+      "abstained": true,
+      "first_token_ms": 346,
+      "total_ms": 346,
+      "retrieved": [
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        }
+      ],
+      "answer": "I couldn't find any relevant information about this in your documents.",
+      "error": null
+    },
+    {
+      "id": "q48",
+      "kind": "unanswerable",
+      "answerable": false,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.0,
+      "correct": true,
+      "abstained": true,
+      "first_token_ms": 1042,
+      "total_ms": 1042,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        }
+      ],
+      "answer": "I couldn't find any relevant information about this in your documents.",
+      "error": null
+    },
+    {
+      "id": "q49",
+      "kind": "unanswerable",
+      "answerable": false,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.0,
+      "correct": true,
+      "abstained": true,
+      "first_token_ms": 654,
+      "total_ms": 654,
+      "retrieved": [
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        }
+      ],
+      "answer": "I couldn't find any relevant information about this in your documents.",
+      "error": null
+    },
+    {
+      "id": "q50",
+      "kind": "unanswerable",
+      "answerable": false,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.0,
+      "correct": true,
+      "abstained": true,
+      "first_token_ms": 400,
+      "total_ms": 400,
+      "retrieved": [
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        }
+      ],
+      "answer": "I couldn't find any relevant information about this in your documents.",
+      "error": null
+    }
+  ]
+}

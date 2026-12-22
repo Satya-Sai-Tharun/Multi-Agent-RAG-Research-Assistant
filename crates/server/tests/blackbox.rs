@@ -1,4 +1,4 @@
-//! Runs the real `rag` program: migrate, serve and worker, against a real Postgres and
+//! Ingestion and answering, black box. Runs the real `rag` program: migrate, serve and worker, against a real Postgres and
 //! a stub model server. DATABASE_URL must name a superuser.
 
 // clippy.toml allows these in #[test] functions, but not in the helpers they share.
@@ -8,13 +8,21 @@ use std::{
     path::PathBuf,
     process::{Child, Command, Stdio},
     sync::{
-        Arc,
+        Arc, Mutex,
         atomic::{AtomicU16, AtomicUsize, Ordering},
     },
     time::Duration,
 };
 
-use axum::{Json, Router, extract::State, http::StatusCode, routing::post};
+use axum::{
+    Json, Router,
+    body::Body,
+    extract::State,
+    http::StatusCode,
+    response::{IntoResponse, Response},
+    routing::post,
+};
+use futures_util::{StreamExt, stream};
 use serde_json::{Value, json};
 use sqlx::{AssertSqlSafe, Connection, Executor, PgConnection, PgPool};
 
@@ -23,6 +31,31 @@ struct Stub {
     status: Arc<AtomicU16>,
     delay_ms: Arc<AtomicUsize>,
     calls: Arc<AtomicUsize>,
+    /// What the chat model writes, one item per token. "HANG" never ends, "BREAK" cuts
+    /// the connection.
+    reply: Arc<Mutex<Vec<&'static str>>>,
+    last_prompt: Arc<Mutex<String>>,
+}
+
+async fn chat(State(stub): State<Stub>, Json(body): Json<Value>) -> Response {
+    let status = StatusCode::from_u16(stub.status.load(Ordering::SeqCst)).unwrap();
+    if status != StatusCode::OK {
+        return status.into_response();
+    }
+    *stub.last_prompt.lock().unwrap() = body["messages"].to_string();
+    let tokens = stub.reply.lock().unwrap().clone();
+    let parts = stream::iter(tokens.into_iter().chain(["END"])).then(|token| async move {
+        match token {
+            "HANG" => std::future::pending().await,
+            "BREAK" => Err(std::io::Error::other("cut")),
+            "END" => Ok("data: [DONE]\n\n".to_owned()),
+            text => Ok(format!(
+                "data: {}\n\n",
+                json!({ "choices": [{ "delta": { "content": text } }] })
+            )),
+        }
+    });
+    Body::from_stream(parts).into_response()
 }
 
 async fn embeddings(
@@ -109,11 +142,14 @@ impl Stack {
             status: Arc::new(AtomicU16::new(200)),
             delay_ms: Arc::default(),
             calls: Arc::default(),
+            reply: Arc::default(),
+            last_prompt: Arc::default(),
         };
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let model_url = format!("http://{}/v1", listener.local_addr().unwrap());
         let models = Router::new()
             .route("/v1/embeddings", post(embeddings))
+            .route("/v1/chat/completions", post(chat))
             .with_state(stub.clone());
         tokio::spawn(async move { axum::serve(listener, models).await.unwrap() });
 
@@ -208,6 +244,37 @@ impl Stack {
             tokio::time::sleep(Duration::from_millis(100)).await;
         }
         panic!("the document never became {wanted:?}");
+    }
+
+    async fn ask_raw(&self, body: Value) -> reqwest::Response {
+        self.http
+            .post(format!("{}/api/ask", self.api))
+            .header("origin", self.api.replace("127.0.0.1", "localhost"))
+            .header("cookie", &self.cookie)
+            .json(&body)
+            .send()
+            .await
+            .unwrap()
+    }
+
+    /// All events of one answer.
+    async fn ask(&self, body: Value) -> Vec<Value> {
+        let text = self.ask_raw(body).await.text().await.unwrap();
+        let events: Vec<Value> = text
+            .lines()
+            .filter_map(|line| line.strip_prefix("data:"))
+            .map(|data| serde_json::from_str(data).unwrap())
+            .collect();
+        let ends = events
+            .iter()
+            .filter(|e| e["type"] == "done" || e["type"] == "error")
+            .count();
+        assert_eq!(ends, 1, "exactly one end: {events:?}");
+        events
+    }
+
+    fn reply(&self, tokens: &[&'static str]) {
+        *self.stub.reply.lock().unwrap() = tokens.to_vec();
     }
 
     async fn count(&self, sql: &'static str) -> i64 {
@@ -343,4 +410,108 @@ async fn failures_have_a_reason_and_outages_are_retried() {
     let document = stack.until(&id, &["failed", "ready"]).await;
     assert_eq!(document["error_code"], "model_rejected");
     stack.stop().await;
+}
+
+fn shown(events: &[Value]) -> String {
+    events
+        .iter()
+        .filter(|e| e["type"] == "token")
+        .filter_map(|e| e["text"].as_str())
+        .collect()
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn answers_cite_stored_text_and_failures_are_not_answers() {
+    let stack = Stack::start("answers").await;
+    let question = json!({ "question": "How heavy is it?" });
+
+    // No documents: the model is not asked, because anything it said would be made up.
+    stack.reply(&["Made up"]);
+    let events = stack.ask(question.clone()).await;
+    assert!(shown(&events).contains("couldn't find"));
+    assert_eq!(events.last().unwrap()["verdict"], "not_found");
+    assert_eq!(*stack.stub.last_prompt.lock().unwrap(), "");
+
+    let _worker = stack.worker();
+    let document = stack
+        .upload("scale.pdf", pdf(&["It weighs 340 grams."]))
+        .await;
+    stack.until(&document, &["ready"]).await;
+
+    // [7] matches no passage and must reach neither the screen nor the database.
+    stack.reply(&["It weighs ", "340 g [", "1] [7", "]."]);
+    let events = stack.ask(question.clone()).await;
+    assert_eq!(shown(&events), "It weighs 340 g [1] .");
+    let citation = &events[events.len() - 2]["items"][0];
+    assert_eq!(
+        (&citation["document_id"], &citation["page"]),
+        (&json!(document), &json!(1))
+    );
+    assert!(citation["quote"].as_str().unwrap().contains("340 grams"));
+    let conversation = events[0]["conversation_id"].clone();
+
+    // A follow-up sees the earlier question, and never the earlier answer.
+    stack.reply(&["It is light [1]."]);
+    stack
+        .ask(json!({ "question": "And how large?", "conversation_id": conversation }))
+        .await;
+    let prompt = stack.stub.last_prompt.lock().unwrap().clone();
+    assert!(
+        prompt.contains("How heavy is it?") && !prompt.contains("340 g ["),
+        "{prompt}"
+    );
+
+    for (tokens, status, code) in [
+        (vec!["[1]"], 200, "unusable_answer"),
+        (vec!["It wei", "BREAK"], 200, "model_unavailable"),
+        (vec![], 503, "model_unavailable"),
+        (vec![], 404, "model_unavailable"),
+    ] {
+        stack.reply(&tokens);
+        stack.stub.status.store(status, Ordering::SeqCst);
+        let events = stack.ask(question.clone()).await;
+        let last = events.last().unwrap();
+        assert_eq!(
+            (&last["type"], &last["code"]),
+            (&json!("error"), &json!(code))
+        );
+        assert!(!shown(&events).contains("couldn't find"));
+    }
+    stack.stub.status.store(200, Ordering::SeqCst);
+    assert_eq!(
+        stack
+            .count("SELECT count(*) FROM messages WHERE status = 'failed'")
+            .await,
+        4
+    );
+
+    // Deleting a document takes its quotes along.
+    assert_eq!(stack.count("SELECT count(*) FROM citations").await, 2);
+    stack.db.execute("DELETE FROM documents").await.unwrap();
+    assert_eq!(stack.count("SELECT count(*) FROM citations").await, 0);
+    stack.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn leaving_mid_answer_stops_the_model_and_keeps_the_text() {
+    let stack = Stack::start("leaving").await;
+    let _worker = stack.worker();
+    let id = stack
+        .upload("scale.pdf", pdf(&["It weighs 340 grams."]))
+        .await;
+    stack.until(&id, &["ready"]).await;
+    stack.reply(&["It weighs", "HANG"]);
+    let mut response = stack.ask_raw(json!({ "question": "How heavy?" })).await;
+    let mut seen = String::new();
+    while !seen.contains("It weighs") {
+        seen += std::str::from_utf8(&response.chunk().await.unwrap().unwrap()).unwrap();
+    }
+    drop(response);
+    for _ in 0..100 {
+        if stack.count("SELECT count(*) FROM messages WHERE status = 'cancelled' AND content = 'It weighs'").await == 1 {
+            return stack.stop().await;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    panic!("the cancelled answer was not saved");
 }

@@ -27,7 +27,7 @@ pub struct AddUrl {
 type Id = Result<Path<Uuid>, PathRejection>;
 
 /// Something that is not an ID names no document.
-fn id(path: Id) -> Result<Uuid, AppError> {
+pub fn id(path: Id) -> Result<Uuid, AppError> {
     path.map(|Path(id)| id).map_err(|_| AppError::NotFound)
 }
 

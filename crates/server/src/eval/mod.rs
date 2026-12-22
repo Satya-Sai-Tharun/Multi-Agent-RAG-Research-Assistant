@@ -1,5 +1,4 @@
-//! Scores a running server against the golden set, over HTTP only, so the same
-//! questions measure the Python prototype and the Rust server.
+//! Scores a running server against the golden set, over HTTP only, as a user would see it.
 
 mod client;
 pub mod pdf;
@@ -21,7 +20,7 @@ pub struct Options {
 
 impl Options {
     pub fn parse(args: &[String]) -> Result<Self> {
-        let mut api = "http://localhost:8000/api".to_owned();
+        let mut api = "http://localhost:8080".to_owned();
         let mut label = None;
         let mut evals = PathBuf::from("evals");
         for pair in args.chunks(2) {
@@ -104,12 +103,12 @@ pub async fn run(options: Options) -> Result<()> {
         .collect::<Result<Vec<_>, _>>()
         .context("golden.jsonl")?;
 
-    let client = Client::new(options.api)?;
+    let client = Client::connect(options.api).await?;
     // Other documents would change every score, and we must never delete a user's own.
-    let existing = client.total_chunks().await?;
+    let existing = client.document_count().await?;
     ensure!(
         existing == 0,
-        "the server already holds {existing} chunks; evaluate against an empty one"
+        "the server already holds {existing} documents; evaluate against an empty one"
     );
 
     let mut uploaded = Vec::new();
@@ -156,9 +155,8 @@ async fn ingest_and_ask(
         let pages: Vec<&str> = text.split('\u{c}').collect();
         let id = client.upload(&name, pdf::render(&pages)).await?;
         uploaded.push(id.clone());
-        let chunks = client.wait_ready(&id, Duration::from_secs(120)).await?;
-        ensure!(chunks > 0, "{name} was ingested with no chunks");
-        println!("ingested {name}: {chunks} chunks");
+        client.wait_ready(&id, Duration::from_secs(120)).await?;
+        println!("ingested {name}");
     }
 
     let mut outcomes = Vec::with_capacity(questions.len());

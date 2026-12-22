@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::{path::PathBuf, sync::Arc};
 
 use axum::{
     Router,
@@ -8,12 +8,17 @@ use axum::{
 };
 use serde_json::{Value, json};
 use sqlx::PgPool;
+use tokio::sync::Semaphore;
 use tower::ServiceExt;
 
 use super::{AppState, router};
 use crate::{
+    config::ModelConfig,
     db::{MIGRATOR, tests as db_tests},
-    providers::files::{Files, MAX_FILE_SIZE},
+    providers::{
+        files::{Files, MAX_FILE_SIZE},
+        models::Models,
+    },
 };
 
 const ORIGIN: &str = "http://localhost:8080";
@@ -42,6 +47,18 @@ async fn app(owner: &PgPool) -> Router {
         db,
         system,
         files: Files::open(data_dir(owner)).await.unwrap(),
+        // Nothing listens there, so a test that reaches the model by mistake fails.
+        models: Arc::new(
+            Models::new(ModelConfig {
+                url: "http://127.0.0.1:9/v1".into(),
+                api_key: None,
+                embedding_model: "none".into(),
+                chat_model: "none".into(),
+                context_tokens: 4096,
+            })
+            .unwrap(),
+        ),
+        answering: Arc::new(Semaphore::new(1)),
         origin: ORIGIN.into(),
     })
 }
@@ -208,19 +225,19 @@ async fn state_changes_need_our_origin(owner: PgPool) {
 #[sqlx::test(migrator = "MIGRATOR")]
 async fn documents_are_private_and_limited_to_the_tenant(owner: PgPool) {
     let app = app(&owner).await;
-    db_tests::tenant_with_data(&owner, "someone else").await;
     assert_eq!(
         status(&app, "GET", "/api/documents", "", Value::Null).await,
         StatusCode::UNAUTHORIZED
     );
 
     let (_, session) = cookie(&send(&app, "POST", "/api/setup", "", login(PASSWORD)).await);
+    db_tests::tenant_with_data(&owner, "someone else").await;
     let list = json_body(send(&app, "GET", "/api/documents", &session, Value::Null).await).await;
     assert_eq!(list, json!([]));
 
     sqlx::query(
         "INSERT INTO documents (tenant_id, name, source_kind, content_hash)
-         SELECT tenant_id, 'mine.pdf', 'upload', 'h' FROM memberships",
+         SELECT tenant_id, 'mine.pdf', 'upload', 'h' FROM memberships WHERE role = 'owner'",
     )
     .execute(&owner)
     .await
@@ -334,12 +351,12 @@ async fn upload_retry_and_delete_leave_nothing_behind(owner: PgPool) {
 #[sqlx::test(migrator = "MIGRATOR")]
 async fn another_tenants_document_does_not_exist_and_viewers_cannot_write(owner: PgPool) {
     let app = app(&owner).await;
+    let (_, session) = cookie(&send(&app, "POST", "/api/setup", "", login(PASSWORD)).await);
     db_tests::tenant_with_data(&owner, "someone else").await;
     let other: uuid::Uuid = sqlx::query_scalar("SELECT id FROM documents")
         .fetch_one(&owner)
         .await
         .unwrap();
-    let (_, session) = cookie(&send(&app, "POST", "/api/setup", "", login(PASSWORD)).await);
     let path = format!("/api/documents/{other}");
     for (method, path) in [
         ("GET", path.clone()),
@@ -390,4 +407,54 @@ async fn another_tenants_document_does_not_exist_and_viewers_cannot_write(owner:
         StatusCode::FORBIDDEN
     );
     assert_eq!(stored_files(&owner), 0);
+}
+
+#[sqlx::test(migrator = "MIGRATOR")]
+async fn conversations_are_private_to_their_user(owner: PgPool) {
+    let app = app(&owner).await;
+    let (_, session) = cookie(&send(&app, "POST", "/api/setup", "", login(PASSWORD)).await);
+    // A colleague in the same tenant, so row-level security does not hide the rows.
+    sqlx::query(
+        "WITH u AS (INSERT INTO users (email, password_hash) VALUES ('b@x', 'x') RETURNING id),
+              m AS (INSERT INTO memberships SELECT tenant_id, u.id, 'member' FROM memberships, u RETURNING *),
+              c AS (INSERT INTO conversations (tenant_id, user_id, title)
+                    SELECT tenant_id, user_id, 'private' FROM m RETURNING *)
+         INSERT INTO messages (tenant_id, conversation_id, role, content, status)
+         SELECT tenant_id, id, 'assistant', 'private', 'complete' FROM c",
+    )
+    .execute(&owner)
+    .await
+    .unwrap();
+    sqlx::query("INSERT INTO query_traces (tenant_id, message_id, stage, duration_ms, detail) SELECT tenant_id, id, 'x', 1, '{}' FROM messages")
+        .execute(&owner)
+        .await
+        .unwrap();
+    let (conversation, message): (uuid::Uuid, uuid::Uuid) =
+        sqlx::query_as("SELECT conversation_id, id FROM messages")
+            .fetch_one(&owner)
+            .await
+            .unwrap();
+
+    let list =
+        json_body(send(&app, "GET", "/api/conversations", &session, Value::Null).await).await;
+    assert_eq!(list, json!([]));
+    let path = format!("/api/conversations/{conversation}");
+    let ask = json!({ "question": "q", "conversation_id": conversation });
+    for (method, path, body) in [
+        ("GET", path.clone(), Value::Null),
+        ("DELETE", path, Value::Null),
+        ("GET", format!("/api/messages/{message}/trace"), Value::Null),
+        ("POST", "/api/ask".into(), ask),
+    ] {
+        assert_eq!(
+            status(&app, method, &path, &session, body).await,
+            StatusCode::NOT_FOUND,
+            "{path}"
+        );
+    }
+    let empty = json!({ "question": "  " });
+    assert_eq!(
+        status(&app, "POST", "/api/ask", &session, empty).await,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
 }

@@ -1,3 +1,4 @@
+mod ask;
 mod auth;
 mod documents;
 #[cfg(test)]
@@ -14,13 +15,14 @@ use axum::{
     routing::{delete, get, post},
 };
 use serde_json::json;
+use tokio::sync::Semaphore;
 use tracing::Instrument;
 use uuid::Uuid;
 
 use crate::{
     db::{Db, SystemDb},
     error::{AppError, Problem},
-    providers::files::Files,
+    providers::{files::Files, models::Models},
 };
 
 #[derive(Clone)]
@@ -28,6 +30,9 @@ pub struct AppState {
     pub db: Db,
     pub system: SystemDb,
     pub files: Files,
+    pub models: Arc<Models>,
+    /// Limits how many answers are written at once.
+    pub answering: Arc<Semaphore>,
     pub origin: Arc<str>,
 }
 
@@ -47,6 +52,10 @@ pub fn router(state: AppState) -> Router {
             delete(documents::remove).get(documents::one),
         )
         .route("/api/documents/{id}/retry", post(documents::retry))
+        .route("/api/ask", post(ask::ask))
+        .route("/api/conversations", get(ask::list))
+        .route("/api/conversations/{id}", get(ask::one).delete(ask::remove))
+        .route("/api/messages/{id}/trace", get(ask::trace))
         .route("/health/live", get(|| async { "ok" }))
         .route("/health/ready", get(ready))
         .fallback(|| async { AppError::NotFound })

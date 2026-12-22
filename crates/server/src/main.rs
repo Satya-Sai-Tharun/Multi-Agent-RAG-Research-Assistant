@@ -4,6 +4,7 @@ mod db;
 mod error;
 mod eval;
 mod ingest;
+mod pipeline;
 mod providers;
 mod services;
 
@@ -47,6 +48,8 @@ async fn serve(config: ServeConfig) -> Result<()> {
     let state = api::AppState {
         db: db::Db::connect(config.app_db).await?,
         system: db::SystemDb::connect(config.system_db).await?,
+        models: std::sync::Arc::new(providers::models::Models::new(config.models)?),
+        answering: std::sync::Arc::new(tokio::sync::Semaphore::new(8)),
         files: providers::files::Files::open(config.data_dir).await?,
         origin: config.origin.into(),
     };
