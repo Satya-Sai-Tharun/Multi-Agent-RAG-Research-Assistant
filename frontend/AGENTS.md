@@ -15,7 +15,7 @@ This app is the client until the Leptos version replaces it in [stage 4](../ROAD
 ## Allowed changes
 
 - Bug and security fixes
-- Stage 3 work: login form, new endpoints, and the new stream events in `lib/api.ts`
+- What a change in the server API needs
 
 No redesign, new state library, or component split. That effort belongs in `crates/web`.
 
@@ -23,20 +23,20 @@ No redesign, new state library, or component split. That effort belongs in `crat
 
 | File | Role |
 |---|---|
+| `next.config.js` | Forwards `/api` to the Rust server, so the browser sees one origin |
 | `lib/api.ts` | All API calls and the stream parser |
-| `lib/store.ts` | Zustand store; chats are saved in `localStorage` |
+| `app/page.tsx`, `components/Login.tsx` | Sign-in, sidebar, choice of conversation |
 | `components/Chat.tsx` | Conversation, streaming, citations |
 | `components/Upload.tsx`, `DocumentManager.tsx` | Adding and listing documents |
 | `app/globals.css` | Design tokens; reused by the Rust app |
 
-## Known defects
+## Known limits
 
-- History sent with a follow-up omits the latest assistant answer (`slice(-7, -1)` in `Chat.tsx`).
-- A stream that closes without `done` leaves the chat loading. There is no cancel or timeout.
-- Upload reports "Ingested 0 chunks successfully", because ingestion has only just started.
+- The conversation ID is not in the URL, so a reload opens a new chat. The conversation stays in the list.
+- Answers are shown as plain text; Markdown is not rendered.
+- There is no browser test in the repository.
 - ESLint stays on version 9: `eslint-plugin-react` does not support 10 and crashes.
-- `NEXT_PUBLIC_API_URL` is fixed at build time, so setting it in `docker-compose.yml` has no effect.
-- `axios`, `eventsource-parser` and the Radix packages are unused.
+- `experimental.proxyClientMaxBodySize` in `next.config.js` must stay above the server's 50 MB upload limit, or larger uploads are cut off.
 
 ## Rules
 

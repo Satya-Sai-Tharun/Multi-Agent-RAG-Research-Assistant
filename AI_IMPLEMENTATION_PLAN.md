@@ -8,15 +8,15 @@ This replaces the earlier plan in this file, which called for ChromaDB + FAISS, 
 
 ## 1. Scope
 
-| Today | Becomes |
-|---|---|
-| Python backend, `backend/` | `crates/server` |
-| TypeScript/Next.js frontend, `frontend/` (there is no Python in it) | `crates/web` |
-| Types duplicated in `schemas.py` and `api.ts` | `crates/api-types` |
+| Was | Becomes | State |
+|---|---|---|
+| Python backend | `crates/server` | Done |
+| TypeScript/Next.js frontend, `frontend/` | `crates/web` | Stage 4, starts with a gate |
+| Types duplicated in Python and TypeScript | `crates/api-types` | Stage 4 |
 
-**What Rust will and will not fix.** Most of the limitations in ARCHITECTURE.md §1 are design faults and would survive a line-by-line translation. The rewrite fixes them because it changes the design. Answer latency is mostly model time and will improve through fewer planner calls and parallel search, not through the language.
+**What Rust will and will not fix.** Most of the prototype's faults were design faults and would have survived a line-by-line translation. The rewrite fixes them because it changes the design. Answer latency is mostly model time: it fell because each question now needs one chat call instead of several, not because of the language.
 
-**Main costs:** two unfamiliar stacks if the team is new to Rust, slower builds, a smaller UI ecosystem, and weaker PDF tooling than Python's. Stages 2 and 4 therefore begin with a gate that can change the plan.
+**Main costs:** two unfamiliar stacks if the team is new to Rust, slower builds, a smaller UI ecosystem, and weaker PDF tooling than Python's. Stage 4 therefore begins with a gate that can change the plan, as stage 2 did.
 
 ---
 
@@ -28,12 +28,10 @@ This replaces the earlier plan in this file, which called for ChromaDB + FAISS, 
 | B. Replace route by route behind a proxy | Rejected. The prototype keeps its state in process memory and a pickle file, so two backends cannot share it. |
 | C. Finish the Python `app/` tree, then port it | Rejected. Tenancy, storage and the queue would all be written twice. |
 
-There are no production users (confirmed 2026-12-22), so the cutover in stage 3 is a plain switch with no rollout plan.
+There were no production users (confirmed 2026-12-22), so the cutover in stage 3 was a plain switch.
 
 Rules during migration:
 
-- Python is **frozen**. The only allowed changes are those needed to measure it or to stop data loss.
-- The scaffold in `backend/app/` is not completed. Its ideas (typed errors, boot-time config checks, component scores) carry over; its code does not.
 - Next.js stays as the client until stage 4. It is also the fallback if Leptos fails its gate.
 - Each stage deletes what it replaces, in the same stage.
 
@@ -41,28 +39,20 @@ Rules during migration:
 
 ## 3. Crates
 
-Stable versions checked on crates.io on 2026-12-22. Pin exact versions in `Cargo.lock` and re-check when starting.
+`Cargo.toml` and `Cargo.lock` list what is used. Choices that differ from the first plan:
 
-| Need | Python today | Rust | Version | Note |
-|---|---|---|---|---|
-| HTTP, SSE | FastAPI, sse-starlette | `axum`, `tower-http` | 0.8.9 | |
-| Runtime | asyncio | `tokio` | 1.55 | |
-| Database | none | `sqlx` | 0.9.1 | Queries checked at compile time; commit `.sqlx/` so CI builds offline |
-| Vectors | NumPy + pickle | `pgvector` | 0.4.2 | Confirm it supports the chosen sqlx version first |
-| HTTP client | httpx, requests | `reqwest` | 0.13.5 | |
-| Settings | pydantic-settings | `serde` + env | — | Validate at boot |
-| Errors | exceptions | `thiserror` | 2.0 | |
-| Passwords | none | `argon2` | 0.6.0 | |
-| Object storage | local files | `object_store` | 0.14.3 | Local disk and S3 through one API |
-| Chunking | langchain-text-splitters | `text-splitter` | 0.33.6 | Token-aware; Markdown-aware |
-| HTML | BeautifulSoup | `scraper` | 0.29 | |
-| PDF | PyMuPDF | `pdf_oxide` | 0.3.78 | Chosen by gate 2 |
-| Reranker | none | `fastembed` | 8.0.0 | Stage 5 only. Depends on `ort`, which has only pre-releases |
-| UI | React, Zustand | `leptos` | 0.8.23 | 0.9 is a release candidate; do not start on it |
-| Markdown | none | `pulldown-cmark`, `ammonia` | 0.13, 4.2 | Render, then sanitize |
-| Integration tests | none | `testcontainers` | 0.29 | |
+| Need | Planned | Used | Why |
+|---|---|---|---|
+| Vectors | `pgvector` crate | Casts in SQL | Two queries need them |
+| Files | `object_store` | `tokio::fs` | Local disk is the only store so far |
+| Chunking | `text-splitter` | Own code | Pages and headings must stay with each chunk |
+| HTML | `scraper` | `html2text` | Only readable text is needed |
+| Integration tests | `testcontainers` | `sqlx::test` and one Postgres | A database per test without starting containers |
+| PDF | gate 2 | `pdf_oxide` | [Measured](./evals/extraction.md) |
 
-**No LLM or agent framework.** `rig-core` and `genai` are active, but the need is two endpoints, `/v1/chat/completions` and `/v1/embeddings`. That is one small client on `reqwest`.
+For later stages, versions as of 2026-12-22: `leptos` 0.8.23 (0.9 is a release candidate; do not start on it), `pulldown-cmark` 0.13 and `ammonia` 4.2 for Markdown, `fastembed` 8.0.0 for a reranker (depends on `ort`, which has only pre-releases).
+
+**No LLM or agent framework.** The need is two endpoints, `/v1/chat/completions` and `/v1/embeddings`. That is one small client on `reqwest`.
 
 ---
 
@@ -70,47 +60,14 @@ Stable versions checked on crates.io on 2026-12-22. Pin exact versions in `Cargo
 
 Each stage ends with something that runs.
 
-### Stage 0: Baseline
+### Stages 0 to 3: done
 
-You cannot show that a rewrite is not a regression without measuring the original.
+Baseline, foundation, ingestion, then query and cutover. The tasks are in the [roadmap](./ROADMAP.md), the results in [`evals/`](./evals/README.md), and the earlier task lists in git history. What differs from the plan:
 
-1. Done: purge git history. GitHub Support still has to remove the old pull request commits.
-2. Untrack the 36 `.pyc` files.
-3. Done: fix the delete-then-search crash in the prototype, with a test.
-4. Build `evals/`: public or synthetic documents, never user files. Start with 50 questions: single-page facts, multi-part questions, follow-ups, and at least 10 the documents cannot answer. Each line holds the question, the expected document and pages, and whether it is answerable.
-5. Write the eval client as the first Rust code. It calls HTTP, so it scores both systems.
-6. Record the prototype's results in `evals/results/`, with model names and hardware.
-
-### Stage 1: Foundation
-
-1. Workspace, lints, CI, `rag serve` with health routes, config that refuses unsafe production values.
-2. Migrations; separate owner, application and system database roles; RLS.
-3. `TenantTx`, `SystemDb`, `TenantContext`.
-4. First-run owner account, sign-up closed by default, login, logout, sessions, `Origin` check.
-5. Isolation tests: for every tenant table, tenant B cannot read, update, delete or insert as tenant A, **including through raw SQL that omits the filter**. That last case proves RLS works on its own.
-
-### Stage 2: Ingestion
-
-**Gate 2, PDF extraction.** Passed on 2026-12-23 with `pdf_oxide`; see [`evals/extraction.md`](./evals/extraction.md). The plan was: before writing the pipeline, run both candidates and PyMuPDF over about 30 varied PDFs: multi-column, tables, scanned, malformed, non-Latin.
-
-- Compare text similarity per page, reading order, page numbers, crashes and time.
-- `pdfium-render` wraps Google's PDFium: mature, but a native library to ship. `pdf_oxide` is pure Rust and MIT-licensed, but its published benchmarks are its own.
-- **Fails if** neither preserves the text needed to answer golden-set questions. Fallback: call an external extractor such as Poppler's `pdftotext` from the child process, after checking its licence.
-
-Then: upload, job queue, worker with leases, extraction in a child process, chunking, embeddings, status and retry, deletion that also removes the stored file, and guarded URL fetching.
-
-### Stage 3: Query and cutover
-
-1. Chat client with streaming, timeouts and retries on transient errors only.
-2. Planner in one structured call, falling back to the raw question.
-3. Hybrid search with RRF; parallel sub-queries; token budget.
-4. Synthesis with `[n]` markers, citation resolution, cancellation on disconnect.
-5. Conversations, messages and traces saved.
-6. Point Next.js at the new API: add a login form, update `lib/api.ts`, serve it from the same origin through a dev proxy.
-7. Run the golden set. **Cut over only if** recall@5, answer accuracy and abstention meet the bar in [`evals/README.md`](./evals/README.md) with the same models.
-8. Delete `backend/`, its CI jobs and its compose service.
-
-Existing data is not converted. The registry is lost on every restart anyway, and embeddings must be regenerated for the new chunks and prefixes. Re-upload the original files.
+- **No planner.** It was built, measured and removed.
+- **Routes have no `/v1`.** The web app is the only client and ships together with the server. Add a version when someone else depends on the API.
+- **No evidence threshold or second search yet.** They are measured in stage 5.
+- Existing prototype data was not converted. Upload the original files again.
 
 ### Stage 4: Leptos frontend
 
@@ -143,19 +100,21 @@ Written for people running their own copy: install and upgrade guide, TLS setup,
 
 ---
 
-## 5. API mapping
+## 5. API
 
-| Prototype | Rust | Change |
-|---|---|---|
-| `GET /api/health` | `GET /health/live`, `/health/ready`, `GET /api/v1/models/status` | Split; no longer exposes chunk totals publicly |
-| `POST /api/upload` | `POST /api/v1/documents` | 202 with document ID |
-| `POST /api/upload/url` | `POST /api/v1/documents/url` | SSRF-guarded |
-| `POST /api/process/{id}` | `POST /api/v1/documents/{id}/retry` | Actually re-ingests |
-| `GET /api/documents` | `GET /api/v1/documents` | Paginated |
-| `GET /api/documents/{id}/status` | `GET /api/v1/documents/{id}` | Includes failure reason |
-| `DELETE /api/documents/{id}` | same path under `/api/v1` | Also deletes the file |
-| `POST /api/query` | `POST /api/v1/conversations/{id}/messages` | SSE; history comes from the server, not the client |
-| none | `/api/v1/auth/*`, `/api/v1/conversations` | New |
+| Method and path | Purpose |
+|---|---|
+| `GET /health/live`, `GET /health/ready` | Process and database checks |
+| `GET`, `POST /api/setup` | Is an owner needed; create it |
+| `POST /api/login`, `POST /api/logout`, `GET /api/me` | Session |
+| `GET /api/status` | Model name, whether it is local, whether it answers |
+| `GET /api/documents`, `POST /api/documents?name=` | List; upload a PDF as the request body |
+| `POST /api/documents/url` | Add a web page, PDF or text file by address |
+| `GET`, `DELETE /api/documents/{id}` | Status with failure reason; delete everything |
+| `POST /api/documents/{id}/retry`, `GET /api/documents/{id}/file` | Ingest again; the original PDF |
+| `POST /api/ask` | Ask; answers as a [stream](./ARCHITECTURE.md#streaming-contract) |
+| `GET /api/conversations`, `GET`, `DELETE /api/conversations/{id}` | Saved conversations |
+| `GET /api/messages/{id}/trace` | How an answer came about |
 
 ---
 
@@ -163,22 +122,17 @@ Written for people running their own copy: install and upgrade guide, TLS setup,
 
 | Risk | Early signal | Response |
 |---|---|---|
-| PDF text is worse than PyMuPDF's | Gate 2 | Fallback extractor |
 | Leptos slows UI work | Gate 4 | Keep Next.js |
 | Rewrite stalls with two systems alive | A stage ends without deleting anything | Stop new work until the deletion happens |
-| Quality drops unnoticed | Golden set | Cutover is blocked |
+| Quality drops unnoticed | Golden set | The change is not merged |
 | Prompts tuned for one model fail on another | Eval run per supported model | Publish results per model |
-| Rust learning curve | Stage 1 drags | Keep code plain: owned data, few generics, no macros of our own |
-
-There are no time estimates here. The previous ones had no measured basis; stage 1 will provide the first real data.
 
 ---
 
-## 7. First tasks
+## 7. Next tasks
 
 1. Ask GitHub Support to remove the old pull request commits.
-2. Done: licence, search-after-delete fix, bytecode untracked, golden set, baseline, workspace.
-3. Done: stages 1 and 2. Next is stage 3. Prerequisites: Rust 1.94 or newer (required by sqlx 0.9.1), Docker, and for stage 4 `rustup target add wasm32-unknown-unknown` and `cargo install trunk`.
+2. Stage 4, gate 4. Needs `rustup target add wasm32-unknown-unknown` and `cargo install trunk`.
 
 ---
 
@@ -194,4 +148,4 @@ Decided 2026-12-22: **Apache-2.0**. This section is engineering advice, not lega
 
 Apache-2.0 suits a self-hosted tool that should be easy to adopt.
 
-**PyMuPDF:** our own source can be Apache-2.0 today, since that licence is compatible with AGPL-3.0. But the Python version distributed together with PyMuPDF, such as a Docker image, must meet AGPL terms. This ends when `backend/` is deleted in stage 3, provided the chosen PDF extractor is permissively licensed. `cargo deny` enforces the choice from then on.
+PyMuPDF, which is AGPL-3.0 or commercial, left with the Python code. `cargo deny` in CI checks that every Rust dependency has a permissive licence.

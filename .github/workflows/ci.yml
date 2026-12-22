@@ -34,39 +34,13 @@ jobs:
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo test --locked --workspace
 
-  # ─── Backend: ruff -> mypy -> pytest ────────────────────────────────────────
-  backend:
-    name: backend (ruff, mypy, pytest)
+  # ─── Rust dependencies: licences and known vulnerabilities ──────────────────
+  deny:
+    name: cargo deny
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: backend/requirements-dev.txt
-
-      - name: Install dependencies
-        run: pip install -r requirements-dev.txt
-
-      - name: ruff
-        run: ruff check app tests
-
-      # mypy is scoped by backend/pyproject.toml to app/ (strict on
-      # domain/services/providers); the legacy agents|api|core|db tree is
-      # being deleted as it's ported, not typed in place (see ROADMAP.md).
-      - name: mypy
-        run: mypy app
-
-      # tests/integration and tests/e2e are markers, not directories to skip
-      # here -- they only contain __init__.py today (no Postgres/live-stack
-      # fixtures exist yet), so this collects everything that actually runs.
-      - name: pytest
-        run: pytest tests/unit tests/test_agents.py -v --cov=app --cov-report=term-missing
+      - uses: EmbarkStudios/cargo-deny-action@v2
 
   # ─── Frontend: eslint + build ────────────────────────────────────────────────
   frontend:
@@ -88,9 +62,6 @@ jobs:
       - run: npm run lint
       - run: npm run build
 
-      # The image has its own Node version, so a passing build above proves nothing about it.
-      - run: docker build .
-
   # ─── Secrets scan ────────────────────────────────────────────────────────────
   gitleaks:
     name: gitleaks
@@ -103,26 +74,24 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # ─── Build the backend image and scan it for known CVEs ─────────────────────
+  # ─── Build both images and scan them for known CVEs ─────────────────────────
   trivy:
-    name: trivy (image scan)
+    name: trivy (${{ matrix.image }} image)
     runs-on: ubuntu-latest
-    needs: backend # don't burn minutes scanning an image whose code doesn't pass CI
+    needs: [rust, frontend] # don't burn minutes scanning images whose code doesn't pass CI
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: server, context: . }
+          - { image: frontend, context: frontend }
     steps:
       - uses: actions/checkout@v4
-
-      - name: Build backend image
-        uses: docker/build-push-action@v6
-        with:
-          context: backend
-          push: false
-          load: true
-          tags: rag-backend:ci
-
+      - run: docker build -t scan:ci ${{ matrix.context }}
       - name: Scan with Trivy
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: rag-backend:ci
+          image-ref: scan:ci
           severity: CRITICAL,HIGH
           exit-code: "1"
           ignore-unfixed: true

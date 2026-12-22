@@ -56,12 +56,13 @@ Two runs, restarting the server in between. `llama3.2:3b` answers, `llama3.2:1b`
 | First token, p50 / p95 | 4.4 s / 16.7 s | 4.4 s / 6.6 s |
 | Complete answer, p50 / p95 | 7.8 s / 21.7 s | 7.4 s / 10.0 s |
 
-**Reading it:** the right page is usually found, but the answer is still wrong about 4 times in 10. The model often summarises unrelated chunks instead of answering. It invents an answer to most questions the documents cannot answer, sometimes with a citation: one run credits "Canberra is the capital of Australia" to the Kestrel 200 manual. That fits the prompt problems in [ARCHITECTURE.md §1](../ARCHITECTURE.md#1-limitations-today) (items 2 and 8), but the cause has not been isolated.
+**Reading it:** the right page is usually found, but the answer is still wrong about 4 times in 10. The model often summarises unrelated chunks instead of answering. It invents an answer to most questions the documents cannot answer, sometimes with a citation: one run credits "Canberra is the capital of Australia" to the Kestrel 200 manual. The prototype put text invented by its planner next to the real passages and never counted tokens, which would explain this, but the cause was not isolated.
 
 **To replace the prototype,** the Rust server had to reach at least the better of the two runs, with the same models, averaged over at least two runs: recall@5 0.875, accuracy 0.600, declined unanswerable 0.300.
 
 ## Limits
 
+- **Short conversations only.** Follow-ups here have one earlier question. In two browser tests, a broad fourth question about the Kestrel manuals got "not found", although they cover it. One of the two questions was repeated alone and after a single earlier question, and was answered 15 times out of 15. The cause is not known yet.
 - **Noisy.** 16 of 50 questions changed between right and wrong across the two runs. Do not read meaning into a difference of a few points; repeat runs.
 - **Small.** The corpus has 22 to 30 chunks, so recall is easier here than in real use.
 - **Keyword scoring.** An answer is correct if it contains the expected terms, even if it also says something false. Declining is detected from set phrases, so an unusual wording is missed. Read the saved answers.
