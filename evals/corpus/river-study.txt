@@ -1,0 +1,27 @@
+Shade and Water Temperature in the Lower Arna: Summary
+We measured how tree cover affects summer water temperature in the Lower Arna, a small
+lowland river. Eighteen sites were monitored from May to September 2022.
+Sites with more than 60 percent canopy cover were on average 2.4 degrees cooler in July
+than open sites. The effect was strongest in slow, shallow reaches.
+We conclude that planting trees on the south bank is the most effective single measure.
+
+Shade and Water Temperature in the Lower Arna: Methods
+Each site had one Kestrel 200 logger in a waterproof housing, recording every 15 minutes.
+Canopy cover was estimated from photographs taken with a fisheye lens.
+Two loggers were lost in a flood on 14 June, so the analysis uses 16 sites. Flow was
+measured weekly with a current meter.
+We fitted a linear mixed model with site as a random effect.
+
+Shade and Water Temperature in the Lower Arna: Results
+Mean July temperature was 19.8 degrees at open sites and 17.4 degrees at shaded sites. The
+highest single reading was 26.1 degrees, at site 7 on 19 July.
+Brown trout were found at 9 of the 10 shaded sites, but at only 1 of the 6 open sites.
+Canopy cover explained 58 percent of the variation in July temperature. Flow explained a
+further 13 percent.
+
+Shade and Water Temperature in the Lower Arna: Limitations
+The study covers one river and one summer, which was warmer than average. The results may
+not apply to deep or fast rivers.
+Trees planted now need about 12 years to give 60 percent cover. Temporary shade cloth was
+not tested.
+The study was funded by the Arna Water Board, which had no part in the analysis.

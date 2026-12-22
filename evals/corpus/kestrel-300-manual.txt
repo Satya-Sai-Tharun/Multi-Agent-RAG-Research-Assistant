@@ -1,0 +1,37 @@
+Kestrel 300 Field Logger: Overview
+The Kestrel 300 is the networked successor to the Kestrel 200. It records temperature,
+humidity and carbon dioxide, and sends readings over LoRa radio.
+The logger weighs 410 grams and is rated IP67, so it survives immersion in one metre of
+water for 30 minutes. Internal memory holds 250,000 readings.
+The operating range is minus 30 to 60 degrees Celsius. Temperature accuracy is plus or
+minus 0.2 degrees. Humidity accuracy is plus or minus 2 percent.
+Each unit ships with a magnetic mount, one lithium pack and a USB-C cable. The standard
+warranty is 36 months from the date of purchase.
+
+Kestrel 300 Field Logger: Installation
+Mount the logger between 1.5 and 2.0 metres above the floor. Keep it at least 2 metres
+from metal doors, because metal weakens the radio signal.
+Press the lithium pack in until it clicks. The status light turns solid blue when the
+logger has joined a gateway. A blinking blue light means it is still searching.
+One gateway serves up to 60 loggers. The default interval is 5 minutes. The shortest
+interval is 10 seconds.
+With the default interval, the lithium pack lasts about 30 months.
+
+Kestrel 300 Field Logger: Calibration
+Calibrate temperature and humidity every 24 months with the CK-3 kit. The carbon dioxide
+sensor calibrates itself against outdoor air and needs no kit.
+Leave the logger beside each reference salt for 4 hours, then start calibration in Halden
+Desk or through the gateway.
+If the correction is larger than 1 degree, do not use the unit. Return it to the service
+centre in Halden.
+Calibration certificates are uploaded to the customer portal and kept for 10 years.
+
+Kestrel 300 Field Logger: Troubleshooting
+Error E1 means the memory failed. Restart the logger. If E1 returns, the unit must be
+repaired.
+Error E4 means the radio cannot reach a gateway. Move the logger or add a gateway. This
+differs from the Kestrel 200, where E4 has another meaning.
+Error E9 means the carbon dioxide reading is out of range. Take the logger outdoors for 20
+minutes.
+To reset the logger, hold the side button for 15 seconds. A reset clears the settings and
+also deletes the stored readings.

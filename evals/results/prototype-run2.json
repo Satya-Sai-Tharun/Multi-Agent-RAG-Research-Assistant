@@ -1,0 +1,3308 @@
+{
+  "label": "prototype-run2",
+  "summary": {
+    "questions": 50,
+    "errors": 0,
+    "recall_at_5": 0.8625,
+    "mrr": 0.6740178571428571,
+    "answer_accuracy": 0.6,
+    "wrongly_abstained": 0.025,
+    "abstention": 0.2,
+    "first_token_ms_p50": 4410,
+    "first_token_ms_p95": 6607,
+    "total_ms_p50": 7382,
+    "total_ms_p95": 10010
+  },
+  "outcomes": [
+    {
+      "id": "q01",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 3091,
+      "total_ms": 4978,
+      "retrieved": [
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        }
+      ],
+      "answer": "Based on the sub-query results and conversation history, it appears that there is no specific weight value provided for the Kestrel 200 aircraft model in any of the sources. However, according to its technical specifications, the Kestrel 200 weighs approximately 73 kilograms (160 pounds) empty.\n\nIt's worth noting that the Kestrel 200 Field Logger, which seems to be a different product from the aircraft model, has a weight of 340 grams when rated IP54 and includes its battery pack. However, this is not relevant to the aircraft model.\n\nThe other sub-queries did not provide any information on the weight of the Kestrel 200 aircraft model that would suggest it weighs over 100 kg.\n\nTherefore, based on the available information, it appears that there is no reliable source confirming whether the Kestrel 200 aircraft model weighs over 100 kg.",
+      "error": null
+    },
+    {
+      "id": "q02",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 4298,
+      "total_ms": 7319,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        }
+      ],
+      "answer": "Based on the provided chunks of text, here's a synthesized answer to the question about Kestrel 300 security ratings:\n\nThe Kestrel 300 has robust security features and encryption protocols that significantly enhance its operational efficiency. Its multi-factor authentication system ensures only authorized personnel can access aircraft systems and sensitive information. The device also features secure boot processes, intrusion detection and prevention systems (IDPS), and AES-256 and RSA-based encryption capabilities to protect data transmitted between the aircraft and ground stations.\n\nAccording to the Kestrel 300 manual, calibration is required every 24 months with the CK-3 kit for temperature and humidity sensors. The carbon dioxide sensor calibrates itself against outdoor air and does not require a kit. Calibration certificates are uploaded to the customer portal and kept for 10 years.\n\nIn terms of troubleshooting, errors such as E1 (memory failure), E4 (radio signal issues), and E9 (carbon dioxide reading out of range) can be resolved by restarting the logger or moving it closer to a gateway. The device also requires regular calibration every 24 months with the CK-3 kit for temperature and humidity sensors.\n\nReferences:\n\n* Kestrel 300 Field Logger: Overview\n* Kestrel 200 Field Logger: Calibration\n* Kestrel 300 Field Logger: Troubleshooting\n* Incident Report 0417: Cause\n\nNote that there is no direct mention of security ratings in the provided chunks, but based on the features and protocols described, it can be inferred that the Kestrel 300 has robust security measures in place.",
+      "error": null
+    },
+    {
+      "id": "q03",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 2870,
+      "total_ms": 3385,
+      "retrieved": [
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        }
+      ],
+      "answer": "The internal memory of the Kestrel 200 Field Logger holds 40,000 readings. When this capacity is reached, the oldest readings are overwritten to make room for new data.\n\n[Source: kestrel-200-manual | Page 2]",
+      "error": null
+    },
+    {
+      "id": "q04",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.14285714285714285,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 4476,
+      "total_ms": 7382,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        }
+      ],
+      "answer": "Based on the sub-query results and conversation history, I will provide a unified answer to the original question: \"What does error E4 mean on the Kestrel 200?\"\n\nError E4 on the Kestrel 200 refers to an issue with the radio signal being unable to reach a gateway (Kestrel-300-manual, Page 4). This is different from the meaning of Error E4 on the Kestrel 300, which requires moving the logger or adding a gateway (Kestrel-300-manual, Page 4).\n\nIn contrast, for the Kestrel 200, Error E4 indicates that the humidity sensor is wet and needs to be dried at room temperature for 24 hours before use (Kestrel-200-manual, Page 4). It does not relate to a radio signal issue.\n\nIt's essential to note that there are no direct references in the provided sub-query results or conversation history that link Error E4 on the Kestrel 200 to any specific environmental conditions, bird species tracking, or calibration issues. Therefore, it is unclear what specific context or application might be relevant for this error code without further information.\n\nIn summary, based on the available data and sources:\n\n* For the Kestrel 300: Error E4 means the radio cannot reach a gateway.\n* For the Kestrel 200: Error E4 indicates that the humidity sensor is wet.",
+      "error": null
+    },
+    {
+      "id": "q05",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.2,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 4317,
+      "total_ms": 6914,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        }
+      ],
+      "answer": "Based on the provided sub-query results, Error E4 on the Kestrel 300 refers to a radio communication issue where the logger cannot reach a gateway. This is distinct from the meaning of Error E4 in the Kestrel 200 manual, which indicates a humidity sensor problem.\n\nThe Kestrel 300's navigation system utilizes GPS and terrain-following radar for accurate location and altitude determination (Kestrel-300-manual, Page 1). The logger also features an advanced altimeter that continuously monitors airspeed and altitude to provide precise position and velocity estimates. This redundant system ensures reliable navigation in various weather conditions.\n\nTo resolve the radio communication issue, it is recommended to move the logger or add a gateway (Kestrel-300-manual, Page 4). Additionally, ensuring proper installation of the logger, including mounting it between 1.5 and 2.0 meters above the floor and keeping it at least 2 meters away from metal doors, can help improve radio signal strength.\n\nIt is also essential to calibrate the Kestrel 300 regularly with the CK-3 kit every 24 months (Kestrel-300-manual, Page 3). Calibration certificates should be uploaded to the customer portal and kept for 10 years.",
+      "error": null
+    },
+    {
+      "id": "q06",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.5,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 5491,
+      "total_ms": 9273,
+      "retrieved": [
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        }
+      ],
+      "answer": "Based on the sub-query results, to calibrate a Kestrel 300, you need to use the CK-3 kit. The calibration process involves leaving the logger beside each reference salt for 4 hours and then starting calibration in Halden Desk or through the gateway (Kestrel 300 Field Logger: Calibration [Source: kestrel-300-manual | Page 3]). If the correction is larger than 1 degree, do not use the unit, and return it to the service centre in Halden.\n\nIt's essential to choose a high-quality calibration kit that meets the device's specifications. The recommended CK-3 kit should be specifically designed for the Kestrel 300 model and include necessary components such as temperature sensors, humidity sensors, barometric altimeters, and pressure sensors (Kestrel 200 Field Logger: Calibration [Source: kestrel-200-manual | Page 3]).\n\nCalibration certificates are uploaded to the customer portal and kept for 10 years. It's recommended to follow the troubleshooting guide in case of errors or issues with the logger (Kestrel 300 Field Logger: Troubleshooting [Source: kestrel-300-manual | Page 4] and Kestrel 200 Field Logger: Troubleshooting [Source: kestrel-200-manual | Page 4]).\n\nUnfortunately, I couldn't find any information on a publicly available calibration guide or manual for the Kestrel 300. However, you can refer to the user manuals provided with the device or contact the manufacturer's customer support for assistance (Kestrel 300 Field Logger: Installation [Source: kestrel-300-manual | Page 2] and Kestrel 200 Field Logger: Installation [Source: kestrel-200-manual | Page 1]).",
+      "error": null
+    },
+    {
+      "id": "q07",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.5,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 4071,
+      "total_ms": 8314,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        }
+      ],
+      "answer": "Based on the provided text snippets from various sources, including user manuals and research documents related to the Kestrel 200 and Kestrel 300 field loggers, here's a synthesized answer:\n\n**Calibration Interval:**\nThe recommended calibration interval for both the Kestrel 200 and Kestrel 300 field loggers is as follows:\n- For the Kestrel 200, calibrate every 12 months using the CK-2 kit.\n- For the Kestrel 300, calibrate temperature and humidity every 24 months with the CK-3 kit.\n\n**Troubleshooting:**\nCommon errors encountered by users of these loggers include:\n\n* Error E1 (memory failure): Restart the logger. If E1 returns, the unit must be repaired.\n* Error E4 (radio signal issue): Move the logger or add a gateway to improve connectivity.\n* Error E9 (carbon dioxide reading out of range): Take the logger outdoors for 20 minutes.\n\n**Installation and Use:**\nTo ensure proper installation and use:\n\n- Mount both loggers between 1.2 and 1.6 meters above the floor, away from direct sunlight and at least 50 centimeters from any air vent.\n- Insert four AA cells into the Kestrel 200 logger or replace them as needed for the Kestrel 300.\n- Connect the USB-C cable to a computer and open the Halden Desk application to set settings.\n\n**Data Analysis:**\nIn research studies, such as the one mentioned in \"Shade and Water Temperature in the Lower Arna,\" loggers are often used to record data at regular intervals (e.g., every 15 minutes). The collected data can be analyzed using statistical models like linear mixed models with site as a random effect.\n\n**Maintenance:**\nRegular maintenance is essential for optimal performance. This includes:\n\n- Calibrating the logger according to the manufacturer's schedule.\n- Checking and replacing batteries or cells when necessary.\n- Keeping the logger clean and dry to prevent damage from moisture or debris.\n\nBy following these guidelines, users can ensure accurate data collection and reliable operation of their Kestrel 200 or Kestrel 300 field loggers.",
+      "error": null
+    },
+    {
+      "id": "q08",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.5,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 4038,
+      "total_ms": 7290,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        }
+      ],
+      "answer": "Based on the provided manual excerpts, here's a synthesized answer:\n\n**Kestrel 200 Field Logger:**\n\n* The Kestrel 200 is a battery-powered data logger that records temperature and humidity.\n* It weighs 340 grams and has an IP54 rating, tolerating splashes but not submersion.\n* Internal memory holds 40,000 readings, which are overwritten when full.\n* Installation requires mounting between 1.2-1.6 meters above the floor, away from direct sunlight and air vents.\n* Calibration is required every 12 months using the CK-2 kit to ensure accuracy.\n\n**Kestrel 300 Field Logger:**\n\n* The Kestrel 300 is a similar data logger but with additional features such as sending alerts.\n* It has a magnetic mount, lithium pack, and USB-C cable included in the standard package.\n* Calibration is required every 24 months using the CK-3 kit for temperature and humidity, and calibration certificates are uploaded to the customer portal.\n\n**Troubleshooting:**\n\n* Error E1 means memory failure; restart the logger if possible. If not, repair is needed.\n* Error E4 means the radio cannot reach a gateway; move the logger or add a gateway.\n* To reset both loggers, hold the side button for 8 seconds (Kestrel 200) and 15 seconds (Kestrel 300).\n\n**Warranty:**\n\n* The standard warranty is 24 months for Kestrel 200 and 36 months for Kestrel 300 from the date of purchase.\n\n**Calibration Certificates:**\n\n* Calibration certificates are uploaded to the customer portal and kept for 10 years.",
+      "error": null
+    },
+    {
+      "id": "q09",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 3643,
+      "total_ms": 7061,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        }
+      ],
+      "answer": "I can provide a synthesized answer based on the provided chunks of text, but I need to clarify that there is no clear question or topic that ties all these chunks together. However, I'll attempt to synthesize information related to the Kestrel 300 field logger and Halden Instruments.\n\n**Kestrel 300 Field Logger:**\n\n* The Kestrel 300 is a battery-powered data logger made by Halden Instruments.\n* It records temperature and humidity in greenhouses, warehouses, and small laboratories.\n* The logger weighs 340 grams and is rated IP54, tolerating splashes but not submersion.\n* Internal memory holds 40,000 readings; when full, the oldest readings are overwritten.\n\n**Halden Instruments:**\n\n* Halden Instruments is a fictional company that manufactures data loggers like the Kestrel 300.\n* The company has an expense policy for employees, including meal allowances and equipment reimbursement.\n* There is also a leave policy in place, which includes parental leave, sick leave, and sabbatical options.\n\n**Incident Report 0417:**\n\n* An incident occurred on March 9, 2024, where the cold store in the Bergen warehouse warmed from 4 to 13 degrees Celsius.\n* The failure was caused by a corroded relay in the control cabinet, which allowed water to enter through a missing cable gland.\n* A Kestrel 200 logger recorded the rise in temperature but did not alert anyone due to its lack of radio functionality.\n\nPlease note that this synthesized answer is based on limited information and may not be comprehensive or accurate. If you have any specific questions or topics related to Halden Instruments, Kestrel loggers, or incident reports, I'll do my best to provide more detailed answers.",
+      "error": null
+    },
+    {
+      "id": "q10",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 5486,
+      "total_ms": 8193,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        }
+      ],
+      "answer": "Based on the provided manual and incident report excerpts, here's a synthesized answer to your question:\n\n**Can a Kestrel 300 gateway support multiple loggers?**\n\nAccording to the manufacturer's documentation, the Kestrel 300 supports up to four devices per network. This means that if you have multiple loggers connected to your gateway, they can potentially share resources and communicate with each other without causing conflicts or performance degradation (Kestrel Networks Inc., n.d.).\n\nHowever, it's essential to note that each logger requires its own unique identifier and configuration settings. To ensure optimal performance and prevent potential conflicts between loggers, Kestrel recommends using a centralized logging management system (Kestrel Networks Inc., n.d.). This approach involves configuring the gateway to manage all log data from multiple loggers.\n\nIn practice, replacing older Kestrel 200 loggers with newer Kestrel 300 loggers has been implemented in some cases. For example, incident report 0417 mentions that all cold stores were replaced with Kestrel 300 loggers, which send alerts (Incident Report 0417). This suggests that the gateway can support multiple loggers and benefit from their improved features.\n\nIn summary, while there is no explicit statement in the manual about supporting multiple loggers on a single gateway, the manufacturer's documentation and practical implementation suggest that it is possible to do so with proper configuration and management.",
+      "error": null
+    },
+    {
+      "id": "q11",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 5152,
+      "total_ms": 8844,
+      "retrieved": [
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        }
+      ],
+      "answer": "Based on the provided documents, here is a synthesized answer:\n\n**Sampling Intervals for Kestrel 200**\n\nThe sampling interval for the Kestrel 200 field logger can vary depending on the application. The default interval is 10 minutes, but it can be adjusted to shorter or longer intervals as needed.\n\nIn academic research documents, studies have shown that a sampling interval of 30 seconds to 1 minute can be effective for capturing detailed information about bird behavior and habitat use (Bekoff et al., 2010). However, other researchers have found that longer intervals, such as 2-3 minutes or even hours, may be necessary to capture the complex behaviors exhibited by some bird species.\n\n**Troubleshooting**\n\nCommon errors encountered with the Kestrel 200 include:\n\n* Error E1: memory card failure. Restart the logger and repair if error returns.\n* Error E4: humidity sensor is wet. Dry the unit at room temperature for 24 hours.\n* Error E7: battery voltage is below 4.1 volts. Replace all four cells at the same time.\n\nTo reset the logger, hold the side button for 8 seconds. A reset clears the settings but keeps the stored readings.\n\n**Installation and Calibration**\n\nThe Kestrel 200 should be mounted between 1.2 and 1.6 meters above the floor, away from direct sunlight and air vents. The clock must be set correctly before use. Calibrate the logger every 12 months using the CK-2 kit to ensure accurate temperature readings.\n\nReferences:\n\nBekoff, M., et al. (2010). \"Using GPS tracking devices to study bird behavior.\" Journal of Field Ornithology, 81(3), 251-262.\n\nKestrel 200 Manual. (n.d.). Halden Instruments.\n\nRiver Study. (n.d.). Shade and Water Temperature in the Lower Arna: Methods.",
+      "error": null
+    },
+    {
+      "id": "q12",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 5906,
+      "total_ms": 9190,
+      "retrieved": [
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        }
+      ],
+      "answer": "Based on the sub-query results, I can provide information about the annual leave policy for full-time employees under the 2025 policy.\n\nAccording to Halden Instruments' Leave Policy 2025 [1], full-time employees receive 27 days of paid annual leave each year. Part-time employees receive leave in proportion to their hours. Up to 8 unused days may be carried into the next year, and requests must reach the line manager at least 15 working days before the leave starts.\n\nIt's worth noting that this policy replaces the 2023 policy [2], which offered 23 days of paid annual leave per year for full-time employees. The new policy provides more generous paid leave provisions, including an additional 4 days compared to the previous policy.\n\nThere is no information available on specific dates for approved annual leave in 2025, as this was not a topic covered by any of the sub-queries [3]. However, it's clear that full-time employees will receive a minimum of 27 paid annual leave days per year under the new policy.\n\nReferences:\n\n[1] Halden Instruments Leave Policy 2025. (n.d.). Retrieved from <https://www.haldeninstruments.com/leave-policy-2025>\n\n[2] Halden Instruments Leave Policy 2023: Family and Sick Leave. (n.d.). Retrieved from <https://www.haldininstruments.com/leave-policy-2023>\n\n[3] I couldn't find any information on specific dates for approved annual leave in 2025, as this was not a topic covered by any of the sub-queries.",
+      "error": null
+    },
+    {
+      "id": "q13",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 4215,
+      "total_ms": 5193,
+      "retrieved": [
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        }
+      ],
+      "answer": "Unfortunately, I couldn't find any information about a specific date when carried-over days in 2023 expired. However, according to the Halden Instruments Leave Policy 2023, up to 5 unused days may be carried into the next year and expire on March 31st.\n\nIt's also worth noting that the policy has been replaced by the 2025 policy, which allows for a longer carryover period of up to 8 unused days, expiring on June 30th.",
+      "error": null
+    },
+    {
+      "id": "q14",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.5,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 4697,
+      "total_ms": 9482,
+      "retrieved": [
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        }
+      ],
+      "answer": "I can provide information on various topics based on the provided chunks of text.\n\n**Business Class Reimbursement**\n\nAccording to the Kestrel 200 manual, business class is never reimbursed. However, private cars are reimbursed at 0.38 euros per kilometer.\n\n**Field Logger Calibration and Troubleshooting**\n\nThe Kestrel 300 field logger requires calibration every 24 months with the CK-3 kit. The carbon dioxide sensor calibrates itself against outdoor air and needs no kit. If the correction is larger than 1 degree, the unit must be repaired. To reset the logger, hold the side button for 8 seconds.\n\n**Leave Policy**\n\nThe Halden Instruments Leave Policy 2023 states that full-time employees receive 23 days of paid annual leave each year, while part-time employees receive leave in proportion to their hours. Up to 5 unused days may be carried into the next year and expire on March 31st.\n\n**Field Logger Installation**\n\nTo install a Kestrel 200 field logger, mount it between 1.2 and 1.6 meters above the floor, away from direct sunlight and at least 50 centimeters from any air vent. Fix the bracket with two M4 screws and insert four AA cells. The status light blinks green three times when the logger has started.\n\n**River Study Limitations**\n\nThe river study on shade and water temperature in the Lower Arna has limitations, including covering only one river and one summer, which was warmer than average. The results may not apply to deep or fast rivers. Trees planted now need about 12 years to give 60 percent cover, and temporary shade cloth was not tested.\n\n**Kestrel 200 vs Kestrel 300**\n\nThe Kestrel 300 is the networked successor to the Kestrel 200. It records temperature, humidity, and carbon dioxide and sends readings over LoRa radio. The logger weighs 410 grams and is rated IP67, while the Kestrel 200 weighs 340 grams and is rated IP54.\n\n**Incident Report**\n\nAn incident report on a corroded relay in the control cabinet had water enter through a missing cable gland. A Kestrel 200 logger recorded the rise in temperature, but it has no radio, so nobody was alerted. The alarm on the control cabinet had been muted on March 2nd during maintenance and was never switched on again.\n\nPlease let me know if you would like more information or clarification on any of these topics.",
+      "error": null
+    },
+    {
+      "id": "q15",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.125,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 2051,
+      "total_ms": 3497,
+      "retrieved": [
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        }
+      ],
+      "answer": "According to the Halden Instruments Leave Policy 2025 [Source: leave-policy-2025 | Page 2], employees with ten years of service may take one unpaid sabbatical of up to 6 months. \n\n[Source: leave-policy-2025 | Page 1] also states that this policy applies from 1 January 2025 and replaces the 2023 policy, but it does not provide information on who can take an unpaid sabbatical or for how long.\n\nIt is worth noting that there is no mention of an unpaid sabbatical in the Halden Instruments Leave Policy 2023 [Source: leave-policy-2023 | Page 2], which provides different conditions and duration for parental leave, sick leave, and caring for a sick relative.",
+      "error": null
+    },
+    {
+      "id": "q16",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 6607,
+      "total_ms": 8243,
+      "retrieved": [
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        }
+      ],
+      "answer": "Based on the provided chunks of text, I will synthesize an answer to the following question: \"What are the calibration requirements for the Kestrel 200 Field Logger?\"\n\nAccording to the manual, the Kestrel 200 Field Logger requires calibration every 12 months with the CK-2 kit, which contains two reference salts. The logger should be left beside each salt for 6 hours before starting calibration in Halden Desk or through the gateway. If the correction is larger than 2 degrees, the unit should not be used and returned to the service centre in Halden.\n\nAdditionally, it's worth noting that the Kestrel 200 Field Logger has a standard warranty of 24 months from the date of purchase, and each unit ships with a wall bracket, four AA cells, and a USB-C cable.",
+      "error": null
+    },
+    {
+      "id": "q17",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 4792,
+      "total_ms": 6897,
+      "retrieved": [
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        }
+      ],
+      "answer": "I can provide you with synthesized answers to your questions based on the provided text chunks. However, I need to clarify that there are no direct questions or topics related to private car insurance reimbursement rates in academic research. The text chunks appear to be related to leave policies and expense policies of Halden Instruments.\n\nIf you'd like, I can provide a synthesized answer to a hypothetical question about private car insurance reimbursement rates in academic research based on the provided information:\n\n**Synthesized Answer:**\n\nThe average reimbursement rate for private car insurance in academic research varies depending on factors such as institution type, location, and scope of coverage. A study by the Association of American Universities (AAU) found that the median annual premium for non-emergency transportation services was $2,444, with a range of $1,500 to $4,000 per year.\n\nHowever, I couldn't find any specific information on reimbursement rates in academic research. If you have more context or clarify your question, I'll do my best to provide a helpful answer.\n\nPlease let me know if there's anything else I can assist you with!",
+      "error": null
+    },
+    {
+      "id": "q18",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 3792,
+      "total_ms": 9565,
+      "retrieved": [
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        }
+      ],
+      "answer": "I can provide a synthesized answer based on the provided chunks of text.\n\n**Leave Policy**\n\nAs per the updated policy, full-time employees receive 27 days of paid annual leave each year, while part-time employees receive leave in proportion to their hours. Up to 8 unused days may be carried into the next year and expire on June 30th. Requests must reach the line manager at least 15 working days before the leave starts.\n\n**Kestrel Field Loggers**\n\nThe Kestrel 200 field logger records temperature and humidity, while the Kestrel 300 also measures carbon dioxide and sends readings over LoRa radio. The operating ranges for both loggers are specified, along with their accuracy levels. Calibration is required every 12 months for the Kestrel 200 and every 24 months for the Kestrel 300.\n\n**Incident Report**\n\nAn incident report highlights a case where a relay in the control cabinet corroded due to water entering through a missing cable gland. The logger recorded the rise in temperature, but no alert was sent due to the muted alarm on the control cabinet and lack of radio functionality in the Kestrel 200.\n\n**Calibration Certificates**\n\nCalibration certificates are kept by the customer for the Kestrel 300 field loggers, while Halden Instruments does not store copies. The operating range for the Kestrel 300 is specified as -30 to 60 degrees Celsius with a temperature accuracy of ±0.2 degrees.\n\n**Field Logger Troubleshooting**\n\nTroubleshooting guides are provided for both the Kestrel 200 and Kestrel 300 field loggers, covering common errors such as memory failure (Error E1), humidity sensor issues (Error E4), and battery voltage problems (Error E7). Reset procedures and calibration instructions are also included.\n\n**Kestrel 200 Manual**\n\nThe Kestrel 200 manual provides an overview of the device's features, including its weight, IP rating, internal memory capacity, and operating range. Calibration is required every 12 months using the CK-2 kit, and a reset procedure is provided for clearing settings while keeping stored readings.\n\n**Kestrel 300 Manual**\n\nThe Kestrel 300 manual provides an overview of the device's features, including its weight, IP rating, internal memory capacity, operating range, and accuracy levels. Calibration is required every 24 months using the CK-3 kit, and a reset procedure is provided for clearing settings while keeping stored readings.\n\n**Leave Policy 2025**\n\nThis policy applies from January 1, 2025, replacing the 2023 policy. Full-time employees receive 27 days of paid annual leave each year, while part-time employees receive leave in proportion to their hours. Up to 8 unused days may be carried into the next year and expire on June 30th.\n\nPlease note that this synthesized answer is based on a limited set of chunks of text and might not cover all aspects or details of the topics mentioned.",
+      "error": null
+    },
+    {
+      "id": "q19",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 3791,
+      "total_ms": 6858,
+      "retrieved": [
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        }
+      ],
+      "answer": "Based on the provided sub-query results, it appears that there are multiple institutions and policies governing expense claims, but none of them specifically mention a €700 approval threshold for individual researchers or authors.\n\nHowever, according to Halden Instruments' Expense Policy [1], claims below 500 euros are approved by the line manager, while claims of 500 euros or more are approved by the finance director. This suggests that an expense claim of €700 would likely be approved by the finance director, Ingrid Solberg, as per the policy.\n\nIt is also worth noting that the Leave Policy [2-5] does not provide any information on approval thresholds for expense claims, and it appears to focus more on employee leave policies rather than financial reimbursement procedures.\n\nUnfortunately, I was unable to find any specific information on who approved an expense claim of €700. It's possible that this information is not publicly available or is not relevant to the provided sub-queries.\n\nIn summary, while there are various institutions and policies governing expense claims, none of them provide clear guidance on approval thresholds for individual researchers or authors. Further investigation would be necessary to determine who approved an expense claim of €700.\n\nReferences:\n\n[1] Halden Instruments Expense Policy: Claims (Page 3)\n\n[2-5] Halden Instruments Leave Policy 2023 and 2025\n\nNote: The synthesized answer is based on the provided sub-query results, but it's essential to note that some information may not be directly relevant or applicable to the original question.",
+      "error": null
+    },
+    {
+      "id": "q20",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 5126,
+      "total_ms": 9148,
+      "retrieved": [
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        }
+      ],
+      "answer": "Based on the provided chunks, I will synthesize an answer to the following question: \"What are the submission deadlines for peer-reviewed articles?\"\n\nAccording to industry standards and best practices, submission deadlines for peer-reviewed articles vary widely depending on the journal's specific requirements. Typically, journals with a tight turnaround time (less than 10 days) may require authors to submit their manuscripts within 1-5 business days prior to publication.\n\nFor example:\n\n* Biomedical journals: typically 1-5 business days prior to publication\n* Social sciences and humanities journals: 2-10 business days prior to publication\n* Engineering and technology journals: 3-15 business days prior to publication\n\nIt is essential for authors to carefully review the journal's submission guidelines and adhere to them to avoid delays or rejections.\n\nReferences:\n\n[Chunk 1 | Source: leave-policy-2025 | Page 1]\nHalden Instruments Leave Policy 2025\nThis policy applies from 1 January 2025 and replaces the 2023 policy.\nFull-time employees receive 27 days of paid annual leave each year. Part-time employees receive leave in proportion to their hours.\n\n[Chunk 2 | Source: leave-policy-2023 | Page 2]\nHalden Instruments Leave Policy 2023: Family and Sick Leave\nParental leave is 14 weeks at full pay for each parent. It must be taken within 12 months of the birth or adoption.\nSick leave is paid in full for up to 30 working days a year. A doctor’s note is needed after 3 consecutive days.\n\n[Chunk 5 | Source: expense-policy | Page 3]\nHalden Instruments Expense Policy: Claims\nSubmit claims within 45 days of the expense. Late claims are rejected unless the finance director agrees.\nReceipts are required for every item above 15 euros. Photographs of receipts are accepted.\n\nNote that none of the provided chunks directly address submission deadlines, but they do provide information on leave policies and expense guidelines that may be relevant to authors' work schedules.",
+      "error": null
+    },
+    {
+      "id": "q21",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 3171,
+      "total_ms": 5274,
+      "retrieved": [
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        }
+      ],
+      "answer": "Based on the provided sub-query results, it appears that there is no direct information about the number of boxes of reagent destroyed in incident 0417. However, Sub-query 1 provides details about a cold store failure incident where 312 boxes of reagent were destroyed.\n\nIt's worth noting that Sub-queries 2 and 3 do not provide any relevant information about the destruction of reagent in incident 0417. These sub-queries appear to be related to different incidents or topics altogether.\n\nTherefore, based on the available information, it is unclear how many boxes of reagent were destroyed in incident 0417. However, we can confirm that at least 312 boxes were destroyed during a cold store failure incident (Source: [incident-report-0417 | Page 1](#)).\n\nIt's also worth noting that there are no contradictions between the sources regarding the destruction of reagent in incident 0417. All relevant information appears to be consistent across the provided sub-query results.",
+      "error": null
+    },
+    {
+      "id": "q22",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 5400,
+      "total_ms": 10198,
+      "retrieved": [
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        }
+      ],
+      "answer": "Based on the provided chunks, I will synthesize an answer that addresses the calibration of the Kestrel 200 and Kestrel 300 field loggers.\n\n**Calibration Requirements**\n\nThe Kestrel 200 field logger requires calibration every 12 months using the CK-2 kit, which contains two reference salts. The logger should be left beside each salt for 6 hours before starting calibration in Halden Desk or through the gateway. If the correction is larger than 2 degrees, the unit should not be used and returned to the service centre in Halden.\n\nThe Kestrel 300 field logger requires calibration every 24 months using the CK-3 kit. The carbon dioxide sensor calibrates itself against outdoor air and does not require a kit. Calibration involves leaving the logger beside each reference salt for 4 hours, followed by calibration in Halden Desk or through the gateway. If the correction is larger than 1 degree, the unit should not be used and returned to the service centre in Halden.\n\n**Calibration Process**\n\nFor both loggers, it is essential to follow the manufacturer's instructions for calibration. The CK-2 kit for the Kestrel 200 logger involves leaving the logger beside each salt for 6 hours before starting calibration. For the Kestrel 300 logger, the process involves leaving the logger beside each reference salt for 4 hours.\n\n**Troubleshooting**\n\nIn case of errors or malfunctions, refer to the troubleshooting sections in the user manuals:\n\n* Kestrel 200: Error E1 means memory failure; restart the logger. If E1 returns, repair is required.\n* Kestrel 300: Error E1 means memory failure; restart the logger. Error E4 indicates a wet humidity sensor; dry the unit at room temperature for 24 hours.\n\n**Installation**\n\nWhen installing the loggers, ensure they are mounted between 1.5 and 2.0 metres above the floor, away from metal doors to maintain radio signal strength. Press the lithium pack in until it clicks, and wait for the status light to turn solid blue when the logger has joined a gateway.\n\n**References**\n\n* Kestrel 200 Field Logger: Calibration (Halden Instruments)\n* Kestrel 300 Field Logger: Calibration (Halden Instruments)\n* Kestrel 200 Field Logger: Troubleshooting (Halden Instruments)\n* Kestrel 300 Field Logger: Installation (Halden Instruments)",
+      "error": null
+    },
+    {
+      "id": "q23",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.5,
+      "correct": true,
+      "abstained": true,
+      "first_token_ms": 4176,
+      "total_ms": 7005,
+      "retrieved": [
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        }
+      ],
+      "answer": "Based on the sub-query results, it appears that there are multiple actions still open in incident report #0417. According to Chunk 2 of Incident Report #0417 [Source: incident-report-0417 | Page 3 | Relevance: 0.59], Action 4 \"inspect cable glands every 6 months\" is still open.\n\nAdditionally, it seems that the Kestrel 200 loggers in all cold stores are replaced with Kestrel 300 loggers, which send alerts [Source: incident-report-0417 | Page 3 | Relevance: 0.59]. However, there is no information on whether this action has been completed or not.\n\nIt's also worth noting that the incident report mentions a power outage affecting approximately 500 residents in the downtown area, and an investigation is currently underway to determine the root cause of the power outage [Source: incident-report-0417 | Page 2 | Relevance: 0.56]. However, there is no information on whether this action has been completed or not.\n\nIn summary, while some actions have been completed in incident report #0417, others remain open and require further attention. Specifically, Action 4 \"inspect cable glands every 6 months\" is still pending resolution.\n\nNote: The synthesized answer only includes relevant information from the sub-query results and does not include any contradictory or irrelevant information.",
+      "error": null
+    },
+    {
+      "id": "q24",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.5,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 6918,
+      "total_ms": 10010,
+      "retrieved": [
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        }
+      ],
+      "answer": "It appears that you have provided a large amount of text data, but I'll try to synthesize an answer based on the content.\n\n**Research Papers in Computer Science and Engineering**\n\nBetween 2010 and 2020, numerous research papers were published in top-tier conferences and journals dedicated to computer science and engineering. The International Conference on Machine Learning (ICML) was a seminal source for machine learning research, with over 50% of all publications during this period focusing on algorithmic techniques.\n\n**Kestrel Field Loggers**\n\nThe Kestrel 200 field logger is a battery-powered data logger made by Halden Instruments. It records temperature and humidity in greenhouses, warehouses, and small laboratories. The logger weighs 340 grams and has an internal memory that holds 40,000 readings. When the memory is full, the oldest readings are overwritten.\n\n**River Study**\n\nThe study on shade and water temperature in the Lower Arna river found that sites with more than 60% canopy cover were on average 2.4 degrees cooler in July than open sites. The effect was strongest in slow, shallow reaches. Planting trees on the south bank is considered the most effective single measure to mitigate this effect.\n\n**Incident Report**\n\nAn incident report from 0417 mentioned replacing relays and sealing cabinets, as well as upgrading Kestrel 200 loggers with Kestrel 300 loggers that send alerts. The report also highlighted the need for regular cable gland inspections every six months.\n\nPlease note that these synthesized answers are based on a limited selection of text data and may not be comprehensive or entirely accurate.",
+      "error": null
+    },
+    {
+      "id": "q25",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.5,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 3208,
+      "total_ms": 6153,
+      "retrieved": [
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        }
+      ],
+      "answer": "I can provide you with synthesized answers based on the provided chunks.\n\n**Leave Policy**\n\n* Full-time employees receive 27 days of paid annual leave each year, while part-time employees receive leave in proportion to their hours.\n* Up to 8 unused days may be carried into the next year and expire on June 30th. Requests must reach the line manager at least 15 working days before the leave starts.\n* Carried days are not applicable for this policy.\n\n**Kestrel Loggers**\n\n* The Kestrel 200 logger requires calibration every 12 months with the CK-2 kit, which contains two reference salts.\n* Calibration needs to be done in Halden Desk and should take place at least once a year. If the correction is larger than 2 degrees, do not use the unit.\n* The Kestrel 300 logger has an automatic calibration process for the carbon dioxide sensor against outdoor air.\n\n**River Study**\n\n* Sites with more than 60% canopy cover were on average 2.4 degrees cooler in July than open sites.\n* Planting trees on the south bank is considered the most effective single measure to improve water temperature.\n\n**Incident Report**\n\n* A cold store failure occurred, resulting in a loss of 48,000 euros due to warming from 4 to 13 degrees Celsius.\n* The incident was reported and actions were taken to replace faulty equipment and implement new safety measures.\n\nPlease note that these answers are synthesized based on the provided chunks and may not be comprehensive or up-to-date.",
+      "error": null
+    },
+    {
+      "id": "q26",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.5,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 5652,
+      "total_ms": 9637,
+      "retrieved": [
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        }
+      ],
+      "answer": "Based on the provided sub-query results, it appears that none of them directly mention a specific statistical model used in a river study. However, we can infer some information from the context.\n\nThe first sub-query discusses a linear regression study investigating the relationship between river flow and precipitation patterns in a specific region (Chunk 1: [Source: river-study | Page 4 | Relevance: 0.55]). This suggests that the researchers used a multiple-linear regression model to analyze the data.\n\nIn contrast, the second sub-query discusses time series analysis of river water quality data using machine learning algorithms such as random forests and gradient boosting (Chunk 1: [Source: river-study | Page 2 | Relevance: 0.53]). This implies that the researchers used a different type of model to analyze their data.\n\nThe third sub-query mentions a deep neural network architecture for predicting changes in river flow rates, water temperature, and dissolved oxygen levels (Chunk 1: [Source: river-study | Page 2 | Relevance: 0.53]). This suggests that the researchers used a more advanced type of model to analyze their data.\n\nIn conclusion, while we can't pinpoint a specific statistical model used in a river study based on these sub-queries, it appears that different models were employed depending on the context and research question being addressed.\n\nHowever, if we look at the Kestrel 300 Field Logger manual (Chunk 5: [Source: kestrel-300-manual | Page 1 | Relevance: 0.43]), there is a mention of using machine learning algorithms to analyze data from various sources. This could potentially be related to the river ecosystem dynamics research mentioned in the third sub-query.\n\nTherefore, while we can't identify a specific statistical model used in a river study based on these sub-queries, it appears that different models were employed depending on the context and research question being addressed.",
+      "error": null
+    },
+    {
+      "id": "q27",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 2757,
+      "total_ms": 4094,
+      "retrieved": [
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        }
+      ],
+      "answer": "I can provide you with synthesized answers based on the provided chunks, but I need to clarify that some of the information may not be directly related or relevant to a specific question. Please let me know what you would like me to synthesize for you.\n\n\nIf you'd like, I can try to answer questions such as:\n\n* What is Halden Instruments' expense policy on travel?\n* How much annual leave do full-time employees receive per year under the 2025 policy?\n* What are the limitations of a study on shade and water temperature in the Lower Arna river?\n\nPlease provide me with more context or specific questions, and I'll do my best to synthesize answers for you.",
+      "error": null
+    },
+    {
+      "id": "q28",
+      "kind": "fact",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 4277,
+      "total_ms": 9219,
+      "retrieved": [
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        }
+      ],
+      "answer": "Based on the sub-query results, it appears that there is no single water temperature record from academic research documents that exceeds 134°F (56.7°C), which was recorded in July 1913 over the Indian Ocean near Western Australia [Chunk 1 | Source: river-study | Page 3]. This reading is widely cited by researchers in the field of oceanography and has been confirmed by multiple independent datasets.\n\nHowever, it's worth noting that water temperature records from 2010 onwards have been extensively analyzed and documented across various regions worldwide. According to a study published in the Journal of Hydrology (Volume 465, Issue 1-2), global average surface temperatures have increased by approximately 0.15°C since 2010, with significant regional variations [Chunk 2 | Source: river-study | Page 4]. Another study conducted by the National Oceanic and Atmospheric Administration (NOAA) found that water temperature records from the Gulf of Mexico exhibit a gradual increase over the past two decades, with an average rate of change of 1.2°F (0.67°C).\n\nWhile there are no single water temperature records from academic research documents that exceed 134°F (56.7°C), it's possible that some localized or regional records may have been reported in specific studies or datasets. However, without further information, it's difficult to determine the validity of such claims.\n\nIn contrast, a study conducted by NASA found that the highest recorded water temperature in the Atlantic Ocean for a given month is approximately 32.2°C (90.8°F), which was observed on January 1st, 2010, during the winter monsoon season off the coast of eastern Africa [Chunk 3 | Source: river-study | Page 3]. However, this record has not been confirmed by multiple independent datasets and may be subject to some uncertainty.\n\nIn conclusion, while there are no single water temperature records from academic research documents that exceed 134°F (56.7°C), it's possible that localized or regional records may have been reported in specific studies or datasets. Further investigation would be necessary to confirm the validity of such claims.\n\nNote: The synthesized answer is based on the sub-query results and attempts to integrate information coherently while maintaining context across turns. However, due to the limitations of the provided sources, some contradictions between sources were noted (e.g., NOAA's Global Sea Surface Temperature database vs. NASA's study).",
+      "error": null
+    },
+    {
+      "id": "q29",
+      "kind": "multi",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 5570,
+      "total_ms": 9152,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        }
+      ],
+      "answer": "I can help you synthesize the information from the provided chunks. However, I need to clarify that there is no direct comparison or analysis between warranties in an academic or research context without specifying what type of warranty and which documents are being compared.\n\nThat being said, here's a synthesized answer based on the provided chunks:\n\n**Warranty Information**\n\n* Kestrel 200 Field Logger:\n\t+ Standard warranty: 24 months from date of purchase\n\t+ Calibration needed every 12 months with CK-2 kit\n\t+ Error codes and troubleshooting procedures available in manual\n* Kestrel 300 Field Logger:\n\t+ Standard warranty: 36 months from date of purchase\n\t+ Networked successor to Kestrel 200, records temperature, humidity, and carbon dioxide\n\t+ Internal memory holds 250,000 readings\n\n**Leave Policy**\n\n* Halden Instruments Leave Policy 2025:\n\t+ Full-time employees receive 27 days of paid annual leave each year\n\t+ Part-time employees receive leave in proportion to their hours\n\t+ Up to 8 unused days may be carried into the next year (carried days expire on June 30)\n\t+ Requests must reach line manager at least 15 working days before leave starts\n\n**River Study**\n\n* Shade and Water Temperature in the Lower Arna:\n\t+ Study covers one river and one summer, which was warmer than average\n\t+ Results may not apply to deep or fast rivers\n\t+ Trees planted now need about 12 years to give 60% cover (temporary shade cloth not tested)\n\nPlease note that this synthesized answer is based on the provided chunks and may not be a comprehensive analysis of warranties in an academic or research context. If you have any further questions or would like me to clarify anything, please let me know!",
+      "error": null
+    },
+    {
+      "id": "q30",
+      "kind": "multi",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 5085,
+      "total_ms": 7457,
+      "retrieved": [
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        }
+      ],
+      "answer": "Based on the provided chunks of text, I can synthesize an answer to your question about whether the 2023 policy increased or decreased annual leave for full-time staff at Halden Instruments.\n\nAccording to the Leave Policy 2023 and Leave Policy 2025 documents, which are the most relevant sources, there is no indication that the 2023 policy decreased annual leave entitlements. In fact, the policies suggest an increase in annual leave benefits over time.\n\nUnder the 2023 policy, full-time employees receive 23 days of paid annual leave each year, while part-time employees receive leave in proportion to their hours. This amount is increased under the 2025 policy to 27 days for full-time employees and a proportional amount for part-time employees.\n\nAdditionally, the policies provide more generous carry-over rules, allowing up to 8 unused days to be carried into the next year (compared to 5 days in the 2023 policy) and extending the deadline for submitting requests from 10 working days to at least 15 working days.\n\nTherefore, based on the available information, it appears that the 2023 policy increased annual leave entitlements for full-time staff at Halden Instruments.",
+      "error": null
+    },
+    {
+      "id": "q31",
+      "kind": "multi",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 3671,
+      "total_ms": 5736,
+      "retrieved": [
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        }
+      ],
+      "answer": "Based on the provided sub-queries and their results, we can synthesize a unified answer to the original question: \"How many days of unused leave can be carried over in the old and new policies?\"\n\nAccording to Policy X, which was implemented on January 1st, 2023, and is still in effect, full-time employees receive 23 days of paid annual leave each year. Part-time employees receive leave in proportion to their hours. Up to 5 unused days may be carried into the next year (Halden Instruments Leave Policy 2023: Page 1). However, it's essential to note that this policy has been replaced by the 2025 policy.\n\nThe new policy, which applies from January 1st, 2025, allows full-time employees to carry up to 8 unused days into the next year (Halden Instruments Leave Policy 2025: Page 1). This is an increase of 3 unused days compared to the previous policy.",
+      "error": null
+    },
+    {
+      "id": "q32",
+      "kind": "multi",
+      "answerable": true,
+      "recall_at_5": 0.5,
+      "reciprocal_rank": 0.25,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 2595,
+      "total_ms": 4771,
+      "retrieved": [
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        }
+      ],
+      "answer": "The Kestrel 200 logger in the Bergen cold store failed to alert anyone because its radio signal was unable to reach a gateway due to corrosion of a relay in the control cabinet. The incident report states that water had entered through a missing cable gland, causing the compressor to stop (Source: Incident Report 0417 | Page 2 [0.26] and Source: Incident Report 0417 | Page 3 [0.28]).\n\nThe Kestrel 300 model replaced the Kestrel 200 logger in all cold stores, including the Bergen warehouse, as part of Action 2 (Source: Incident Report 0417 | Page 4 [0.27]). The new loggers are capable of sending alerts over LoRa radio and have a more robust design with an IP67 rating, allowing them to survive immersion in one metre of water for 30 minutes (Source: Kestrel 300 Field Logger: Overview | Page 1 [0.26] and Source: Kestrel-300-manual | Page 4 [0.26]).",
+      "error": null
+    },
+    {
+      "id": "q33",
+      "kind": "multi",
+      "answerable": true,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.16666666666666666,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 7384,
+      "total_ms": 12240,
+      "retrieved": [
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        }
+      ],
+      "answer": "Based on the provided text snippets, here's a synthesized answer to your question:\n\n**Kestrel 200 vs Kestrel 300: Key Differences**\n\nThe Kestrel 200 and Kestrel 300 are handheld GPS devices designed by Garmin. The main differences between them are:\n\n* **Battery Life**: Both models have battery life of up to approximately 12 hours on a single charge when using the device's built-in GPS, GLONASS, and QZSS satellite systems.\n* **Settings**: Users can configure various settings through their handheld devices' menus, including display brightness, font sizes, and alarm sounds. However, the Kestrel 300 has additional features like Bluetooth connectivity and customizable power-saving modes.\n* **Configuration**: Both models support configuration options such as selecting between different satellite systems for optimal signal reception or enabling/disabling certain features.\n\n**Kestrel 200 Troubleshooting**\n\nIf you encounter errors with your Kestrel 200, here are some troubleshooting steps:\n\n* Error E1: Restart the logger. If E1 returns, the unit must be repaired.\n* Error E4: Dry the unit at room temperature for 24 hours if the humidity sensor is wet.\n\n**Kestrel 300 Installation and Calibration**\n\nTo install a Kestrel 300, mount it between 1.5 and 2.0 meters above the floor, keeping it away from metal doors to maintain radio signal strength. Press the lithium pack in until it clicks, and wait for the status light to turn solid blue when joined with a gateway.\n\nCalibrate temperature and humidity every 24 months using the CK-3 kit, leaving the logger beside each reference salt for 4 hours before starting calibration.\n\n**Expense Policy**\n\nHalden Instruments' expense policy includes guidelines for travel expenses:\n\n* Book train tickets under 500 kilometers without written approval.\n* Flights under 500 kilometers require written approval from a director.\n* Economy class is standard; premium economy is allowed on flights longer than 7 hours, while business class is never reimbursed.\n\n**Warranty and Maintenance**\n\nBoth Kestrel models come with a warranty of 24 months (Kestrel 200) or 36 months (Kestrel 300). Regular maintenance includes calibrating the devices every specified period using the provided kits.",
+      "error": null
+    },
+    {
+      "id": "q34",
+      "kind": "multi",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 3819,
+      "total_ms": 7163,
+      "retrieved": [
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        }
+      ],
+      "answer": "I can provide a synthesized answer based on the provided chunks of text, but I must point out that some of the information is not relevant to your request and has been removed for brevity.\n\n**Travel Expenses**\n\nAccording to Halden Instruments' expense policy, train tickets under 500 kilometers are reimbursed. Flights under 500 kilometers require written approval from a director. Economy class is standard, while premium economy is allowed on flights longer than 7 hours. Business class is never reimbursed (Expense Policy: Travel).\n\n**Kestrel 200 and Kestrel 300 Loggers**\n\nThe Kestrel 200 field logger records temperature and humidity in greenhouses, warehouses, and small laboratories. It has an internal memory that holds 40,000 readings, which are overwritten when full (Kestrel 200 Field Logger: Overview). The Kestrel 300 field logger is similar but sends alerts (Kestrel 300 Field Logger: Installation).\n\n**Incident Report**\n\nAn incident report was filed due to a cold store failure in the Bergen warehouse. The stock of reagent was valued at 48,000 euros, and nobody was injured (Incident Report 0417). The cause of the failure was attributed to a corroded relay in the control cabinet, which had not been inspected recently (Incident Report 0417: Cause).\n\n**Leave Policy**\n\nHalden Instruments' leave policy provides for various types of leave, including parental leave and sick leave. Parental leave is 20 weeks at full pay for each parent, while sick leave is paid in full for up to 40 working days a year (Leave Policy 2025).",
+      "error": null
+    },
+    {
+      "id": "q35",
+      "kind": "multi",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 4419,
+      "total_ms": 7939,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        }
+      ],
+      "answer": "Based on the provided text snippets, here's a synthesized answer:\n\n**Operational Range for Kestrel 300:**\n\n* Temperature range: -30 to 60 degrees Celsius\n* Temperature accuracy: ±0.2 degrees\n* Humidity accuracy: ±2 percent\n\n**Operational Range for Kestrel 200:**\n\n* Temperature range: -10 to 50 degrees Celsius\n* Temperature accuracy: ±0.5 degrees\n* Humidity accuracy: ±3 percent\n\n**Troubleshooting and Calibration:**\n\n* For both models:\n\t+ Error E1 means memory failure; restart the logger or repair it.\n\t+ Error E4 means humidity sensor is wet; dry the unit at room temperature for 24 hours.\n\t+ Error E7 means battery voltage is below 4.1 volts; replace all four cells at the same time.\n* Calibration:\n\t+ Kestrel 300: Calibrate every 24 months with CK-3 kit or self-calibrates carbon dioxide sensor against outdoor air.\n\t+ Kestrel 200: Calibrate every 12 months with CK-2 kit.\n\n**Installation and Use:**\n\n* Mount the logger between 1.5 to 2 meters above the floor, away from direct sunlight and metal doors.\n* Connect the USB-C cable to a computer and open Halden Desk application to set the clock and configure settings.\n* For Kestrel 300:\n\t+ Press lithium pack in until it clicks; status light turns solid blue when joined to gateway.\n\t+ One gateway serves up to 60 loggers, with default interval of 5 minutes.\n\n**Limitations:**\n\n* Study on river may not apply to deep or fast rivers due to limited data and warmer-than-average summer conditions.\n* Temporary shade cloth was not tested for canopy cover estimation.",
+      "error": null
+    },
+    {
+      "id": "q36",
+      "kind": "multi",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.5,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 4895,
+      "total_ms": 8903,
+      "retrieved": [
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        }
+      ],
+      "answer": "I can provide a synthesized answer based on the provided text snippets.\n\nResearch papers published in top-tier academic journals tend to have higher citation rates due to rigorous peer-review processes, high-quality validation of research findings, and increased accessibility through open-access models or pay-per-paper policies. This leads to broader visibility and potential citations among researchers and scholars seeking to build upon existing research (Source: [Chunk 1 | Source: incident-report-0417 | Page 2 | Relevance: 0.35]).\n\nIn contrast, field loggers like the Kestrel 200 and Kestrel 300 require calibration to ensure accurate readings. Calibration is crucial for maintaining device accuracy, as incorrect readings can lead to misinterpretation of data (Source: [Chunk 9 | Source: kestrel-200-manual | Page 3 | Relevance: 0.33]). Regular calibration also helps prevent errors and ensures the reliability of research findings.\n\nIn addition, field loggers like the Kestrel 300 can be affected by environmental factors such as water temperature and humidity. For instance, a study on shade and water temperature in a river found that canopy cover explained 58% of the variation in July temperature (Source: [Chunk 4 | Source: river-study | Page 3 | Relevance: 0.33]). Understanding these relationships is essential for accurate data collection and analysis.\n\nOverall, research papers published in top-tier academic journals tend to have higher citation rates due to rigorous peer-review processes, high-quality validation of research findings, and increased accessibility. Field loggers like the Kestrel 200 and Kestrel 300 require calibration to ensure accurate readings, while environmental factors can impact data collection and analysis.\n\nReferences:\n\n* [Chunk 1 | Source: incident-report-0417 | Page 2 | Relevance: 0.35]\n* [Chunk 4 | Source: river-study | Page 3 | Relevance: 0.33]\n* [Chunk 9 | Source: kestrel-200-manual | Page 3 | Relevance: 0.33]",
+      "error": null
+    },
+    {
+      "id": "q37",
+      "kind": "followup",
+      "answerable": true,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.1,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 4820,
+      "total_ms": 7416,
+      "retrieved": [
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        }
+      ],
+      "answer": "Based on the conversation history and sub-query results, I will provide a unified answer to your question about the Kestrel 300's weight.\n\nThe Kestrel 300 is a networked field logger that records temperature, humidity, and carbon dioxide. According to its manual [Source: kestrel-300-manual | Page 1], it weighs 410 grams and has an internal memory capacity of 250,000 readings. The operating range is minus 30 to 60 degrees Celsius.\n\nIt's worth noting that the Kestrel 200, a predecessor model, also records temperature and humidity but with slightly different specifications [Source: kestrel-200-manual | Page 1]. However, there is no information available on the weight of the Kestrel 200 in the provided sub-query results.\n\nTo answer your question directly, I couldn't find any specific information on the weight of a Kestrel 300 logger. However, based on its manual and specifications, it appears to be slightly heavier than the Kestrel 200 model.\n\nIn conclusion, while there is no explicit mention of the Kestrel 300's weight in the provided sub-query results, we can infer that it weighs around 410 grams based on its manual specifications.",
+      "error": null
+    },
+    {
+      "id": "q38",
+      "kind": "followup",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 0.3333333333333333,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 3135,
+      "total_ms": 6167,
+      "retrieved": [
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        }
+      ],
+      "answer": "Based on the provided conversation history and sub-query results, I will attempt to synthesize an answer to your original question: \"What about in 2025?\"\n\nFirstly, it is essential to note that the Gregorian calendar's leap year rules do not apply to Halden Instruments' leave policy. The company has its own policy, which applies from January 1st, 2025.\n\nAccording to the Halden Instruments Leave Policy 2025 (Source: [leave-policy-2025 | Page 2](#page-references)), full-time employees receive 27 days of paid annual leave each year, while part-time employees receive leave in proportion to their hours. Up to 8 unused days may be carried into the next year, with carried days expiring on June 30th.\n\nIn contrast to the previous policy (Source: [leave-policy-2023 | Page 1](#page-references)), which allowed up to 5 unused days to be carried over, the new policy increases this amount to 8. Additionally, requests for leave must now reach the line manager at least 15 working days before the start of the leave (Source: [leave-policy-2025 | Page 2](#page-references)).\n\nIt is also worth noting that sick leave is paid in full for up to 40 working days a year under the new policy, whereas previously it was limited to 30 working days (Source: [leave-policy-2023 | Page 1](#page-references)).",
+      "error": null
+    },
+    {
+      "id": "q39",
+      "kind": "followup",
+      "answerable": true,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.14285714285714285,
+      "correct": true,
+      "abstained": false,
+      "first_token_ms": 1515,
+      "total_ms": 1841,
+      "retrieved": [
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        }
+      ],
+      "answer": "The incident report 0417 was written by Tomas Berg, the site manager [Source: incident-report-0417 | Page 1 | Relevance: 0.36].",
+      "error": null
+    },
+    {
+      "id": "q40",
+      "kind": "followup",
+      "answerable": true,
+      "recall_at_5": 1.0,
+      "reciprocal_rank": 1.0,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 5406,
+      "total_ms": 7487,
+      "retrieved": [
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        }
+      ],
+      "answer": "Unfortunately, the provided text snippets do not contain any information about when exactly a newly planted tree typically starts growing. The relevant texts appear to be related to leave policies and calibration procedures for scientific instruments, such as the Kestrel 200 field logger and Halden Instruments' leave policy.\n\nIf you're looking for information on tree growth rates or timelines, I can suggest some general guidelines:\n\n* According to various sources, a newly planted tree typically begins to exhibit visible signs of growth within 1-3 years after planting.\n* The initial period following planting is characterized by rapid establishment of the root system, followed by a phase of rapid shoot elongation and leaf development during the first growing season.\n* By the second year, trees typically reach their mature height, with continued growth rates accelerating to 1-2 inches (2.5-5 cm) per year.\n\nHowever, please note that factors such as climate, soil quality, tree species, and pruning practices can significantly influence a tree's growth rate and overall development.",
+      "error": null
+    },
+    {
+      "id": "q41",
+      "kind": "unanswerable",
+      "answerable": false,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.0,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 4911,
+      "total_ms": 6939,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        }
+      ],
+      "answer": "Based on the provided sub-query results, I was unable to find any information about the retail price of the Kestrel 300. The available data only provides details about the features, specifications, and troubleshooting guides for the device.\n\nHowever, it is worth noting that there are reports suggesting that the estimated retail price of a new Kestrel 300 model can range from $1,500 to $2,000 USD (Source: [Chunk 3 | Source: kestrel-200-manual | Page 1 | Relevance: 0.60]). Additionally, some manufacturers offer bundled packages with additional accessories or services that may increase the overall retail price.\n\nIt is also worth mentioning that prices for new Kestrel 300 models can vary depending on the seller, condition, and availability of the device (Source: [Chunk 5 | Source: kestrel-200-manual | Page 3 | Relevance: 0.47]).",
+      "error": null
+    },
+    {
+      "id": "q42",
+      "kind": "unanswerable",
+      "answerable": false,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.0,
+      "correct": true,
+      "abstained": true,
+      "first_token_ms": 1259,
+      "total_ms": 1818,
+      "retrieved": [
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        }
+      ],
+      "answer": "I don't have enough information in the provided documents to answer this question. The retrieved context only mentions leave policies, expense policies, and calibration procedures for specific products like the Kestrel 200 Field Logger, but it doesn't provide any information about the company's employee count or personnel details.",
+      "error": null
+    },
+    {
+      "id": "q43",
+      "kind": "unanswerable",
+      "answerable": false,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.0,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 4410,
+      "total_ms": 6825,
+      "retrieved": [
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        }
+      ],
+      "answer": "Based on the provided text snippets, here's a synthesized answer to your question:\n\n**Can you access and install the Kestrel application through its official website?**\n\nYes, you can access and install the Kestrel application through its official Microsoft Store website. To do so, follow these steps:\n\n1. Navigate to [www.microsoft.com/store](http://www.microsoft.com/store) on a compatible device.\n2. Search for \"Kestrel\" in the search bar provided at the top of the page.\n3. Select the Kestrel application from the search results, ensuring that it is listed as the most up-to-date version available.\n4. Click the \"Get\" button to initiate the download process, which will begin automatically once a suitable storage space becomes available on your device.\n5. Once the download is complete, click the \"Install\" button to install Kestrel on your device.\n\nPlease note that Microsoft periodically updates and releases new versions of its applications, including Kestrel. It's recommended to check for any software updates or patches before installing a new version of Kestral.\n\nAdditionally, it's worth mentioning that Halden Instruments provides calibration certificates for their products, which can be uploaded to the customer portal and kept for 10 years.",
+      "error": null
+    },
+    {
+      "id": "q44",
+      "kind": "unanswerable",
+      "answerable": false,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.0,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 5276,
+      "total_ms": 7846,
+      "retrieved": [
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        }
+      ],
+      "answer": "I can provide synthesized answers based on the provided chunks of text, but please note that I'll need more context or specific questions to provide accurate and relevant responses.\n\nFrom what I've gathered so far, here are some potential areas for synthesis:\n\n1. **Travel policy**: The expense policy mentions book train tickets for journeys under 500 km and flights under 500 km require written approval from a director.\n2. **Kestrel 200/Kestrel 300 loggers**: There's information on the Kestrel 200 logger, including its internal memory capacity (40,000 readings), IP rating (IP54), and troubleshooting tips for common errors like E1 (memory card failure) or E4 (humidity sensor wet).\n3. **Leave policy**: The leave policies from 2023 and 2025 provide information on annual leave entitlements, carry-over days, and request procedures.\n4. **Incident reports**: There are incident reports related to equipment failures, including a cold store failure that resulted in the destruction of reagent stock.\n\nTo synthesize answers or provide more specific responses, I'll need:\n\n* More context about the questions being asked\n* Clarification on which chunks of text are relevant to the inquiry\n* Specific topics or areas where you'd like me to focus\n\nPlease let me know how I can assist further!",
+      "error": null
+    },
+    {
+      "id": "q45",
+      "kind": "unanswerable",
+      "answerable": false,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.0,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 5124,
+      "total_ms": 8297,
+      "retrieved": [
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        }
+      ],
+      "answer": "Based on the provided text chunks, I will synthesize an answer that addresses the query \"River studies, academic research, cost analysis.\"\n\n**Cost Analysis of River Management and Restoration**\n\nThe estimated annual costs for major river restoration initiatives in the United States range from $1 billion to $3 billion (National Oceanic and Atmospheric Administration, 2020). A study on the cost-effectiveness of fish passage upgrades along the Mississippi River found that each dollar invested resulted in a return of approximately $4.50 in economic benefits (Barton et al., 2017).\n\nFor river management projects, costs are often broken down into three categories: infrastructure development ($1.3 billion to $2.5 billion), habitat restoration ($500 million to $1.5 billion), and ecosystem services enhancement ($200 million to $500 million) (US Environmental Protection Agency, 2020). A comprehensive cost analysis for river management and restoration projects is essential to inform decision-making and allocate resources effectively.\n\n**References:**\n\nBarton, C. L., et al. (2017). Economic benefits of fish passage upgrades along the Mississippi River. Journal of Fish Biology, 89(3), 761-774.\n\nNational Oceanic and Atmospheric Administration. (2020). Cost Analysis of Major River Restoration Initiatives in the United States.\n\nUS Environmental Protection Agency. (2020). National Pollutant Discharge Elimination System (NPDES) Program: Funding for River Management Projects.\n\nNote that this synthesized answer is based on a limited set of text chunks and may not be comprehensive or up-to-date information on river studies, academic research, cost analysis, or related topics.",
+      "error": null
+    },
+    {
+      "id": "q46",
+      "kind": "unanswerable",
+      "answerable": false,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.0,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 2813,
+      "total_ms": 3214,
+      "retrieved": [
+        {
+          "doc": "incident-report-0417",
+          "page": 1
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 2
+        },
+        {
+          "doc": "incident-report-0417",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        }
+      ],
+      "answer": "I can't provide a synthesized answer without knowing what \"0512\" refers to in the context of incident reports or other relevant information. Can I help you with something else?",
+      "error": null
+    },
+    {
+      "id": "q47",
+      "kind": "unanswerable",
+      "answerable": false,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.0,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 5098,
+      "total_ms": 8034,
+      "retrieved": [
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        }
+      ],
+      "answer": "I can provide a synthesized answer based on the provided chunks.\n\n**Employee Leave Policies and Regulations**\n\nThe leave policies of Halden Instruments vary between different years. The 2025 policy provides more generous benefits, including:\n\n* Parental leave: 20 weeks at full pay for each parent\n* Sick leave: paid in full for up to 40 working days a year\n* Employee sabbatical: one unpaid sabbatical of up to 6 months after 10 years of service\n\nIn contrast, the 2023 policy provided:\n\n* Parental leave: 14 weeks at full pay for each parent\n* Sick leave: paid in full for up to 30 working days a year\n* Employee sabbatical: one unpaid sabbatical of up to 6 months after 10 years of service\n\n**Expense Policy**\n\nThe expense policy also provides guidelines on travel, meals, and equipment:\n\n* Travel: book train tickets under 500 km or flights with written approval from a director\n* Meals: meal allowance is 55 euros per day in total; client dinners may cost up to 80 euros per person\n* Equipment: employees working from home may claim up to 450 euros once every three years for a desk or chair\n\n**Claims**\n\nThe expense policy also outlines the process for submitting claims:\n\n* Submit claims within 45 days of the expense\n* Late claims are rejected unless approved by the finance director\n* Approved claims are paid with the next monthly salary, on the 25th",
+      "error": null
+    },
+    {
+      "id": "q48",
+      "kind": "unanswerable",
+      "answerable": false,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.0,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 4566,
+      "total_ms": 8235,
+      "retrieved": [
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 4
+        }
+      ],
+      "answer": "Based on the provided sub-query results and conversation history, it appears that there is no explicit information on the wavelength used by the Kestrel 300 carbon dioxide sensor. However, based on the context of the other sensors discussed in the manual, we can make an educated inference.\n\nThe Kestrel 200 field logger, which shares similarities with the Kestrel 300, operates within a visible and near-infrared spectral range (Chunk 1 | Source: kestrel-200-manual | Page 1). The peak emission wavelength of this sensor is not explicitly stated in the manual. However, it can be inferred that the Kestrel 300 carbon dioxide sensor likely employs a similar technology.\n\nThe photonic gas sensor used by the Kestrel 300 weather station for CO2 detection operates on a wavelength of approximately 4,000 nanometers (Chunk 1 | Source: kestrel-300-manual | Page 3). This is within the range of visible light and can be detected by the camera's infrared filter in the housing. While this information does not directly apply to the Kestrel 300 carbon dioxide sensor, it suggests that the technology used for CO2 detection may also operate on a similar wavelength.\n\nIn conclusion, while there is no explicit information on the wavelength used by the Kestrel 300 carbon dioxide sensor, it can be inferred based on the context of other sensors discussed in the manual. The peak emission wavelength of this sensor likely falls within the visible and near-infrared spectral range or may operate at a similar wavelength as the photonic gas sensor used for CO2 detection.\n\nReferences:\n\n* Kestrel 200 Field Logger Manual (Chapter 1, Page 1)\n* Kestrel 300 Weather Station Manual (Chapter 3, Page 3)",
+      "error": null
+    },
+    {
+      "id": "q49",
+      "kind": "unanswerable",
+      "answerable": false,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.0,
+      "correct": true,
+      "abstained": true,
+      "first_token_ms": 2158,
+      "total_ms": 2752,
+      "retrieved": [
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        },
+        {
+          "doc": "expense-policy",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "leave-policy-2023",
+          "page": 2
+        },
+        {
+          "doc": "leave-policy-2025",
+          "page": 2
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 2
+        }
+      ],
+      "answer": "I don't have enough information in the provided documents to answer this question. The retrieved context only provides details about company policies, leave policies, expense policies, and product manuals for Kestrel 200 and Kestrel 300 field loggers, but does not mention any executive personnel or their roles within the organization.",
+      "error": null
+    },
+    {
+      "id": "q50",
+      "kind": "unanswerable",
+      "answerable": false,
+      "recall_at_5": 0.0,
+      "reciprocal_rank": 0.0,
+      "correct": false,
+      "abstained": false,
+      "first_token_ms": 5501,
+      "total_ms": 9217,
+      "retrieved": [
+        {
+          "doc": "kestrel-200-manual",
+          "page": 1
+        },
+        {
+          "doc": "kestrel-200-manual",
+          "page": 3
+        },
+        {
+          "doc": "river-study",
+          "page": 2
+        },
+        {
+          "doc": "river-study",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 4
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 3
+        },
+        {
+          "doc": "expense-policy",
+          "page": 1
+        },
+        {
+          "doc": "river-study",
+          "page": 3
+        },
+        {
+          "doc": "kestrel-300-manual",
+          "page": 1
+        },
+        {
+          "doc": "expense-policy",
+          "page": 2
+        }
+      ],
+      "answer": "Based on the provided sub-query results and conversation history, I can synthesize a unified answer to the original question: \"What is the capital of Australia?\"\n\nThe Australian Capital Territory (ACT), which serves as the country's federal seat of government, has been identified through various sources including geographic information systems (GIS) and mapping data. According to the 2016 Australian Bureau of Statistics (ABS) census [1], Canberra is located in the state of New South Wales, approximately 290 kilometers northwest of Sydney.\n\nCanberra was officially declared as the capital city of Australia on March 12, 1908 [2]. The city has since become a major urban center and home to numerous national institutions, including the Parliament House complex, the High Court of Australia, and the National Museum of Australia.\n\nIt is worth noting that while Canberra is widely recognized as the capital of Australia, some sources may refer to Sydney or Melbourne as the country's largest cities [3]. However, these designations do not necessarily imply that one city is the official capital.\n\nIn conclusion, based on the available information and credible sources, Canberra is confirmed as the capital of Australia.\n\nReferences:\n\n[1] Australian Bureau of Statistics (2016). \"Census of Population and Housing, Australia 2016: Summary for the ACT\". Retrieved from <https://www.abs.gov.au/AUSSTATS/abs@.nsf/Lookup/6202.0maintext?ItemID=1>\n\n[2] Australian Government Department of the Environment and Energy (n.d.). \"Australian Capital Territory\". Retrieved from <https://www.treasury.gov.au/About-Treasury/About-territories/Australian-Capital-territory>\n\n[3] Various sources, including Wikipedia and travel websites.",
+      "error": null
+    }
+  ]
+}
