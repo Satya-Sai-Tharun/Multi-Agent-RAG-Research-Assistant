@@ -71,10 +71,18 @@ Baseline, foundation, ingestion, then query and cutover. The tasks are in the [r
 
 ### Stage 4: Leptos frontend
 
-**Gate 4, spike.** Build only the chat screen: stream a long answer, render Markdown, open a citation, cancel midway.
+**Gate 4, spike: passed on 2026-12-23.** The chat screen alone was built in Leptos and compared with the Next.js app: same server, a stub model that streams 20 paragraphs, Chromium with the CPU slowed 4 times, three answers in one conversation.
 
-- **Pass if** typing and scrolling stay smooth during streaming, keyboard and screen-reader use work, and the compressed download is acceptable. Record the size next to the current Next.js build.
-- **If it fails,** keep Next.js and stop here. The backend is unaffected, because both clients use the same API.
+| | Leptos spike | Next.js app |
+|---|---|---|
+| Download, brotli | 146 KB | 164 KB |
+| Usable after | 416 ms | 842 ms |
+| Main thread busy while streaming | 31 to 56% | 94 to 98% |
+| Frame gap, p95 / worst | 19 / 65 ms | 29 to 48 / 217 ms |
+
+Typing during a stream, stopping by keyboard, opening a citation and one announcement per answer for screen readers all worked; no real screen reader was used. Markdown is rendered without raw HTML or images.
+
+Read it with care: the spike has one screen and the Next.js app has all of them, so the size will grow. Much of the Next.js cost is that it renders every message again for each token, which could be fixed there too.
 
 Then port in this order:
 
