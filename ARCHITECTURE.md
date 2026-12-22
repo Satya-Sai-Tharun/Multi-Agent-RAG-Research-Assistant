@@ -44,7 +44,7 @@ Evidence labels: **reproduced** means it was triggered by running the code on 20
 - The global error handler returns `str(exc)` to clients.
 - Deleting a document leaves the uploaded file on disk.
 - Retrieved text is placed in prompts with no untrusted-data boundary.
-- Three résumé PDFs, an old `.env` and an index pickle remain in git history. An earlier audit recorded in the roadmap found no credentials in the `.env` versions; the résumés are personal data.
+- Three résumé PDFs, an old `.env` and an index pickle were purged from `dev` and `main` on 2026-12-22, but GitHub still serves the old commits through pull requests 1 to 3. An earlier audit recorded in the roadmap found no credentials in the `.env` versions; the résumés are personal data.
 - PyMuPDF is licensed AGPL-3.0 or commercial. Our source is Apache-2.0, but anyone distributing it together with PyMuPDF must meet AGPL terms.
 
 ### Operability
@@ -55,7 +55,6 @@ Evidence labels: **reproduced** means it was triggered by running the code on 20
 - Each upload rewrites the entire index and refits TF-IDF over the whole corpus.
 - Planning costs 2 LLM calls plus 2 per sub-query, all sequential: 8 for a three-part question. Sub-queries are also searched sequentially, and chunks are embedded one at a time.
 - No request IDs, traces, token counts or retrieval metrics.
-- The frontend image uses Node 18, but Next.js 16 requires 20.9 or newer. CI builds the frontend on Node 20 and never builds that image.
 - 36 `.pyc` files are tracked in git.
 
 ### Retrieval quality

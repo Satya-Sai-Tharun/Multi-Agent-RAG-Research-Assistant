@@ -34,7 +34,7 @@ No redesign, new state library, or component split. That effort belongs in `crat
 - History sent with a follow-up omits the latest assistant answer (`slice(-7, -1)` in `Chat.tsx`).
 - A stream that closes without `done` leaves the chat loading. There is no cancel or timeout.
 - Upload reports "Ingested 0 chunks successfully", because ingestion has only just started.
-- The Dockerfile uses Node 18; Next.js 16 needs 20.9 or newer.
+- ESLint stays on version 9: `eslint-plugin-react` does not support 10 and crashes.
 - `NEXT_PUBLIC_API_URL` is fixed at build time, so setting it in `docker-compose.yml` has no effect.
 - `axios`, `eventsource-parser` and the Radix packages are unused.
 

@@ -66,6 +66,9 @@ jobs:
       - run: npm run lint
       - run: npm run build
 
+      # The image has its own Node version, so a passing build above proves nothing about it.
+      - run: docker build .
+
   # ─── Secrets scan ────────────────────────────────────────────────────────────
   gitleaks:
     name: gitleaks
@@ -95,7 +98,7 @@ jobs:
           tags: rag-backend:ci
 
       - name: Scan with Trivy
-        uses: aquasecurity/trivy-action@0.24.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: rag-backend:ci
           severity: CRITICAL,HIGH

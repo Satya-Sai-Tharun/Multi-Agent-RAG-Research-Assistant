@@ -20,7 +20,9 @@ A stage is finished when every exit criterion is met, not when its tasks are mos
 
 ## Stage 0: Baseline
 
-- [ ] **Purge git history.** Decided and rehearsed on a copy, not yet run. Removes `backend/.env`, `backend/uploads` and `backend/chroma_db` (the index contains résumé text). After the force-push, GitHub still serves old commits through pull request refs, so GitHub Support must be asked to remove them.
+- [x] Purge `backend/.env`, `backend/uploads` and `backend/chroma_db` from `dev` and `main` (2026-12-22)
+- [ ] **Ask GitHub Support to remove the old commits** still served through pull requests 1 to 3
+- [x] Fix CI: ESLint back to 9, `trivy-action` pinned by commit, frontend image on Node 22
 - [ ] Require CI checks on `dev` and `main` (GitHub branch settings)
 - [ ] Untrack the 36 committed `.pyc` files
 - [x] Fix search after delete in the prototype, with a test

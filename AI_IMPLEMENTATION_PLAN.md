@@ -74,7 +74,7 @@ Each stage ends with something that runs.
 
 You cannot show that a rewrite is not a regression without measuring the original.
 
-1. Purge git history (ROADMAP, stage 0). It rewrites history, so do it before the Rust work creates more branches.
+1. Done: purge git history. GitHub Support still has to remove the old pull request commits.
 2. Untrack the 36 `.pyc` files.
 3. Done: fix the delete-then-search crash in the prototype, with a test.
 4. Build `evals/`: public or synthetic documents, never user files. Start with 50 questions: single-page facts, multi-part questions, follow-ups, and at least 10 the documents cannot answer. Each line holds the question, the expected document and pages, and whether it is answerable.
@@ -176,7 +176,7 @@ There are no time estimates here. The previous ones had no measured basis; stage
 
 ## 7. First tasks
 
-1. Purge git history.
+1. Ask GitHub Support to remove the old pull request commits.
 2. Untrack the `.pyc` files.
 3. Done: licence, and the search-after-delete fix.
 4. Write the golden set and record the baseline.

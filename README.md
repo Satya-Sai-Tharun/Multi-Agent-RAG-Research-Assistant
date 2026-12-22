@@ -72,7 +72,7 @@ npm run dev
 
 Open <http://localhost:3000>. To use another API address, set `NEXT_PUBLIC_API_URL` in `frontend/.env.local`.
 
-**Docker:** `docker compose up` does not currently work, because the frontend image uses Node 18 and Next.js 16 needs 20.9 or newer.
+**Docker:** with Ollama running on the host, `docker compose up --build` starts both parts.
 
 ### Settings
 
