@@ -2,7 +2,7 @@
 
 How the system works, what is planned, and what is missing.
 
-- **Status:** the Rust server is built and has replaced the Python prototype. Parts marked *planned* do not exist yet.
+- **Status:** the Rust server and web app are built and have replaced the Python and Next.js prototype. Parts marked *planned* do not exist yet.
 - **Companion docs:** [`AI_IMPLEMENTATION_PLAN.md`](./AI_IMPLEMENTATION_PLAN.md) (how we migrate), [`ROADMAP.md`](./ROADMAP.md) (order and exit criteria), [`AGENTS.md`](./AGENTS.md) (working rules).
 
 The product promise is **grounded answers over private documents**. Two consequences decide most arguments below:
@@ -36,7 +36,8 @@ It ships as **open-source software that people host themselves**. One installati
 - **No backup, restore or upgrade guide,** and no release. Until the first release, migrations may change in place.
 - No invitations: only the owner account exists.
 - Changing the embedding model means uploading everything again. There is no re-index command.
-- The web app runs as a second server (Node.js) until stage 4 decides whether a Rust one replaces it.
+- The layout is made for desktop screens; on a phone the sidebar leaves little room.
+- Not tested with a real screen reader, nor in Firefox or Safari.
 - Old commits with three résumé PDFs were removed from `dev` and `main` on 2026-12-22, but GitHub still serves them through pull requests 1 to 3.
 
 ### What the prototype taught
@@ -50,9 +51,9 @@ The Python version failed in ways a line-by-line translation would have kept: er
 ```
  Browser
  ┌─────────────────────────┐
- │ Next.js app             │   planned: Leptos, served by `rag serve`
+ │ Leptos app (WebAssembly)│
  └───────────┬─────────────┘
-             │ one origin: Next.js forwards /api (JSON, SSE, session cookie)
+             │ same origin: static files, JSON, SSE, session cookie
  ┌───────────▼───────────────────────────────────────────┐
  │ rag serve            axum                             │
  │   api → services → pipeline → providers               │
@@ -79,7 +80,7 @@ One Rust binary, `rag`, with subcommands `serve`, `worker`, `migrate`, `eval` an
 | Decision | Choice | Why | Reconsider when |
 |---|---|---|---|
 | Backend | Rust, axum, tokio, sqlx | Requested. The practical gains are compile-time enforcement of tenancy and pipeline states, CPU work that does not stall a shared event loop, and a single deployable. **Not faster answers:** model time dominates. | — |
-| Frontend (planned) | Leptos, client-side rendered, served by `rag serve` | Requested. The app sits behind a login, so server rendering has no SEO value. Same origin removes CORS and allows `HttpOnly` cookies. DTOs are shared with the server. | The Leptos gate fails (see plan, stage 4). Then keep Next.js on the same API. |
+| Frontend | Leptos, client-side rendered, served by `rag serve` | Requested. The app sits behind a login, so server rendering has no SEO value. Same origin removes CORS and allows `HttpOnly` cookies. It passed its [gate](./AI_IMPLEMENTATION_PLAN.md#stage-4-leptos-frontend). | — |
 | Orchestration | Plain async functions | The pipeline is a straight line. A graph framework adds state plumbing and nothing else. | Runs must pause and resume across processes |
 | Queue | Postgres table, `FOR UPDATE SKIP LOCKED` | Enqueue commits in the same transaction as the document row. No Redis to run. | Queue load measurably affects queries |
 | Planner | None | Measured on the golden set: no better answers, about twice the time. HyDE, a search with text the model invents, was not tried in Rust; it needs the same extra model call. | A larger corpus shows a gain |
@@ -109,14 +110,13 @@ crates/
 │       ├── eval/       golden-set client
 │       ├── providers/  chat and embeddings, files
 │       └── db/         TenantTx, SystemDb, repository functions
-├── api-types/          planned with web/: DTOs and stream events; builds for wasm32
-└── web/                planned: Leptos app
-frontend/               Next.js app
+└── web/                the Leptos app, built by trunk
+e2e/                    browser test
 migrations/             SQL, run by `rag migrate`
 evals/                  golden set (synthetic or public documents only) and results
 ```
 
-One crate until the Rust web app adds two more compile targets. Layers inside `server` are modules; split one into a crate only when build times or a second consumer demand it.
+Two crates because there are two compile targets. Layers inside `server` are modules; split one into a crate only when build times or a second consumer demand it.
 
 | Layer | Owns | Must not |
 |---|---|---|
@@ -285,7 +285,7 @@ A document with no extractable text becomes `failed` with a reason such as `no_t
 | CSRF | `SameSite` plus an `Origin` check on every state-changing request |
 | Authorization | Role checks in `services` |
 | Other tenants' resources | 404, not 403, so existence is not confirmed |
-| Model output | Shown as plain text. If Markdown is rendered later: sanitized, and remote images blocked, since an injected image URL can leak document text |
+| Model output | Markdown without raw HTML, script links or images, since an injected image URL can leak document text. A content security policy blocks foreign scripts and requests as a second line of defence |
 | Uploaded files | Only PDFs are served back. A stored web page is never served, because its scripts would run with the user's session |
 | Errors | problem+json with a code and request ID; details go to logs |
 | Logs | IDs, counts and timings only; never document text, prompts or answers |
@@ -312,11 +312,11 @@ A document with no extractable text becomes `failed` with a reason such as `no_t
 
 ## 10. Delivery
 
-- **Images:** `rag` (server, worker and migrations; no shell, non-root) and the Next.js app. Stage 4 would reduce this to one.
-- **Compose:** `postgres`, `migrate` (runs once), `server`, `worker`, `frontend`. The model server stays on the host.
+- **Image:** one, with the `rag` program and the web app. No shell, non-root.
+- **Compose:** `postgres`, `migrate` (runs once), `server`, `worker`. The model server stays on the host.
 - **Health:** `/health/live` checks the process; `/health/ready` checks Postgres. Model status is reported separately, so a model outage does not take document management offline.
 - **Migrations:** forward-only, using an owner role that `serve` and `worker` never use.
-- **CI:** `cargo fmt --check`, `clippy -D warnings`, tests against real Postgres, `cargo deny`, frontend lint and build, gitleaks, image build and scan.
+- **CI:** `cargo fmt --check`, `clippy -D warnings`, tests against real Postgres, `cargo deny`, web app build, browser test, gitleaks, image build and scan.
 
 ### Self-hosting
 

@@ -24,6 +24,8 @@ pub struct ServeConfig {
     pub app_db: PgConnectOptions,
     pub system_db: PgConnectOptions,
     pub data_dir: PathBuf,
+    /// The built web app.
+    pub web_dir: PathBuf,
     pub models: ModelConfig,
 }
 
@@ -40,6 +42,8 @@ impl ServeConfig {
             app_db: database_url("RAG_APP_DATABASE_URL")?,
             system_db: database_url("RAG_SYSTEM_DATABASE_URL")?,
             data_dir: data_dir(),
+            web_dir: env::var_os("RAG_WEB_DIR")
+                .map_or_else(|| "crates/web/dist".into(), Into::into),
             models: ModelConfig::from_env()?,
         })
     }

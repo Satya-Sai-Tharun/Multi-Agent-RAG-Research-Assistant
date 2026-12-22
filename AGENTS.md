@@ -4,8 +4,9 @@ Working rules for AI agents and engineers in this repository.
 
 | Path | Guide | State |
 |---|---|---|
-| `frontend/` | [`frontend/AGENTS.md`](./frontend/AGENTS.md) | Next.js, maintenance only |
-| `crates/` | this file | Rust server and worker |
+| `crates/server` | this file | The `rag` program: server, worker, migrations, evaluation |
+| `crates/web` | [`crates/web/AGENTS.md`](./crates/web/AGENTS.md) | The web app, Leptos compiled to WebAssembly |
+| `e2e/` | this file | Browser test, the only JavaScript here |
 
 A scoped guide wins over this one for its subtree.
 
@@ -15,19 +16,10 @@ Before starting, read [`ROADMAP.md`](./ROADMAP.md) for the current stage. Before
 
 ## What this is
 
-A research assistant that answers questions about private documents, with citations to specific pages. It is open source and self-hosted. The server is Rust; the web app is Next.js until stage 4 decides on a Rust one.
+A research assistant that answers questions about private documents, with citations to specific pages. It is open source and self-hosted. Server and web app are both Rust.
 
 1. An ungrounded answer is worse than no answer.
 2. Cross-tenant leakage is existential.
-
----
-
-## Where code goes
-
-- **New features:** `crates/`.
-- **`frontend/`:** fixes, and what a server change needs.
-
-If a request conflicts with this, say so before writing code.
 
 ---
 
@@ -64,6 +56,7 @@ Breaking one of these blocks a merge.
 - Retry only transport errors, timeouts, 429 and 5xx.
 - Prefer `sqlx::query!` so queries are checked at compile time. Run `cargo sqlx prepare` after changing one.
 - Read environment variables only in `config.rs`.
+- The types in `crates/web/src/api.rs` repeat the server's JSON. Change both; the browser test covers them.
 - No trait with one implementation, no crate for one caller, no configuration for a value that never changes.
 - A new dependency needs a reason in the commit message.
 
@@ -75,7 +68,7 @@ Breaking one of these blocks a merge.
 |---|---|---|
 | Unit | Chunking, fusion, token budget, citation parsing | No network |
 | Integration | SQL, RLS, jobs, HTTP routes | Real Postgres; local stub model server |
-| Browser | Sign in → upload → ask → open citation | Full stack |
+| Browser | Sign in → upload → ask → open citation, stop, sign out | Real server and Postgres; stub model |
 | Eval | Retrieval and answer quality | Golden set, real model |
 
 - A bug fix starts with a failing test.
@@ -88,12 +81,7 @@ Breaking one of these blocks a merge.
 ## Commands
 
 ```bash
-# Frontend, from frontend/ (Node 20.9 or newer)
-npm ci
-npm run dev
-npm run lint && npm run build
-
-# Rust, from the repository root
+# From the repository root
 cargo fmt --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace                        # needs DATABASE_URL, see below
@@ -102,6 +90,13 @@ cargo run -p server -- eval --label my-run    # see evals/README.md
 cargo run -p server -- migrate
 cargo run -p server -- serve
 cargo run -p server -- worker                 # ingests documents; needs the model server
+
+# Web app, from crates/web (rustup target add wasm32-unknown-unknown; cargo install trunk --locked)
+trunk build --release                         # `rag serve` then serves it
+trunk serve                                   # rebuilds on change; needs RAG_PUBLIC_URL=http://localhost:3000
+
+# Browser test, from e2e/ (Node 22 or newer); needs DATABASE_URL, a debug `rag` and a built web app
+npm ci && npx playwright install chromium && npm test
 
 # Everything in Docker, see README.md
 docker compose up --build
@@ -127,7 +122,7 @@ cargo sqlx database create && cargo sqlx migrate run && cargo sqlx prepare --wor
 | `RAG_APP_DATABASE_URL` | all three | User `rag_app`. `migrate` sets its password from this URL |
 | `RAG_SYSTEM_DATABASE_URL` | all three | User `rag_system`, same rule |
 | `RAG_LISTEN` | `serve` | Default `127.0.0.1:8080` |
-| `RAG_PUBLIC_URL` | `serve` | Address in the browser, default `http://localhost:8080`; with the web app `http://localhost:3000`. Must be https unless local |
+| `RAG_PUBLIC_URL` | `serve` | Address in the browser, default `http://localhost:8080`. Must be https unless local |
 | `RAG_DATA_DIR` | `serve`, `worker` | Stored files, default `data`. Both must use the same folder |
 | `RAG_MODEL_URL` | `serve`, `worker` | OpenAI-compatible server, default Ollama at `http://localhost:11434/v1` |
 | `RAG_MODEL_API_KEY` | `serve`, `worker` | Only for servers that need one |
@@ -135,7 +130,7 @@ cargo sqlx database create && cargo sqlx migrate run && cargo sqlx prepare --wor
 | `RAG_CHAT_MODEL` | `serve` | Default `llama3.2:3b` |
 | `RAG_CONTEXT_TOKENS` | `serve` | Default 4096. Must match the context length of the model server |
 | `RAG_URL_ALLOWED_HOSTS` | `worker` | Comma-separated private hosts that URL sources may reach. Default none |
-| `RAG_SERVER_URL` | web app, at build | Where Next.js forwards `/api`, default `http://localhost:8080` |
+| `RAG_WEB_DIR` | `serve` | The built web app, default `crates/web/dist`. Without it only the API is served |
 
 ---
 

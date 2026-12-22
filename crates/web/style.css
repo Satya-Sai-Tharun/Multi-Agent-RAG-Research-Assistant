@@ -1,17 +1,359 @@
-/* Gate 4 spike: enough to judge the chat screen. The design tokens come from
-   frontend/app/globals.css and are ported if the gate passes. */
-:root { color-scheme: dark; --bg: #131313; --card: #1f1f1f; --text: #e5e2e1; --muted: #a5a3ad; --accent: #b8c3ff; --warning: #fbbf24; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, sans-serif; }
-main { display: flex; flex-direction: column; height: 100vh; max-width: 60rem; margin: auto; padding: 1rem; }
-.log { flex: 1; overflow-y: auto; }
-.user { background: var(--card); border-radius: 8px; padding: .75rem 1rem; margin: 1.5rem 0 .75rem; }
-.notice { color: var(--warning); }
-.sources { list-style: none; padding: 0; }
-.sources a { color: var(--accent); }
-blockquote { margin: .25rem 0; color: var(--muted); white-space: pre-wrap; max-height: 10rem; overflow-y: auto; }
-form { display: flex; gap: .5rem; }
-textarea, input { flex: 1; font: inherit; color: inherit; background: var(--card); border: 1px solid #444; border-radius: 8px; padding: .5rem .75rem; }
-button { font: inherit; padding: .5rem 1rem; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@import "tailwindcss" source("./src");
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Stitch "Obsidian Research" Design System
+   Based on: RAG Research Assistant Redesign project (Stitch #4528791911390939746)
+   Palette: Deep Charcoal + Cobalt Blue #2E5BFF + Emerald #4EDEA3
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --font-inter: "Inter", system-ui, sans-serif;  /* the reader's own copy; nothing is downloaded */
+
+  /* ── Surface Hierarchy (Stitch tonal layers, no hard borders) ─────────── */
+  --bg-primary:      #131314;  /* surface / background */
+  --bg-secondary:    #1c1b1c;  /* surface-container-low */
+  --bg-card:         #201f20;  /* surface-container */
+  --bg-card-high:    #2a2a2b;  /* surface-container-high */
+  --bg-card-highest: #353436;  /* surface-container-highest */
+  --bg-input:        #0e0e0f;  /* surface-container-lowest */
+
+  /* ── Borders (tonal separation only — the "no-line" rule) ──────────────── */
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --border-medium: rgba(255, 255, 255, 0.10);
+  --border-accent: rgba(184, 195, 255, 0.25);
+
+  /* ── Text (Stitch on-surface scale) ─────────────────────────────────────── */
+  --text-primary:   #e5e2e3;  /* on-surface */
+  --text-secondary: #c4c5d9;  /* on-surface-variant */
+  --text-muted:     #8e90a2;  /* outline */
+
+  /* ── Accent — Cobalt Blue primary + Emerald secondary ─────────────────── */
+  --accent-primary:        #b8c3ff;  /* primary label colour on dark bg */
+  --accent-blue:           #2e5bff;  /* primary-container / CTA fill */
+  --accent-secondary:      #4edea3;  /* secondary / success states */
+  --accent-glow:           rgba(46, 91, 255, 0.20);
+  --accent-gradient:       linear-gradient(135deg, #2e5bff 0%, #7c9eff 100%);
+  --accent-gradient-hover: linear-gradient(135deg, #3d6aff 0%, #8daaff 100%);
+
+  /* ── Semantic ─────────────────────────────────────────────────────────── */
+  --success: #4edea3;
+  --warning: #fbbf24;
+  --error:   #ffb4ab;
+
+  /* ── Radius (Stitch "Soft" 0.25rem base) ─────────────────────────────── */
+  --radius-xs:  4px;
+  --radius-sm:  8px;
+  --radius-md:  12px;
+  --radius-lg:  16px;
+  --radius-xl:  24px;
+  --radius-2xl: 32px;
+
+  /* ── Shadows (tonal diffuse, no hard drops) ──────────────────────────── */
+  --shadow-sm:     0 2px 8px  rgba(0, 0, 0, 0.50);
+  --shadow-md:     0 8px 30px rgba(0, 0, 0, 0.70);
+  --shadow-lg:     0 20px 60px rgba(0, 0, 0, 0.85);
+  --shadow-accent: 0 0 40px rgba(46, 91, 255, 0.18);
+}
+
+/* ─── Reset & Base ────────────────────────────────────────────────────────── */
+/* No `* { margin: 0 }` here: Tailwind resets already, and a rule outside its layers
+   overrides every spacing class. */
+
+html { scroll-behavior: smooth; height: 100%; }
+
+body {
+  font-family: var(--font-inter);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.6;
+  font-size: 15px;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Scrollbar ───────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(184,195,255,0.15); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(184,195,255,0.30); }
+
+/* ─── Typography ──────────────────────────────────────────────────────────── */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+/* ─── Cards (Level 1 — tonal only, no shadow) ───────────────────────────── */
+.glass-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.glass-card:hover {
+  background: var(--bg-card-high);
+  border-color: var(--border-medium);
+}
+
+/* ─── Floating Input (Cobalt glow on focus) ──────────────────────────────── */
+.floating-input {
+  background: var(--bg-card);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-md);
+  transition: all 0.25s ease;
+}
+.floating-input:focus-within {
+  border-color: rgba(46, 91, 255, 0.50);
+  box-shadow: 0 0 0 3px rgba(46, 91, 255, 0.12), var(--shadow-md);
+}
+
+/* ─── Buttons ─────────────────────────────────────────────────────────────── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--accent-gradient);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-gradient-hover);
+  box-shadow: 0 0 24px rgba(46, 91, 255, 0.35);
+  transform: translateY(-1px);
+}
+.btn-primary:active:not(:disabled) { transform: translateY(0); }
+.btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--bg-card-high);
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: 14px;
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--bg-card-highest);
+  color: var(--text-primary);
+  border-color: var(--border-accent);
+}
+.btn-secondary:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-ghost:hover { color: var(--text-primary); background: rgba(255,255,255,0.04); }
+
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: transparent;
+  color: var(--error);
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-danger:hover { background: rgba(255,180,171,0.08); border-color: rgba(255,180,171,0.2); }
+
+/* ─── Inputs ──────────────────────────────────────────────────────────────── */
+.input-field {
+  width: 100%;
+  padding: 14px 20px;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-family: var(--font-inter);
+  outline: none;
+  resize: none;
+  line-height: 1.5;
+}
+.input-field::placeholder { color: var(--text-muted); }
+
+.sidebar-input {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-xs);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: var(--font-inter);
+  outline: none;
+  transition: all 0.2s ease;
+}
+.sidebar-input:focus {
+  border-color: rgba(46, 91, 255, 0.5);
+  box-shadow: 0 0 0 2px rgba(46, 91, 255, 0.12);
+}
+.sidebar-input::placeholder { color: var(--text-muted); }
+
+/* ─── Badges ──────────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  border-radius: 3px;
+}
+.badge-success { background: rgba(78,222,163,0.10); color: var(--success); border: 1px solid rgba(78,222,163,0.20); }
+.badge-warning { background: rgba(251,191,36,0.10); color: var(--warning); border: 1px solid rgba(251,191,36,0.20); }
+.badge-error   { background: rgba(255,180,171,0.10); color: var(--error);   border: 1px solid rgba(255,180,171,0.20); }
+.badge-info    { background: rgba(184,195,255,0.10); color: var(--accent-primary); border: 1px solid rgba(184,195,255,0.20); }
+
+/* ─── Spinner ─────────────────────────────────────────────────────────────── */
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid rgba(255,255,255,0.08);
+  border-top-color: var(--accent-primary);
+  border-radius: 50%;
+  animation: spin 0.8s cubic-bezier(0.4,0,0.2,1) infinite;
+  flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── Blinking Cursor ─────────────────────────────────────────────────────── */
+.cursor-blink::after {
+  content: "▋";
+  animation: blink 1s step-end infinite;
+  color: var(--accent-primary);
+  margin-left: 2px;
+}
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* ─── Drop Zone ───────────────────────────────────────────────────────────── */
+.drop-zone {
+  border: 1px dashed var(--border-medium);
+  border-radius: var(--radius-sm);
+  padding: 28px;
+  text-align: center;
+  cursor: pointer;
+  background: rgba(255,255,255,0.01);
+  transition: all 0.25s ease;
+}
+.drop-zone:hover, .drop-zone.drag-over {
+  border-color: rgba(46, 91, 255, 0.50);
+  background: rgba(46, 91, 255, 0.04);
+  box-shadow: inset 0 0 24px rgba(46, 91, 255, 0.04);
+}
+
+/* ─── Citation Card ───────────────────────────────────────────────────────── */
+.citation-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  font-size: 13px;
+  color: var(--text-secondary);
+  transition: all 0.2s ease;
+}
+.citation-card:hover { background: var(--bg-card); border-color: var(--border-medium); }
+.citation-card .source-name { color: var(--text-primary); font-weight: 500; }
+
+/* ─── Sidebar ─────────────────────────────────────────────────────────────── */
+.sidebar {
+  width: 300px;
+  min-height: 100vh;
+  background: var(--bg-secondary);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+/* ─── Chat Session Items ──────────────────────────────────────────────────── */
+.session-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  position: relative;
+}
+.session-item:hover { background: rgba(255,255,255,0.04); }
+.session-item.active {
+  background: rgba(46, 91, 255, 0.10);
+  border-left: 2px solid var(--accent-blue);
+}
+
+/* ─── Animations ──────────────────────────────────────────────────────────── */
+@keyframes slideUpFade {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-in   { animation: slideUpFade 0.35s cubic-bezier(0.16,1,0.3,1) forwards; }
+/* ─── Utility ─────────────────────────────────────────────────────────────── */
+.divider { height: 1px; background: var(--border-subtle); margin: 12px 0; }
+
+:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* The box around the question shows the focus itself. */
+.floating-input textarea:focus-visible { outline: none; }
+
+/* ─── Chat log ────────────────────────────────────────────────────────────── */
+/* Reversed, so the browser keeps the end in view while an answer grows, and stops doing
+   so once the reader scrolls up. */
+.chat-log { display: flex; flex-direction: column-reverse; overflow-y: auto; }
+.chat-log > * { margin-bottom: auto; width: 100%; }
+
+/* ─── Rendered answers ────────────────────────────────────────────────────── */
+.answer { overflow-wrap: anywhere; }
+.answer p, .answer ul, .answer ol, .answer pre, .answer table, .answer blockquote { margin: 0 0 0.75em; }
+.answer h1, .answer h2, .answer h3, .answer h4 { margin: 1em 0 0.5em; font-size: 1.1em; }
+.answer ul { list-style: disc; padding-left: 1.5em; }
+.answer ol { list-style: decimal; padding-left: 1.5em; }
+.answer a { color: var(--accent-primary); text-decoration: underline; }
+.answer pre { background: var(--bg-input); padding: 0.75em 1em; border-radius: var(--radius-xs); overflow-x: auto; }
+.answer code { font-size: 0.9em; }
+.answer th, .answer td { border: 1px solid var(--border-medium); padding: 0.25em 0.75em; text-align: left; }
+.answer blockquote { border-left: 2px solid var(--border-accent); padding-left: 1em; color: var(--text-secondary); }

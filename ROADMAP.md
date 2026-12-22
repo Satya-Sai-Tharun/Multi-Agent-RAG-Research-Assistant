@@ -2,7 +2,7 @@
 
 Status and exit criteria for the move to Rust. The reasoning and task detail are in [`AI_IMPLEMENTATION_PLAN.md`](./AI_IMPLEMENTATION_PLAN.md).
 
-**Stages 1 to 3 are built:** the Rust server has replaced the Python prototype. **Stage 4 is in progress:** its gate has passed. Two stage 0 tasks remain, both in GitHub settings or support.
+**Stages 1 to 4 are built:** server and web app are both Rust. **Next: stage 5.** Two stage 0 tasks remain, both in GitHub settings or support.
 
 A stage is finished when every exit criterion is met, not when its tasks are mostly done. Finish one before starting the next.
 
@@ -56,9 +56,9 @@ A stage is finished when every exit criterion is met, not when its tasks are mos
 ## Stage 4: Leptos frontend
 
 - [x] **Gate:** chat spike [passed](./AI_IMPLEMENTATION_PLAN.md#stage-4-leptos-frontend)
-- [ ] Port screens; conversation ID in the URL
-- [ ] Browser test: sign in, upload, ask, open the citation
-- [ ] `frontend/` deleted
+- [x] Port screens; conversation ID in the URL
+- [x] [Browser test](./e2e/test.mjs): sign in, upload, ask, open the citation
+- [x] `frontend/` deleted
 
 **Exit:** the browser test passes; the same flow works by keyboard alone; one image serves UI and API.
 

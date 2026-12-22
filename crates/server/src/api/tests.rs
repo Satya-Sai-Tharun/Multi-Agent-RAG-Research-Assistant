@@ -42,25 +42,32 @@ fn stored_files(owner: &PgPool) -> usize {
 }
 
 async fn app(owner: &PgPool) -> Router {
+    app_with(owner, None).await
+}
+
+async fn app_with(owner: &PgPool, web: Option<Router>) -> Router {
     let (db, system) = db_tests::databases(owner).await;
-    router(AppState {
-        db,
-        system,
-        files: Files::open(data_dir(owner)).await.unwrap(),
-        // Nothing listens there, so a test that reaches the model by mistake fails.
-        models: Arc::new(
-            Models::new(ModelConfig {
-                url: "http://127.0.0.1:9/v1".into(),
-                api_key: None,
-                embedding_model: "none".into(),
-                chat_model: "none".into(),
-                context_tokens: 4096,
-            })
-            .unwrap(),
-        ),
-        answering: Arc::new(Semaphore::new(1)),
-        origin: ORIGIN.into(),
-    })
+    router(
+        AppState {
+            db,
+            system,
+            files: Files::open(data_dir(owner)).await.unwrap(),
+            // Nothing listens there, so a test that reaches the model by mistake fails.
+            models: Arc::new(
+                Models::new(ModelConfig {
+                    url: "http://127.0.0.1:9/v1".into(),
+                    api_key: None,
+                    embedding_model: "none".into(),
+                    chat_model: "none".into(),
+                    context_tokens: 4096,
+                })
+                .unwrap(),
+            ),
+            answering: Arc::new(Semaphore::new(1)),
+            origin: ORIGIN.into(),
+        },
+        web,
+    )
 }
 
 async fn send(app: &Router, method: &str, path: &str, cookie: &str, body: Value) -> Response {
@@ -476,4 +483,36 @@ async fn conversations_are_private_to_their_user(owner: PgPool) {
         status(&app, "POST", "/api/ask", &session, empty).await,
         StatusCode::UNPROCESSABLE_ENTITY
     );
+}
+
+#[sqlx::test(migrations = "../../migrations")]
+async fn the_web_app_is_served_without_hiding_api_errors(owner: PgPool) {
+    let dir = data_dir(&owner).join("web");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("index.html"), "<script>1</script>").unwrap();
+    let app = app_with(&owner, super::web::router(&dir).unwrap()).await;
+    let get = async |path: &str| {
+        let request = axum::http::Request::get(path)
+            .body(axum::body::Body::empty())
+            .unwrap();
+        tower::ServiceExt::oneshot(app.clone(), request)
+            .await
+            .unwrap()
+    };
+
+    let page = get("/").await;
+    assert_eq!(page.status(), 200);
+    let policy = page.headers()["content-security-policy"].to_str().unwrap();
+    assert!(policy.contains("default-src 'none'"), "{policy}");
+
+    for path in ["/api/nothing", "/api/documents/x/y/z"] {
+        let missing = get(path).await;
+        assert_eq!(missing.status(), 404);
+        assert_eq!(
+            missing.headers()["content-type"],
+            "application/problem+json"
+        );
+    }
+    assert_eq!(get("/../Cargo.toml").await.status(), 404);
+    assert_eq!(get("/api/me").await.status(), 401);
 }
