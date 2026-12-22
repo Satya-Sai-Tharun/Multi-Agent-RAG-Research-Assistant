@@ -1,31 +1,33 @@
 mod auth;
+mod documents;
 #[cfg(test)]
 mod tests;
 
 use std::sync::Arc;
 
 use axum::{
-    Json, Router,
+    Router,
     extract::{Request, State},
     http::{HeaderName, HeaderValue, Method, header},
     middleware::{self, Next},
     response::{IntoResponse, Response},
-    routing::{get, post},
+    routing::{delete, get, post},
 };
 use serde_json::json;
 use tracing::Instrument;
 use uuid::Uuid;
 
 use crate::{
-    db::{Db, Document, SystemDb},
+    db::{Db, SystemDb},
     error::{AppError, Problem},
+    providers::files::Files,
 };
-use auth::CurrentUser;
 
 #[derive(Clone)]
 pub struct AppState {
     pub db: Db,
     pub system: SystemDb,
+    pub files: Files,
     pub origin: Arc<str>,
 }
 
@@ -35,21 +37,22 @@ pub fn router(state: AppState) -> Router {
         .route("/api/login", post(auth::log_in))
         .route("/api/logout", post(auth::log_out))
         .route("/api/me", get(auth::me))
-        .route("/api/documents", get(documents))
+        .route(
+            "/api/documents",
+            get(documents::list).post(documents::upload),
+        )
+        .route("/api/documents/url", post(documents::add_url))
+        .route(
+            "/api/documents/{id}",
+            delete(documents::remove).get(documents::one),
+        )
+        .route("/api/documents/{id}/retry", post(documents::retry))
         .route("/health/live", get(|| async { "ok" }))
         .route("/health/ready", get(ready))
         .fallback(|| async { AppError::NotFound })
         .layer(middleware::from_fn_with_state(state.clone(), check_origin))
         .layer(middleware::from_fn(request_context))
         .with_state(state)
-}
-
-async fn documents(
-    State(state): State<AppState>,
-    user: CurrentUser,
-) -> Result<Json<Vec<Document>>, AppError> {
-    let mut tx = state.db.tenant(&user.0.tenant).await?;
-    Ok(Json(tx.documents().await?))
 }
 
 async fn ready(State(state): State<AppState>) -> Result<&'static str, AppError> {

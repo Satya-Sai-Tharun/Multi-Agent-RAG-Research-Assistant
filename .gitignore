@@ -19,6 +19,7 @@ coverage.xml
 *.key
 
 # ── Runtime data (never commit user documents or indexes) ────────────────────
+/data/
 backend/uploads/
 backend/chroma_db/
 backend/data/

@@ -61,7 +61,6 @@ CREATE TABLE documents (
     name         text NOT NULL,
     source_kind  text NOT NULL CHECK (source_kind IN ('upload', 'url')),
     source_url   text,
-    storage_key  text NOT NULL,
     content_hash bytea NOT NULL,
     status       text NOT NULL DEFAULT 'pending'
                  CHECK (status IN ('pending', 'processing', 'ready', 'failed')),
@@ -72,7 +71,7 @@ CREATE TABLE documents (
     UNIQUE (tenant_id, content_hash)
 );
 
--- Stage 2 adds the embedding and full-text columns, with pgvector.
+-- 0002 adds the embedding and full-text columns.
 CREATE TABLE chunks (
     id          uuid NOT NULL PRIMARY KEY DEFAULT gen_random_uuid(),
     tenant_id   uuid NOT NULL,

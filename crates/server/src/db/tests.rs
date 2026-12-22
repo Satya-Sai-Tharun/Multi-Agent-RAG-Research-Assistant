@@ -7,7 +7,8 @@ use uuid::Uuid;
 use super::{Db, MIGRATOR, SystemDb, TenantContext, refuse_unsafe_role};
 
 /// Tables that belong to rag_system. Every other table must be isolated by tenant.
-const SYSTEM_TABLES: [&str; 5] = [
+const SYSTEM_TABLES: [&str; 6] = [
+    "jobs",
     "_sqlx_migrations",
     "tenants",
     "users",
@@ -51,10 +52,10 @@ pub async fn tenant_with_data(owner: &PgPool, name: &str) -> TenantContext {
         .await
         .unwrap();
     sqlx::query(
-        "WITH d AS (INSERT INTO documents (tenant_id, name, source_kind, storage_key, content_hash)
-                    VALUES ($1, $2, 'upload', 'key', 'hash') RETURNING tenant_id, id)
-         INSERT INTO chunks (tenant_id, document_id, ordinal, text, token_count)
-         SELECT tenant_id, id, 0, 'text', 1 FROM d",
+        "WITH d AS (INSERT INTO documents (tenant_id, name, source_kind, content_hash)
+                    VALUES ($1, $2, 'upload', 'hash') RETURNING tenant_id, id)
+         INSERT INTO chunks (tenant_id, document_id, ordinal, text, token_count, embedding, embedding_model)
+         SELECT tenant_id, id, 0, 'text', 1, array_fill(0, ARRAY[768])::vector, 'm' FROM d",
     )
     .bind(tenant_id)
     .bind(name)
@@ -140,10 +141,10 @@ async fn a_tenant_cannot_reach_another_tenants_rows(owner: PgPool) {
         assert_eq!(postgres_code(moved.unwrap_err()), "42501", "{table}: move");
     }
 
-    let document = "INSERT INTO documents (tenant_id, name, source_kind, storage_key, content_hash)
-                    VALUES ($1, 'x', 'upload', 'k', 'other')";
-    let chunk = "INSERT INTO chunks (tenant_id, document_id, ordinal, text, token_count)
-                 VALUES ($1, gen_random_uuid(), 1, 'x', 1)";
+    let document = "INSERT INTO documents (tenant_id, name, source_kind, content_hash)
+                    VALUES ($1, 'x', 'upload', 'other')";
+    let chunk = "INSERT INTO chunks (tenant_id, document_id, ordinal, text, token_count, embedding, embedding_model)
+                 VALUES ($1, gen_random_uuid(), 1, 'x', 1, array_fill(0, ARRAY[768])::vector, 'm')";
     for insert in [document, chunk] {
         let mut tx = db.tenant(&b).await.unwrap();
         let result = sqlx::query(insert)
@@ -166,7 +167,7 @@ async fn a_chunk_cannot_point_at_another_tenants_document(owner: PgPool) {
         .unwrap();
     let mut tx = db.tenant(&b).await.unwrap();
     let result = sqlx::query(
-        "INSERT INTO chunks (tenant_id, document_id, ordinal, text, token_count) VALUES ($1, $2, 1, 'x', 1)",
+        "INSERT INTO chunks (tenant_id, document_id, ordinal, text, token_count, embedding, embedding_model) VALUES ($1, $2, 1, 'x', 1, array_fill(0, ARRAY[768])::vector, 'm')",
     )
     .bind(b.tenant_id)
     .bind(document_of_a)
@@ -224,4 +225,56 @@ async fn startup_refuses_a_role_that_can_bypass_rls(owner: PgPool) {
         tx.execute(sqlx::raw_sql(setup)).await.unwrap();
         assert!(refuse_unsafe_role(&mut *tx).await.is_err(), "{setup}");
     }
+}
+
+#[sqlx::test(migrator = "MIGRATOR")]
+async fn a_tenant_cannot_queue_work_for_another(owner: PgPool) {
+    let (db, system) = databases(&owner).await;
+    let a = tenant_with_data(&owner, "a").await;
+    let b = tenant_with_data(&owner, "b").await;
+    let document_of_a: Uuid = sqlx::query_scalar("SELECT id FROM documents WHERE tenant_id = $1")
+        .bind(a.tenant_id)
+        .fetch_one(&owner)
+        .await
+        .unwrap();
+    // 42501: refused by the policy. 23503: no such document in tenant B.
+    for (tenant, expected) in [(&a, "42501"), (&b, "23503")] {
+        let mut tx = db.tenant(&b).await.unwrap();
+        let result = sqlx::query("INSERT INTO jobs (document_id, tenant_id) VALUES ($1, $2)")
+            .bind(document_of_a)
+            .bind(tenant.tenant_id)
+            .execute(&mut *tx.tx)
+            .await;
+        assert_eq!(postgres_code(result.unwrap_err()), expected);
+    }
+    assert!(system.claim_job().await.unwrap().is_none());
+}
+
+#[sqlx::test(migrator = "MIGRATOR")]
+async fn a_job_has_one_owner_at_a_time(owner: PgPool) {
+    let (_, system) = databases(&owner).await;
+    tenant_with_data(&owner, "a").await;
+    sqlx::query("INSERT INTO jobs (document_id, tenant_id) SELECT id, tenant_id FROM documents")
+        .execute(&owner)
+        .await
+        .unwrap();
+    let first = system.claim_job().await.unwrap().unwrap();
+    assert!(system.claim_job().await.unwrap().is_none(), "still leased");
+    assert!(system.renew_job(&first).await.unwrap());
+
+    sqlx::query("UPDATE jobs SET locked_until = now()")
+        .execute(&owner)
+        .await
+        .unwrap();
+    let second = system.claim_job().await.unwrap().unwrap();
+    assert_eq!((first.attempts, second.attempts), (1, 2));
+
+    // The first worker is only slow, not dead. It must not disturb the second.
+    assert!(!system.renew_job(&first).await.unwrap());
+    system.finish_job(&first).await.unwrap();
+    system.postpone_job(&first, 0.0).await.unwrap();
+    assert!(system.renew_job(&second).await.unwrap());
+
+    system.postpone_job(&second, 60.0).await.unwrap();
+    assert!(system.claim_job().await.unwrap().is_none(), "postponed");
 }

@@ -6,7 +6,7 @@ Working rules for AI agents and engineers in this repository.
 |---|---|---|
 | `backend/` | [`backend/AGENTS.md`](./backend/AGENTS.md) | Python, frozen |
 | `frontend/` | [`frontend/AGENTS.md`](./frontend/AGENTS.md) | Next.js, maintenance only |
-| `crates/` | this file | Rust target; so far accounts, sessions, tenancy and `rag eval` |
+| `crates/` | this file | Rust target; so far accounts, tenancy, ingestion and `rag eval`; it cannot answer questions yet |
 
 A scoped guide wins over this one for its subtree.
 
@@ -109,12 +109,13 @@ cargo test --workspace                        # needs DATABASE_URL, see below
 cargo run -p server -- eval --label my-run    # see evals/README.md
 cargo run -p server -- migrate
 cargo run -p server -- serve
+cargo run -p server -- worker                 # ingests documents; needs the model server
 ```
 
 The Rust tests need a Postgres superuser; sqlx creates and drops a database per test:
 
 ```bash
-docker run -d --name rag-test-pg -e POSTGRES_PASSWORD=test -p 127.0.0.1:55432:5432 postgres:17
+docker run -d --name rag-test-pg -e POSTGRES_PASSWORD=test -p 127.0.0.1:55432:5432 pgvector/pgvector:pg17
 export DATABASE_URL=postgres://postgres:test@127.0.0.1:55432/postgres
 ```
 
@@ -128,12 +129,15 @@ cargo sqlx database create && cargo sqlx migrate run && cargo sqlx prepare --wor
 | Variable | Used by | Meaning |
 |---|---|---|
 | `RAG_OWNER_DATABASE_URL` | `migrate` | A superuser. Never give it to `serve` |
-| `RAG_APP_DATABASE_URL` | `migrate`, `serve` | User `rag_app`. `migrate` sets its password from this URL |
-| `RAG_SYSTEM_DATABASE_URL` | `migrate`, `serve` | User `rag_system`, same rule |
+| `RAG_APP_DATABASE_URL` | all three | User `rag_app`. `migrate` sets its password from this URL |
+| `RAG_SYSTEM_DATABASE_URL` | all three | User `rag_system`, same rule |
 | `RAG_LISTEN` | `serve` | Default `127.0.0.1:8080` |
 | `RAG_PUBLIC_URL` | `serve` | Address in the browser, default `http://localhost:8080`. Must be https unless local |
-
-Planned for stage 2: `cargo run -p server -- worker`.
+| `RAG_DATA_DIR` | `serve`, `worker` | Stored files, default `data`. Both must use the same folder |
+| `RAG_MODEL_URL` | `worker` | OpenAI-compatible server, default Ollama at `http://localhost:11434/v1` |
+| `RAG_MODEL_API_KEY` | `worker` | Only for servers that need one |
+| `RAG_EMBEDDING_MODEL` | `worker` | Default `nomic-embed-text`. Must give 768 dimensions |
+| `RAG_URL_ALLOWED_HOSTS` | `worker` | Comma-separated private hosts that URL sources may reach. Default none |
 
 ---
 

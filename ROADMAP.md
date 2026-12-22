@@ -2,7 +2,7 @@
 
 Status and exit criteria for the move to Rust. The reasoning and task detail are in [`AI_IMPLEMENTATION_PLAN.md`](./AI_IMPLEMENTATION_PLAN.md).
 
-**Current stage: 1**, built and tested locally. Two stage 0 tasks remain, both in GitHub settings or support.
+**Stages 1 and 2 are built** and tested locally. **Next: stage 3.** Two stage 0 tasks remain, both in GitHub settings or support.
 
 A stage is finished when every exit criterion is met, not when its tasks are mostly done. Finish one before starting the next.
 
@@ -44,11 +44,11 @@ A stage is finished when every exit criterion is met, not when its tasks are mos
 
 ## Stage 2: Ingestion
 
-- [ ] **Gate:** PDF extractor chosen from measured results
-- [ ] Upload, storage, job queue, worker
-- [ ] Extraction in a child process, chunking, embeddings
-- [ ] URL sources with SSRF protection
-- [ ] Failure reasons, retry, complete deletion
+- [x] **Gate:** PDF extractor chosen from [measured results](./evals/extraction.md): `pdf_oxide`
+- [x] Upload, storage, job queue, worker
+- [x] Extraction in a child process, chunking, embeddings
+- [x] URL sources with SSRF protection
+- [x] Failure reasons, retry, complete deletion
 
 **Exit:** killing the worker mid-job loses nothing and creates no duplicate chunks; an unreadable file ends as `failed` with a reason; SSRF tests cover redirects and DNS rebinding.
 

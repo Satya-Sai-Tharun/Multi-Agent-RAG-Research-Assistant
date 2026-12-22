@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE jobs SET locked_until = NULL, lock_token = NULL,\n                             run_after = now() + make_interval(secs => $3)\n             WHERE document_id = $1 AND lock_token = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4523aa1f49d4b66c1757c62a965c79fff2e18c6c33fee9bbd962a671d1804efe"
+}

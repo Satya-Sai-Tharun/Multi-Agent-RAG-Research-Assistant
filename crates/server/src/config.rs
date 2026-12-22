@@ -1,6 +1,6 @@
 //! The only place environment variables are read.
 
-use std::{env, net::SocketAddr};
+use std::{env, net::SocketAddr, path::PathBuf};
 
 use anyhow::{Context, Result, ensure};
 use sqlx::postgres::PgConnectOptions;
@@ -23,6 +23,7 @@ pub struct ServeConfig {
     pub origin: String,
     pub app_db: PgConnectOptions,
     pub system_db: PgConnectOptions,
+    pub data_dir: PathBuf,
 }
 
 impl ServeConfig {
@@ -37,6 +38,58 @@ impl ServeConfig {
             origin: parse_origin(&public_url)?,
             app_db: database_url("RAG_APP_DATABASE_URL")?,
             system_db: database_url("RAG_SYSTEM_DATABASE_URL")?,
+            data_dir: data_dir(),
+        })
+    }
+}
+
+fn data_dir() -> PathBuf {
+    env::var_os("RAG_DATA_DIR").map_or_else(|| "data".into(), Into::into)
+}
+
+pub struct WorkerConfig {
+    pub app_db: PgConnectOptions,
+    pub system_db: PgConnectOptions,
+    pub data_dir: PathBuf,
+    pub models: ModelConfig,
+    /// Hosts that URL sources may reach although their address is private.
+    pub allowed_hosts: Vec<String>,
+}
+
+impl WorkerConfig {
+    pub fn from_env() -> Result<Self> {
+        let hosts = env::var("RAG_URL_ALLOWED_HOSTS").unwrap_or_default();
+        Ok(Self {
+            app_db: database_url("RAG_APP_DATABASE_URL")?,
+            system_db: database_url("RAG_SYSTEM_DATABASE_URL")?,
+            data_dir: data_dir(),
+            models: ModelConfig::from_env()?,
+            allowed_hosts: hosts
+                .split(',')
+                .map(|host| host.trim().to_owned())
+                .filter(|host| !host.is_empty())
+                .collect(),
+        })
+    }
+}
+
+pub struct ModelConfig {
+    pub url: String,
+    pub api_key: Option<String>,
+    pub embedding_model: String,
+}
+
+impl ModelConfig {
+    fn from_env() -> Result<Self> {
+        let url = env::var("RAG_MODEL_URL").unwrap_or_else(|_| "http://localhost:11434/v1".into());
+        Url::parse(&url).context("RAG_MODEL_URL is not a valid URL")?;
+        Ok(Self {
+            url: url.trim_end_matches('/').to_owned(),
+            api_key: env::var("RAG_MODEL_API_KEY")
+                .ok()
+                .filter(|key| !key.is_empty()),
+            embedding_model: env::var("RAG_EMBEDDING_MODEL")
+                .unwrap_or_else(|_| "nomic-embed-text".into()),
         })
     }
 }

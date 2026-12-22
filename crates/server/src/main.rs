@@ -3,15 +3,16 @@ mod config;
 mod db;
 mod error;
 mod eval;
+mod ingest;
+mod providers;
 mod services;
 
 use anyhow::{Context, Result, bail};
 use tracing_subscriber::EnvFilter;
 
-use config::{MigrateConfig, ServeConfig};
+use config::{MigrateConfig, ServeConfig, WorkerConfig};
 
-const USAGE: &str =
-    "usage: rag serve | rag migrate | rag eval --label <name> [--api <url>] [--evals <dir>]";
+const USAGE: &str = "usage: rag serve | rag worker | rag migrate | rag eval --label <name> [--api <url>] [--evals <dir>]";
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -19,6 +20,12 @@ async fn main() -> Result<()> {
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     match args.as_slice() {
         ["serve"] => serve(ServeConfig::from_env()?).await,
+        ["worker"] => {
+            start_logging();
+            ingest::worker::run(WorkerConfig::from_env()?).await
+        }
+        // Internal: the worker starts this for each file.
+        ["extract", kind] => ingest::extract::child_main(ingest::extract::Kind::parse(kind)?),
         ["migrate"] => db::migrate(MigrateConfig::from_env()?).await,
         ["eval", rest @ ..] => {
             let rest: Vec<String> = rest.iter().map(|arg| (*arg).to_owned()).collect();
@@ -28,14 +35,19 @@ async fn main() -> Result<()> {
     }
 }
 
-async fn serve(config: ServeConfig) -> Result<()> {
+fn start_logging() {
     tracing_subscriber::fmt()
         .json()
         .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
         .init();
+}
+
+async fn serve(config: ServeConfig) -> Result<()> {
+    start_logging();
     let state = api::AppState {
         db: db::Db::connect(config.app_db).await?,
         system: db::SystemDb::connect(config.system_db).await?,
+        files: providers::files::Files::open(config.data_dir).await?,
         origin: config.origin.into(),
     };
     let listener = tokio::net::TcpListener::bind(config.listen)

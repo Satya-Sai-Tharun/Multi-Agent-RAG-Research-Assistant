@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO chunks (tenant_id, document_id, ordinal, page, heading, text,\n                                 token_count, embedding, embedding_model)\n             SELECT $1, $2, (ordinal - 1)::int, page, heading, text, tokens, embedding::vector, $3\n             FROM unnest($4::int[], $5::text[], $6::text[], $7::int[], $8::text[])\n                  WITH ORDINALITY AS t (page, heading, text, tokens, embedding, ordinal)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Int4Array",
+        "TextArray",
+        "TextArray",
+        "Int4Array",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9a4a422c2c23d5e496fcaf2be0dacc00ff2070dc5ae7b0a033fd0b5b0b468330"
+}
