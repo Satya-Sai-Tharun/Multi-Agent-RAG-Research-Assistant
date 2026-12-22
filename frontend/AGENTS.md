@@ -6,130 +6,53 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ---
 
-# Frontend — AGENTS.md
+# Frontend (Next.js): maintenance only
 
 Scoped to `frontend/`. Inherits [`../AGENTS.md`](../AGENTS.md).
 
-Next.js App Router · TypeScript · Tailwind · Zustand · SSE.
+This app is the client until the Leptos version replaces it in [stage 4](../ROADMAP.md). If Leptos fails its gate, this app stays and this guide gets expanded.
 
----
+## Allowed changes
 
-## State: server vs client
+- Bug and security fixes
+- Stage 3 work: login form, new endpoints, and the new stream events in `lib/api.ts`
 
-The current app stores conversations in `localStorage` via Zustand `persist`. That was right for a prototype and is wrong for a product: history is per-browser, unsynced across devices, unshareable, invisible to support, and destroyed when the user clears site data.
+No redesign, new state library, or component split. That effort belongs in `crates/web`.
 
-Target split:
+## Map
 
-| Kind | Where | Examples |
-|---|---|---|
-| **Server state** | TanStack Query → API | documents, conversations, messages, health |
-| **Client state** | Zustand | sidebar open, composer draft, active filters, theme |
-| **URL state** | route params | active conversation, selected document filter |
-
-Rule of thumb: **if two devices should agree on it, it lives on the server.** `localStorage` becomes an offline cache, never the source of truth.
-
-Conversation ID belongs in the URL. Users share links to conversations; that should work.
-
----
-
-## Streaming
-
-`lib/api.ts` hand-parses the SSE frame format. Keep that logic in exactly one place — a `useQueryStream` hook — and let components consume events, not bytes.
-
-Required behaviour:
-
-- **Abort on unmount.** Pass an `AbortSignal`; a stream outliving its component leaks and writes to dead state.
-- **Reconnect with backoff** on transport failure, resuming from the last received token where possible.
-- **Handle `error` frames**, not just `token` and `done`. The backend can emit `provider_timeout` mid-stream and the UI must say so rather than freeze mid-sentence.
-- **Timeout guard.** If no token arrives for 30s, surface a retry affordance. An indefinite spinner is the worst possible failure mode — the user cannot tell broken from slow.
-- **Optimistic user message**, then reconcile with the server's persisted message on completion.
-
----
-
-## Components
-
-`Chat.tsx` is 470 lines and does streaming, rendering, citations, sessions and animation. Split it:
-
-```
-components/chat/
-├── ChatContainer.tsx      orchestration + hooks only
-├── MessageList.tsx        virtualized
-├── MessageBubble.tsx      markdown rendering
-├── CitationPopover.tsx    source preview on hover/click
-├── AgentTrace.tsx         planner→retriever→synth progress
-└── Composer.tsx           input, doc filter, submit
-```
-
-Guidelines:
-
-- Server Components by default; `"use client"` only where interactivity actually requires it.
-- One responsibility per component. If you cannot name it without "and", split it.
-- Colocate types with components; shared types in `lib/types.ts`.
-- Never `any`. `unknown` plus a narrowing guard when the shape is genuinely unknown.
-
----
-
-## Citations are the product
-
-The citation UI is not a footnote feature — it is the reason to trust this over a chatbot.
-
-- Every inline marker is interactive: hover previews the quoted span, click opens the source at the right page.
-- Show the document name and page, not an opaque ID.
-- Surface the groundedness verdict when it is low. **An answer flagged as weakly grounded must look different from a confident one.** Rendering both identically transfers the model's uncertainty onto the user without telling them.
-- Never render a citation the user cannot open. A dead citation manufactures unearned trust.
-
----
-
-## Errors and empty states
-
-Every async surface needs four states designed, not three: **loading, empty, error, success.**
-
-- Error boundary at the layout level; a render error must not blank the app.
-- Actionable messages. "Ollama is not reachable — check that it's running on port 11434" beats "Something went wrong."
-- Empty state teaches the next action: no documents → show the upload affordance, not a blank panel.
-- Skeletons over spinners where the shape is predictable.
-
----
-
-## Accessibility
-
-Not optional, and cheap if done as you go.
-
-- Streaming output goes in `aria-live="polite"` so screen readers announce it.
-- Citations are `<button>`s, keyboard-reachable, with visible focus rings.
-- Colour is never the sole carrier of meaning (status dots need text or shape too).
-- Modals trap focus and restore it on close.
-- Test one full flow with keyboard only, no mouse.
-
----
-
-## Performance
-
-- Virtualize message lists past ~50 messages.
-- Memoize markdown rendering — re-parsing the full answer on every token is the default failure and it makes long answers stutter.
-- `next/image` for everything; `next/font` to avoid layout shift.
-- Code-split heavy dependencies (`framer-motion`, syntax highlighters).
-- Budget: LCP < 2.5s, INP < 200ms.
-
----
-
-## Testing
-
-| Kind | Tool |
+| File | Role |
 |---|---|
-| Component | Vitest + Testing Library |
-| E2E | Playwright |
+| `lib/api.ts` | All API calls and the stream parser |
+| `lib/store.ts` | Zustand store; chats are saved in `localStorage` |
+| `components/Chat.tsx` | Conversation, streaming, citations |
+| `components/Upload.tsx`, `DocumentManager.tsx` | Adding and listing documents |
+| `app/globals.css` | Design tokens; reused by the Rust app |
 
-- Test behaviour, not implementation. Query by role and label, not test IDs.
-- Mock the API at the network boundary (MSW), including a scripted SSE stream.
-- E2E covers the money path: upload → wait for ready → query → verify citation opens the source.
-- Cover the failure paths: stream aborts mid-answer, upload rejected, backend down.
+## Known defects
 
----
+- History sent with a follow-up omits the latest assistant answer (`slice(-7, -1)` in `Chat.tsx`).
+- A stream that closes without `done` leaves the chat loading. There is no cancel or timeout.
+- Upload reports "Ingested 0 chunks successfully", because ingestion has only just started.
+- The Dockerfile uses Node 18; Next.js 16 needs 20.9 or newer.
+- `NEXT_PUBLIC_API_URL` is fixed at build time, so setting it in `docker-compose.yml` has no effect.
+- `axios`, `eventsource-parser` and the Radix packages are unused.
 
-## Conventions
+## Rules
 
-- `PascalCase` components, `camelCase` hooks prefixed `use`, `kebab-case` route segments.
-- Tailwind utilities inline; extract a component when a pattern repeats three times.
-- All API calls go through `lib/api.ts`. No bare `fetch` in components.
-- `NEXT_PUBLIC_*` env vars are **public** — they ship in the bundle. Never put a secret behind that prefix.
+- No bare `fetch` in components; use `lib/api.ts`.
+- No `any`.
+- `NEXT_PUBLIC_*` values are visible to everyone. Never put a secret in one.
+- Do not render model output as raw HTML.
+
+## Requirements for the Leptos app
+
+These are product requirements, whichever framework serves them:
+
+- **Citations are buttons** that open the document at the right page. Never show one that cannot be opened.
+- **Weakly supported answers look different** from well-supported ones, and not by colour alone.
+- **Every view has four states:** loading, empty, error, success. Errors say what to do next.
+- **Streams** can be cancelled, stop on navigation, and offer a retry when they stall.
+- **Rendering stays cheap:** do not re-parse the whole answer for every token.
+- **Accessible:** full keyboard use, visible focus, and completed answers announced to screen readers rather than every token.
+- **Conversation ID in the URL.** Nothing important lives only in the browser.

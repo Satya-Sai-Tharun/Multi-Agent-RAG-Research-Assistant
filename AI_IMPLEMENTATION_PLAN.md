@@ -1,786 +1,199 @@
-# AI Implementation Plan: Enhanced Multi-Agent RAG Research Assistant
-
-## 📋 Overview
-
-This implementation plan outlines the transformation of the Multi-Agent RAG Research Assistant into a comprehensive, enterprise-grade local AI research platform. The plan incorporates advanced agent orchestration using LangGraph, multi-modal processing capabilities, enhanced chunking strategies, and production-ready features while maintaining full local privacy.
-
-## 🎯 Product Manager Perspective
-
-### Vision Statement
-Transform the Multi-Agent RAG Research Assistant into a comprehensive, enterprise-grade local AI research platform that combines multi-modal document processing, advanced agent workflows, and collaborative features while maintaining full local privacy and control.
-
-### Key Features & User Stories
-
-#### Core Features
-- **Multi-Agent Workflow Orchestration**: Seamless agent collaboration with status tracking
-- **Advanced Document Processing**: Support for PDFs, URLs, images, and structured data
-- **Intelligent Chunking & Vectorization**: Latest techniques for optimal retrieval
-- **Real-time Streaming Responses**: Enhanced UX with progress indicators
-- **Collaborative Research Sessions**: Multi-user support with session management
-
-#### New Features to Add
-- **Multi-Modal Support**: Image analysis, table extraction, code snippets
-- **Advanced Search**: Semantic search, hybrid retrieval, query expansion
-- **User Management**: Authentication, user profiles, research history
-- **Analytics Dashboard**: Usage metrics, performance insights
-- **Plugin System**: Extensible architecture for custom agents
-- **Offline-First Design**: Enhanced local capabilities
-- **Export Capabilities**: Generate reports, citations, summaries
-
-#### User Stories
-```
-As a researcher, I want to upload mixed media documents (PDFs + images) so that I can get comprehensive answers from all content types.
-
-As a team lead, I want to track agent workflow progress so that I can monitor research session efficiency.
-
-As a developer, I want to extend the system with custom agents so that I can adapt it to specific research domains.
-```
-
-## 🏛️ AI Architect Perspective
-
-### Enhanced System Architecture
-
-```mermaid
-graph TB
-    subgraph "User Layer"
-        UI[Next.js Frontend<br/>React 19 + TypeScript]
-        API[REST API + GraphQL<br/>FastAPI + Strawberry]
-    end
-
-    subgraph "Orchestration Layer"
-        WF[LangGraph Workflow Engine<br/>Agent State Management]
-        CO[Coordinator Agent<br/>Workflow Planning]
-    end
-
-    subgraph "Agent Pipeline"
-        ING[Ingestion Agent<br/>Multi-Modal Processing]
-        EMB[Embedding Agent<br/>Advanced Vectorization]
-        PLN[Planner Agent<br/>Query Decomposition]
-        RET[Retriever Agent<br/>Hybrid Search]
-        SYN[Synthesizer Agent<br/>Gemma4 Synthesis]
-        VAL[Validator Agent<br/>Answer Quality Check]
-    end
-
-    subgraph "Processing Layer"
-        CHUNK[Advanced Chunking<br/>Semantic + Hierarchical]
-        VEC[Vectorization<br/>Latest Embeddings]
-        LLM[Gemma4 via Ollama<br/>Local Inference]
-    end
-
-    subgraph "Storage Layer"
-        VDB[(ChromaDB + FAISS<br/>Hybrid Vector Store)]
-        RDB[(SQLite + SQLAlchemy<br/>Metadata & Sessions)]
-        CACHE[(Redis/Local Cache<br/>Query Caching)]
-    end
-
-    subgraph "Security & Monitoring"
-        AUTH[Authentication Layer<br/>JWT + OAuth]
-        LOG[Logging & Monitoring<br/>Structured Logs]
-        AUDIT[Audit Trail<br/>Compliance Tracking]
-    end
-
-    UI --> API
-    API --> WF
-    WF --> CO
-    CO --> ING
-    CO --> EMB
-    CO --> PLN
-    PLN --> RET
-    RET --> SYN
-    SYN --> VAL
-
-    ING --> CHUNK
-    EMB --> VEC
-    SYN --> LLM
-
-    CHUNK --> VDB
-    VEC --> VDB
-    VDB --> RET
-
-    WF --> RDB
-    LOG --> RDB
-    AUDIT --> RDB
-
-    AUTH --> UI
-    AUTH --> API
-```
-
-### Agent Workflow States
-
-```mermaid
-stateDiagram-v2
-    [*] --> Idle
-    Idle --> Initializing: User Query
-    Initializing --> Planning: Context Loaded
-    Planning --> Executing: Plan Approved
-
-    Executing --> Ingestion: Document Processing
-    Ingestion --> Embedding: Text Extracted
-    Embedding --> Retrieval: Vectors Stored
-    Retrieval --> Synthesis: Chunks Retrieved
-    Synthesis --> Validation: Answer Generated
-    Validation --> Complete: Quality Check Passed
-
-    Executing --> Error: Failure
-    Error --> Recovery: Retry Logic
-    Recovery --> Executing: Fixed
-    Recovery --> [*]: Max Retries
-
-    Complete --> [*]: Session End
-```
-
-### Data Flow Improvements
-
-#### Ingestion Flow:
-- Multi-modal parsing (PDF text, images via OCR, tables via ML)
-- Advanced chunking: Semantic boundaries + hierarchical structure
-- Metadata enrichment: Page numbers, headings, entity extraction
-
-#### Query Flow:
-- Intent classification using Gemma4
-- Multi-hop query decomposition
-- Hybrid retrieval: Dense + sparse vectors
-- Answer synthesis with citation tracking
-
-#### Agent Communication:
-- LangGraph for stateful workflows
-- Message passing with typed schemas
-- Error handling and retry mechanisms
-
-### Technology Upgrades
-- **LLM**: Upgrade from gemma:2b to gemma4:latest (8B parameters, better reasoning)
-- **Chunking**: Implement semantic chunking with sentence transformers
-- **Vectorization**: Use latest embedding models (nomic-embed-text v1.5 or similar)
-- **Orchestration**: Full LangGraph implementation for agent workflows
-- **Database**: Hybrid ChromaDB + FAISS for better retrieval
-- **Caching**: Redis for query caching and session management
-
-## 🎨 UI/UX Designer Perspective
-
-### Enhanced User Interface Design
-
-#### Main Dashboard
-```
-┌─────────────────────────────────────────────────┐
-│ 🔍 Research Assistant v2.0                     │
-├─────────────────────────────────────────────────┤
-│ ┌───┬───┬───┐ ┌─────────────────────────────┐ │
-│ │📄│🖼️│🔗│ │ Upload Zone                   │ │
-│ │   │   │   │ │ Drop files or paste URLs    │ │
-│ └───┴───┴───┘ └─────────────────────────────┘ │
-├─────────────────────────────────────────────────┤
-│ ┌─────────────────────────────────────────────┐ │
-│ │ Agent Workflow Status                       │ │
-│ │ ┌───┐ ┌───┐ ┌───┐ ┌───┐ ┌───┐ ┌───┐        │ │
-│ │ │ING│ │EMB│ │PLN│ │RET│ │SYN│ │VAL│        │ │
-│ │ │⏳ │ │✅ │ │⏳ │ │   │ │   │ │   │        │ │
-│ │ └───┘ └───┘ └───┘ └───┘ └───┘ └───┘        │ │
-│ └─────────────────────────────────────────────┘ │
-├─────────────────────────────────────────────────┤
-│ ┌─────────────────────────────────────────────┐ │
-│ │ Chat Interface                              │ │
-│ │ User: What is quantum computing?            │ │
-│ │                                            │ │
-│ │ Assistant: Quantum computing uses...       │ │
-│ │ [Source: quantum_paper.pdf, p.15]          │ │
-│ │                                            │ │
-│ │ ⏳ Processing... 70% complete               │ │
-│ └─────────────────────────────────────────────┘ │
-└─────────────────────────────────────────────────┘
-```
-
-#### Agent Status Indicators
-- **⏳ Processing**: Agent actively working
-- **✅ Complete**: Task finished successfully
-- **❌ Error**: Agent encountered issue
-- **⏸️ Paused**: Waiting for dependencies
-
-#### New UI Components
-- **Workflow Timeline**: Visual progress tracker
-- **Document Preview**: Multi-modal content viewer
-- **Analytics Panel**: Usage statistics and insights
-- **Session Manager**: Collaborative research sessions
-- **Export Panel**: Generate reports and citations
-
-#### UX Improvements
-- **Progressive Disclosure**: Show agent status as workflow progresses
-- **Real-time Updates**: WebSocket/SSE for live status
-- **Error Recovery**: User-friendly error messages with retry options
-- **Accessibility**: Full keyboard navigation, screen reader support
-- **Responsive Design**: Mobile-optimized interface
-
-## 💻 Frontend Developer Perspective
-
-### Technology Stack Evolution
-
-#### Current Stack
-- Next.js 16.2.2, React 19.2.4, TypeScript 6.0.2
-- Tailwind CSS 4.2.2, Radix UI components
-- Axios for API calls, EventSource for streaming
-
-#### Enhanced Stack
-- **State Management**: Zustand for global state, TanStack Query for server state
-- **Real-time Communication**: Socket.io or native WebSockets for agent status
-- **UI Components**: shadcn/ui v2 with custom agent workflow components
-- **Charts & Visualization**: Recharts for analytics, Mermaid for architecture diagrams
-- **File Handling**: react-dropzone for multi-modal uploads
-- **Authentication**: NextAuth.js for user management
-
-#### Key Implementation Changes
-
-##### Agent Status Integration
-```typescript
-// Agent status hook
-const useAgentStatus = () => {
-  const [statuses, setStatuses] = useState<AgentStatus[]>([]);
-
-  useEffect(() => {
-    const eventSource = new EventSource('/api/agent-status');
-    eventSource.onmessage = (event) => {
-      const status = JSON.parse(event.data);
-      setStatuses(prev => updateAgentStatus(prev, status));
-    };
-    return () => eventSource.close();
-  }, []);
-
-  return statuses;
-};
-```
-
-##### Component Architecture
-- **AgentWorkflow**: Visual workflow tracker
-- **MultiModalUploader**: Enhanced file upload with preview
-- **StreamingChat**: Real-time chat with agent progress
-- **AnalyticsDashboard**: Usage metrics and performance charts
-
-## 🐍 Backend Developer Perspective
-
-### Enhanced Backend Architecture
-
-#### Current Stack
-- FastAPI, Python 3.14.3, SQLAlchemy
-- LangGraph 0.1.0, LangChain Core
-- ChromaDB, Ollama client
-
-#### Enhanced Stack
-- **API Framework**: FastAPI with GraphQL (Strawberry) for complex queries
-- **Agent Orchestration**: Full LangGraph implementation with state persistence
-- **Processing**: NLTK for advanced text processing, spaCy for NLP
-- **Vector Database**: Hybrid ChromaDB + FAISS with metadata filtering
-- **Caching**: Redis for session and query caching
-- **Async Processing**: Celery for background tasks (document processing)
-- **Monitoring**: Structured logging with OpenTelemetry
-
-#### Agent Workflow Implementation
-
-```python
-# LangGraph workflow definition
-from langgraph import StateGraph, END
-from typing import TypedDict
-
-class AgentState(TypedDict):
-    query: str
-    documents: List[Document]
-    chunks: List[Chunk]
-    embeddings: List[List[float]]
-    retrieved_chunks: List[Chunk]
-    answer: str
-    citations: List[Citation]
-    agent_status: Dict[str, str]
-
-workflow = StateGraph(AgentState)
-
-# Add nodes
-workflow.add_node("coordinator", coordinator_agent)
-workflow.add_node("ingestion", ingestion_agent)
-workflow.add_node("embedding", embedding_agent)
-workflow.add_node("planner", planner_agent)
-workflow.add_node("retriever", retriever_agent)
-workflow.add_node("synthesizer", synthesizer_agent)
-workflow.add_node("validator", validator_agent)
-
-# Define edges
-workflow.add_edge("coordinator", "ingestion")
-workflow.add_conditional_edges(
-    "ingestion",
-    lambda x: "embedding" if x.get("chunks") else "planner",
-    {"embedding": "embedding", "planner": "planner"}
-)
-# ... more edges
-
-workflow.set_entry_point("coordinator")
-workflow.set_finish_point("validator")
-```
-
-#### Advanced Chunking Implementation
-
-```python
-class AdvancedChunker:
-    def __init__(self):
-        self.semantic_model = SentenceTransformer('all-MiniLM-L6-v2')
-        self.nlp = spacy.load("en_core_web_sm")
-
-    def chunk_document(self, text: str) -> List[Chunk]:
-        # Semantic chunking with hierarchical structure
-        sentences = self.nlp(text).sents
-        embeddings = self.semantic_model.encode([s.text for s in sentences])
-
-        # Hierarchical clustering for chunk boundaries
-        clusters = self.hierarchical_clustering(embeddings)
-
-        chunks = []
-        for cluster in clusters:
-            chunk_text = " ".join([sentences[i].text for i in cluster])
-            metadata = self.extract_metadata(chunk_text)
-            chunks.append(Chunk(text=chunk_text, metadata=metadata))
-
-        return chunks
-```
-
-#### Gemma4 Integration
-
-```python
-class Gemma4Client:
-    def __init__(self):
-        self.client = ollama.Client()
-        self.model = "gemma4:latest"
-
-    async def generate_answer(self, context: str, query: str) -> str:
-        prompt = f"""
-        You are an expert research assistant. Answer the question using ONLY the provided context.
-        Provide citations in [Source, Page] format.
-
-        Context: {context}
-        Question: {query}
-
-        Answer:"""
-
-        response = await self.client.generate(
-            model=self.model,
-            prompt=prompt,
-            options={
-                "temperature": 0.1,
-                "top_p": 0.9,
-                "num_ctx": 4096
-            }
-        )
-
-        return response['response']
-```
-
-## 🗄️ Database Administrator Perspective
-
-### Enhanced Database Architecture
-
-#### Current: ChromaDB only
-#### Enhanced: Hybrid Vector + Relational Database
-
-```sql
--- SQLite schema for metadata and sessions
-CREATE TABLE users (
-    id INTEGER PRIMARY KEY,
-    username TEXT UNIQUE,
-    email TEXT UNIQUE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE research_sessions (
-    id INTEGER PRIMARY KEY,
-    user_id INTEGER,
-    title TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id)
-);
-
-CREATE TABLE documents (
-    id TEXT PRIMARY KEY,
-    session_id INTEGER,
-    filename TEXT,
-    content_type TEXT,
-    uploaded_at TIMESTAMP,
-    metadata JSON,
-    FOREIGN KEY (session_id) REFERENCES research_sessions(id)
-);
-
-CREATE TABLE agent_runs (
-    id INTEGER PRIMARY KEY,
-    session_id INTEGER,
-    agent_name TEXT,
-    status TEXT,
-    started_at TIMESTAMP,
-    completed_at TIMESTAMP,
-    error_message TEXT,
-    FOREIGN KEY (session_id) REFERENCES research_sessions(id)
-);
-```
-
-#### Vector Database Enhancements
-- **ChromaDB**: Primary vector storage with metadata filtering
-- **FAISS**: GPU-accelerated similarity search for large datasets
-- **Hybrid Search**: Combine dense (embeddings) + sparse (BM25) retrieval
-
-#### Caching Strategy
-- **Redis**: Query result caching, session state
-- **Local Cache**: Embedding cache for repeated documents
-- **LRU Policy**: Evict least recently used items
-
-#### Performance Optimizations
-- **Index Optimization**: HNSW indexing for fast retrieval
-- **Batch Processing**: Parallel embedding generation
-- **Memory Mapping**: Disk-based storage for large indexes
-
-## 🧪 QA/Test Engineer Perspective
-
-### Testing Strategy
-
-#### Unit Testing
-- **Agent Testing**: Mock Ollama responses, test individual agent logic
-- **API Testing**: FastAPI test client for endpoint validation
-- **Component Testing**: React Testing Library for UI components
-
-#### Integration Testing
-- **Workflow Testing**: End-to-end agent pipeline testing
-- **Database Testing**: Vector store operations, metadata handling
-- **External API Testing**: Ollama client integration
-
-#### Performance Testing
-- **Load Testing**: Concurrent user simulations
-- **Memory Testing**: Large document processing
-- **Latency Testing**: Query response times
-
-#### Test Automation
-
-```python
-# Example agent workflow test
-@pytest.mark.asyncio
-async def test_ingestion_workflow():
-    # Setup
-    agent = IngestionAgent("test")
-    test_doc = Document(content="Test content", metadata={})
-
-    # Execute
-    result = await agent.run(test_doc)
-
-    # Assert
-    assert result.status == "completed"
-    assert len(result.chunks) > 0
-    assert all(isinstance(chunk, Chunk) for chunk in result.chunks)
-```
-
-#### Quality Gates
-- **Code Coverage**: >90% for core modules
-- **Performance Benchmarks**: Query time <2s, ingestion <10s per document
-- **Memory Usage**: <2GB RAM for typical workloads
-- **Accuracy Metrics**: Citation accuracy >95%
-
-## 🔒 Security Engineer Perspective
-
-### Security Enhancements
-
-#### Authentication & Authorization
-- **JWT Tokens**: Stateless authentication for API access
-- **OAuth Integration**: Support for external identity providers
-- **Role-Based Access**: User, Admin, Researcher roles
-- **Session Management**: Secure session handling with expiration
-
-#### Data Protection
-- **Encryption**: AES-256 for sensitive data at rest
-- **Local-First Security**: All data remains on user's machine
-- **Input Validation**: Comprehensive validation for all inputs
-- **Output Sanitization**: Prevent injection attacks in responses
-
-#### Privacy & Compliance
-- **GDPR Compliance**: Data minimization, user consent
-- **Audit Logging**: Track all user actions and agent operations
-- **Data Retention**: Configurable retention policies
-- **Anonymization**: Remove PII from logs and analytics
-
-#### Infrastructure Security
-- **Dependency Scanning**: Regular vulnerability checks
-- **Container Security**: If containerized, use distroless images
-- **Network Security**: Local-only operation, no external calls
-- **Error Handling**: Secure error messages, no information leakage
-
-#### Security Monitoring
-- **Intrusion Detection**: Monitor for anomalous behavior
-- **Log Analysis**: Centralized logging with security events
-- **Alert System**: Real-time alerts for security incidents
-- **Compliance Reporting**: Generate security audit reports
-
-## 🚀 Implementation Plan
-
-Based on the role analysis, here's the prioritized implementation plan:
-
-### Phase 1: Core Architecture (Immediate - 2 weeks)
-- **Refactor to LangGraph**: Implement agent orchestration framework
-- **Upgrade to Gemma4**: Replace gemma:2b with gemma4:latest
-- **Enhanced Chunking**: Implement semantic + hierarchical chunking
-- **Agent Status Tracking**: Add real-time workflow monitoring
-
-### Phase 2: Advanced Features (Weeks 3-6)
-- **Multi-Modal Support**: Image and table processing
-- **Hybrid Retrieval**: Combine dense and sparse search
-- **User Management**: Authentication and session management
-- **Analytics Dashboard**: Usage metrics and insights
-
-### Phase 3: Production Polish (Weeks 7-9)
-- **Security Hardening**: Authentication, encryption, audit logging
-- **Performance Optimization**: Caching, async processing
-- **Testing & QA**: Comprehensive test suite
-- **Documentation**: API docs, user guides
-
-### Phase 4: Extensions (Weeks 10-11)
-- **Plugin System**: Extensible agent architecture
-- **Export Features**: Reports, citations, summaries
-- **Mobile Optimization**: Responsive design improvements
-- **Advanced Analytics**: ML-based insights
-
-## 🎯 Key Objectives
-
-- **Agent Orchestration**: Implement LangGraph-based workflows with real-time status tracking
-- **Multi-Modal Processing**: Support for PDFs, URLs, images, and structured data
-- **Advanced AI**: Upgrade to Gemma4 with latest vectorization techniques
-- **Production Features**: User management, analytics, security hardening
-- **Scalability**: Hybrid vector databases, caching, and performance optimization
-
-## 📅 Implementation Timeline
-
-### Phase 1: Core Architecture Refactoring (Weeks 1-2)
-**Focus**: Establish LangGraph orchestration and upgrade core components
-
-#### Task 1.1: LangGraph Integration
-- **Subtask 1.1.1**: Install and configure LangGraph dependencies
-- **Subtask 1.1.2**: Define AgentState schema with workflow metadata
-- **Subtask 1.1.3**: Create base workflow graph structure
-- **Subtask 1.1.4**: Implement state persistence for workflow recovery
-
-#### Task 1.2: Gemma4 Upgrade
-- **Subtask 1.2.1**: Update Ollama client to support Gemma4
-- **Subtask 1.2.2**: Modify synthesizer agent for Gemma4 prompts
-- **Subtask 1.2.3**: Test Gemma4 performance and memory usage
-- **Subtask 1.2.4**: Optimize context window usage (4096 tokens)
-
-#### Task 1.3: Enhanced Chunking Pipeline
-- **Subtask 1.3.1**: Implement semantic chunking with sentence transformers
-- **Subtask 1.3.2**: Add hierarchical chunking for document structure
-- **Subtask 1.3.3**: Integrate NLTK/spaCy for advanced text processing
-- **Subtask 1.3.4**: Add metadata extraction (headings, entities, page numbers)
-
-#### Task 1.4: Agent Status Tracking
-- **Subtask 1.4.1**: Implement real-time status updates via SSE
-- **Subtask 1.4.2**: Add workflow progress indicators
-- **Subtask 1.4.3**: Create agent health monitoring
-- **Subtask 1.4.4**: Implement error recovery mechanisms
-
-### Phase 2: Agent Workflow Enhancement (Weeks 3-5)
-**Focus**: Build comprehensive agent orchestration and validation
-
-#### Task 2.1: Multi-Agent Pipeline
-- **Subtask 2.1.1**: Implement coordinator agent for workflow planning
-- **Subtask 2.1.2**: Enhance ingestion agent with multi-modal support
-- **Subtask 2.1.3**: Upgrade embedding agent with latest models
-- **Subtask 2.1.4**: Add validator agent for answer quality assurance
-
-#### Task 2.2: Workflow State Management
-- **Subtask 2.2.1**: Implement persistent workflow state storage
-- **Subtask 2.2.2**: Add workflow checkpointing and recovery
-- **Subtask 2.2.3**: Create workflow visualization endpoints
-- **Subtask 2.2.4**: Implement concurrent workflow execution
-
-#### Task 2.3: Advanced Retrieval System
-- **Subtask 2.3.1**: Implement hybrid search (dense + sparse)
-- **Subtask 2.3.2**: Add metadata filtering capabilities
-- **Subtask 2.3.3**: Integrate FAISS for GPU-accelerated search
-- **Subtask 2.3.4**: Implement query expansion and reranking
-
-#### Task 2.4: Error Handling & Recovery
-- **Subtask 2.4.1**: Add comprehensive error handling across agents
-- **Subtask 2.4.2**: Implement retry logic with exponential backoff
-- **Subtask 2.4.3**: Create fallback mechanisms for agent failures
-- **Subtask 2.4.4**: Add workflow rollback capabilities
-
-### Phase 3: Multi-Modal & Advanced Features (Weeks 6-9)
-**Focus**: Extend capabilities with multi-modal processing and user features
-
-#### Task 3.1: Multi-Modal Processing
-- **Subtask 3.1.1**: Implement OCR for image text extraction
-- **Subtask 3.1.2**: Add table detection and extraction
-- **Subtask 3.1.3**: Integrate code snippet processing
-- **Subtask 3.1.4**: Add audio transcription support (optional)
-
-#### Task 3.2: User Management System
-- **Subtask 3.2.1**: Implement JWT-based authentication
-- **Subtask 3.2.2**: Create user registration and login
-- **Subtask 3.2.3**: Add session management
-- **Subtask 3.2.4**: Implement role-based access control
-
-#### Task 3.3: Analytics & Monitoring
-- **Subtask 3.3.1**: Create usage analytics dashboard
-- **Subtask 3.3.2**: Implement performance metrics collection
-- **Subtask 3.3.3**: Add agent performance monitoring
-- **Subtask 3.3.4**: Create audit logging system
-
-#### Task 3.4: Enhanced UI/UX
-- **Subtask 3.4.1**: Implement agent workflow visualization
-- **Subtask 3.4.2**: Add multi-modal upload interface
-- **Subtask 3.4.3**: Create real-time progress indicators
-- **Subtask 3.4.4**: Implement collaborative session management
-
-### Phase 4: Production Readiness & Optimization (Weeks 10-11)
-**Focus**: Security, performance, and deployment preparation
-
-#### Task 4.1: Security Hardening
-- **Subtask 4.1.1**: Implement input validation and sanitization
-- **Subtask 4.1.2**: Add encryption for sensitive data
-- **Subtask 4.1.3**: Create audit trail and compliance logging
-- **Subtask 4.1.4**: Implement secure session management
-
-#### Task 4.2: Performance Optimization
-- **Subtask 4.2.1**: Implement Redis caching for queries
-- **Subtask 4.2.2**: Add async processing for heavy operations
-- **Subtask 4.2.3**: Optimize vector database operations
-- **Subtask 4.2.4**: Implement memory management and cleanup
-
-#### Task 4.3: Testing & Quality Assurance
-- **Subtask 4.3.1**: Create comprehensive unit test suite
-- **Subtask 4.3.2**: Implement integration tests for workflows
-- **Subtask 4.3.3**: Add performance and load testing
-- **Subtask 4.3.4**: Conduct security testing and penetration testing
-
-#### Task 4.4: Documentation & Deployment
-- **Subtask 4.4.1**: Create API documentation
-- **Subtask 4.4.2**: Write user guides and tutorials
-- **Subtask 4.4.3**: Prepare deployment scripts
-- **Subtask 4.4.4**: Create monitoring and maintenance guides
-
-## 🔗 Dependencies & Prerequisites
-
-### Technical Prerequisites
-- Python 3.14.3+
-- Node.js 20.18.1+
-- Ollama with Gemma4 model
-- 16GB+ RAM recommended
-- macOS with Intel i7/M1+ or equivalent
-
-### Library Dependencies
-- **Backend**: FastAPI, LangGraph, ChromaDB, FAISS, Redis, NLTK, spaCy
-- **Frontend**: Next.js 16+, React 19+, TypeScript, Tailwind CSS
-- **AI/ML**: Ollama, sentence-transformers, OpenCV (for OCR)
-
-### External Services
-- Ollama API (local)
-- Optional: Redis for caching
-- Optional: PostgreSQL for advanced metadata storage
-
-## ✅ Verification & Testing Strategy
-
-### Unit Testing
-- Agent logic testing with mocked dependencies
-- API endpoint validation
-- Component testing for UI elements
-
-### Integration Testing
-- End-to-end workflow testing
-- Multi-agent pipeline validation
-- Database operations testing
-
-### Performance Testing
-- Query response time benchmarks (<2s target)
-- Memory usage monitoring (<2GB target)
-- Concurrent user load testing
-
-### User Acceptance Testing
-- Multi-modal document processing
-- Agent workflow visualization
-- Real-time status updates
-- Export functionality
-
-## 📊 Success Metrics
-
-### Functional Metrics
-- **Agent Accuracy**: >95% citation accuracy
-- **Query Success Rate**: >98% successful responses
-- **Multi-Modal Support**: Process PDFs, images, URLs, tables
-
-### Performance Metrics
-- **Response Time**: <2 seconds for typical queries
-- **Memory Usage**: <2GB RAM for standard workloads
-- **Concurrent Users**: Support 5+ simultaneous sessions
-
-### Quality Metrics
-- **Code Coverage**: >90% for core modules
-- **Uptime**: 99.9% system availability
-- **Security**: Zero critical vulnerabilities
-
-## 🚨 Risk Mitigation
-
-### Technical Risks
-- **Gemma4 Model Size**: Mitigated by lazy loading and memory optimization
-- **Complex Orchestration**: Mitigated by phased implementation and thorough testing
-- **Performance Degradation**: Mitigated by caching and async processing
-
-### Operational Risks
-- **Dependency Management**: Regular security audits and updates
-- **User Adoption**: Comprehensive documentation and training
-- **Scalability Issues**: Performance monitoring and optimization
-
-## 📈 Future Enhancements
-
-### Phase 5: Advanced Features (Post-MVP)
-- Plugin system for custom agents
-- Machine learning-based query understanding
-- Collaborative real-time editing
-- Advanced analytics with ML insights
-- Mobile application development
-
-### Phase 6: Enterprise Features (Future)
-- Multi-tenant architecture
-- Advanced security and compliance
-- Integration with external knowledge bases
-- API marketplace for third-party extensions
-
-## 👥 Team Roles & Responsibilities
-
-### AI Architect
-- Overall system design and technical decisions
-- Agent workflow architecture
-- Performance optimization strategies
-
-### Backend Developer
-- Agent implementation and LangGraph integration
-- API development and database design
-- Security implementation
-
-### Frontend Developer
-- UI/UX implementation
-- Real-time status visualization
-- User management interface
-
-### QA/Test Engineer
-- Test suite development
-- Performance testing
-- Quality assurance processes
-
-### Database Administrator
-- Vector database optimization
-- Data architecture design
-- Performance monitoring
-
-### Security Engineer
-- Security assessment and hardening
-- Compliance implementation
-- Audit and monitoring systems
-
-## 📋 Implementation Checklist
-
-- [ ] Phase 1 completion and testing
-- [ ] Core architecture documentation
-- [ ] Initial user feedback collection
-- [ ] Performance baseline established
-- [ ] Security review completed
-- [ ] Deployment scripts prepared
-- [ ] User documentation written
-- [ ] Training materials created
-
-This implementation plan provides a comprehensive roadmap for transforming the RAG assistant into a production-ready, feature-rich platform with advanced AI capabilities and enterprise-grade features.</content>
-<parameter name="filePath">/Users/sai-tharun/Desktop/Multi-Agent-RAG-Research-Assistant/AI_IMPLEMENTATION_PLAN.md
+# Implementation Plan: Python and TypeScript to Rust
+
+How the system in [`ARCHITECTURE.md`](./ARCHITECTURE.md) gets built and the old one removed. Progress is tracked in [`ROADMAP.md`](./ROADMAP.md).
+
+This replaces the earlier plan in this file, which called for ChromaDB + FAISS, GraphQL, Celery, spaCy and multi-modal input. It contradicted the architecture and is available in git history.
+
+---
+
+## 1. Scope
+
+| Today | Becomes |
+|---|---|
+| Python backend, `backend/` | `crates/server` |
+| TypeScript/Next.js frontend, `frontend/` (there is no Python in it) | `crates/web` |
+| Types duplicated in `schemas.py` and `api.ts` | `crates/api-types` |
+
+**What Rust will and will not fix.** Most of the limitations in ARCHITECTURE.md §1 are design faults and would survive a line-by-line translation. The rewrite fixes them because it changes the design. Answer latency is mostly model time and will improve through fewer planner calls and parallel search, not through the language.
+
+**Main costs:** two unfamiliar stacks if the team is new to Rust, slower builds, a smaller UI ecosystem, and weaker PDF tooling than Python's. Stages 2 and 4 therefore begin with a gate that can change the plan.
+
+---
+
+## 2. Approach
+
+| Option | Verdict |
+|---|---|
+| **A. Build Rust beside the prototype, then cut over** | **Chosen** |
+| B. Replace route by route behind a proxy | Rejected. The prototype keeps its state in process memory and a pickle file, so two backends cannot share it. |
+| C. Finish the Python `app/` tree, then port it | Rejected. Tenancy, storage and the queue would all be written twice. |
+
+There are no production users (confirmed 2026-12-22), so the cutover in stage 3 is a plain switch with no rollout plan.
+
+Rules during migration:
+
+- Python is **frozen**. The only allowed changes are those needed to measure it or to stop data loss.
+- The scaffold in `backend/app/` is not completed. Its ideas (typed errors, boot-time config checks, component scores) carry over; its code does not.
+- Next.js stays as the client until stage 4. It is also the fallback if Leptos fails its gate.
+- Each stage deletes what it replaces, in the same stage.
+
+---
+
+## 3. Crates
+
+Stable versions checked on crates.io on 2026-12-22. Pin exact versions in `Cargo.lock` and re-check when starting.
+
+| Need | Python today | Rust | Version | Note |
+|---|---|---|---|---|
+| HTTP, SSE | FastAPI, sse-starlette | `axum`, `tower-http` | 0.8.9 | |
+| Runtime | asyncio | `tokio` | 1.55 | |
+| Database | none | `sqlx` | 0.9.1 | Queries checked at compile time; commit `.sqlx/` so CI builds offline |
+| Vectors | NumPy + pickle | `pgvector` | 0.4.2 | Confirm it supports the chosen sqlx version first |
+| HTTP client | httpx, requests | `reqwest` | 0.13.5 | |
+| Settings | pydantic-settings | `serde` + env | — | Validate at boot |
+| Errors | exceptions | `thiserror` | 2.0 | |
+| Passwords | none | `argon2` | 0.6.0 | |
+| Object storage | local files | `object_store` | 0.14.3 | Local disk and S3 through one API |
+| Chunking | langchain-text-splitters | `text-splitter` | 0.33.6 | Token-aware; Markdown-aware |
+| HTML | BeautifulSoup | `scraper` | 0.29 | |
+| PDF | PyMuPDF | **decided by gate 2** | — | `pdfium-render` or `pdf_oxide` |
+| Reranker | none | `fastembed` | 8.0.0 | Stage 5 only. Depends on `ort`, which has only pre-releases |
+| UI | React, Zustand | `leptos` | 0.8.23 | 0.9 is a release candidate; do not start on it |
+| Markdown | none | `pulldown-cmark`, `ammonia` | 0.13, 4.2 | Render, then sanitize |
+| Integration tests | none | `testcontainers` | 0.29 | |
+
+**No LLM or agent framework.** `rig-core` and `genai` are active, but the need is two endpoints, `/v1/chat/completions` and `/v1/embeddings`. That is one small client on `reqwest`.
+
+---
+
+## 4. Stages
+
+Each stage ends with something that runs.
+
+### Stage 0: Baseline
+
+You cannot show that a rewrite is not a regression without measuring the original.
+
+1. Purge git history (ROADMAP, stage 0). It rewrites history, so do it before the Rust work creates more branches.
+2. Untrack the 36 `.pyc` files.
+3. Done: fix the delete-then-search crash in the prototype, with a test.
+4. Build `evals/`: public or synthetic documents, never user files. Start with 50 questions: single-page facts, multi-part questions, follow-ups, and at least 10 the documents cannot answer. Each line holds the question, the expected document and pages, and whether it is answerable.
+5. Write the eval client as the first Rust code. It calls HTTP, so it scores both systems.
+6. Record the prototype's results in `evals/results/`, with model names and hardware.
+
+### Stage 1: Foundation
+
+1. Workspace, lints, CI, `rag serve` with health routes, config that refuses unsafe production values.
+2. Migrations; separate owner, application and system database roles; RLS.
+3. `TenantTx`, `SystemDb`, `TenantContext`.
+4. First-run owner account, sign-up closed by default, login, logout, sessions, `Origin` check.
+5. Isolation tests: for every tenant table, tenant B cannot read, update, delete or insert as tenant A, **including through raw SQL that omits the filter**. That last case proves RLS works on its own.
+
+### Stage 2: Ingestion
+
+**Gate 2, PDF extraction.** Before writing the pipeline, run both candidates and PyMuPDF over about 30 varied PDFs: multi-column, tables, scanned, malformed, non-Latin.
+
+- Compare text similarity per page, reading order, page numbers, crashes and time.
+- `pdfium-render` wraps Google's PDFium: mature, but a native library to ship. `pdf_oxide` is pure Rust and MIT-licensed, but its published benchmarks are its own.
+- **Fails if** neither preserves the text needed to answer golden-set questions. Fallback: call an external extractor such as Poppler's `pdftotext` from the child process, after checking its licence.
+
+Then: upload, job queue, worker with leases, extraction in a child process, chunking, embeddings, status and retry, deletion that also removes the stored file, and guarded URL fetching.
+
+### Stage 3: Query and cutover
+
+1. Chat client with streaming, timeouts and retries on transient errors only.
+2. Planner in one structured call, falling back to the raw question.
+3. Hybrid search with RRF; parallel sub-queries; token budget.
+4. Synthesis with `[n]` markers, citation resolution, cancellation on disconnect.
+5. Conversations, messages and traces saved.
+6. Point Next.js at the new API: add a login form, update `lib/api.ts`, serve it from the same origin through a dev proxy.
+7. Run the golden set. **Cut over only if** recall@k and abstention are at least equal to the stage 0 baseline with the same models.
+8. Delete `backend/`, its CI jobs and its compose service.
+
+Existing data is not converted. The registry is lost on every restart anyway, and embeddings must be regenerated for the new chunks and prefixes. Re-upload the original files.
+
+### Stage 4: Leptos frontend
+
+**Gate 4, spike.** Build only the chat screen: stream a long answer, render Markdown, open a citation, cancel midway.
+
+- **Pass if** typing and scrolling stay smooth during streaming, keyboard and screen-reader use work, and the compressed download is acceptable. Record the size next to the current Next.js build.
+- **If it fails,** keep Next.js and stop here. The backend is unaffected, because both clients use the same API.
+
+Then port in this order:
+
+| From | To | Change |
+|---|---|---|
+| `lib/api.ts` | `api-types` + `web/src/api.rs` | One stream reader, with cancel and timeout |
+| `lib/store.ts` | server data + signals | No chat history in `localStorage` |
+| `StatusBar.tsx` | `status_bar.rs` | Shows local or hosted model |
+| `Upload.tsx`, `DocumentManager.tsx` | `documents/` | Failure reasons, retry |
+| `Chat.tsx` | `chat/` | Split into list, message, composer, citation, progress |
+| `page.tsx` | routes | Conversation ID in the URL |
+| `globals.css` | reused | Keep the design; this is a port, not a redesign |
+
+A browser test covers sign in → upload → ask → open the citation. Then delete `frontend/`.
+
+### Stage 5: Answer quality
+
+One change at a time, each with before-and-after results: chunk size, embedding prefixes, evidence threshold, reranker, verifier. Remove whatever does not help.
+
+### Stage 6: Operate
+
+Written for people running their own copy: install and upgrade guide, TLS setup, backups with a tested restore, quotas, audit log, export and erasure, load test, and versioned releases with published images.
+
+---
+
+## 5. API mapping
+
+| Prototype | Rust | Change |
+|---|---|---|
+| `GET /api/health` | `GET /health/live`, `/health/ready`, `GET /api/v1/models/status` | Split; no longer exposes chunk totals publicly |
+| `POST /api/upload` | `POST /api/v1/documents` | 202 with document ID |
+| `POST /api/upload/url` | `POST /api/v1/documents/url` | SSRF-guarded |
+| `POST /api/process/{id}` | `POST /api/v1/documents/{id}/retry` | Actually re-ingests |
+| `GET /api/documents` | `GET /api/v1/documents` | Paginated |
+| `GET /api/documents/{id}/status` | `GET /api/v1/documents/{id}` | Includes failure reason |
+| `DELETE /api/documents/{id}` | same path under `/api/v1` | Also deletes the file |
+| `POST /api/query` | `POST /api/v1/conversations/{id}/messages` | SSE; history comes from the server, not the client |
+| none | `/api/v1/auth/*`, `/api/v1/conversations` | New |
+
+---
+
+## 6. Risks
+
+| Risk | Early signal | Response |
+|---|---|---|
+| PDF text is worse than PyMuPDF's | Gate 2 | Fallback extractor |
+| Leptos slows UI work | Gate 4 | Keep Next.js |
+| Rewrite stalls with two systems alive | A stage ends without deleting anything | Stop new work until the deletion happens |
+| Quality drops unnoticed | Golden set | Cutover is blocked |
+| Prompts tuned for one model fail on another | Eval run per supported model | Publish results per model |
+| Rust learning curve | Stage 1 drags | Keep code plain: owned data, few generics, no macros of our own |
+
+There are no time estimates here. The previous ones had no measured basis; stage 1 will provide the first real data.
+
+---
+
+## 7. First tasks
+
+1. Purge git history.
+2. Untrack the `.pyc` files.
+3. Done: licence, and the search-after-delete fix.
+4. Write the golden set and record the baseline.
+5. Create the workspace. Prerequisites: Rust 1.94 or newer (required by sqlx 0.9.1), Docker, and for stage 4 `rustup target add wasm32-unknown-unknown` and `cargo install trunk`.
+
+---
+
+## 8. Licence
+
+Decided 2026-12-22: **Apache-2.0**. This section is engineering advice, not legal advice.
+
+| Option | Effect |
+|---|---|
+| **Apache-2.0 (chosen)** | Anyone may use, modify and sell it. Includes a patent grant, which MIT lacks. |
+| MIT | Similar and shorter, without the patent grant |
+| AGPL-3.0 | Anyone offering a modified version over a network must offer users its source. Prevents closed hosted forks, but some companies refuse to use it. |
+
+Apache-2.0 suits a self-hosted tool that should be easy to adopt.
+
+**PyMuPDF:** our own source can be Apache-2.0 today, since that licence is compatible with AGPL-3.0. But the Python version distributed together with PyMuPDF, such as a Docker image, must meet AGPL terms. This ends when `backend/` is deleted in stage 3, provided the chosen PDF extractor is permissively licensed. `cargo deny` enforces the choice from then on.

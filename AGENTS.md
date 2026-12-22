@@ -1,171 +1,138 @@
 # AGENTS.md
 
-Operating guide for AI agents and engineers working in this repository.
+Working rules for AI agents and engineers in this repository.
 
-Scoped guides override this file for their subtree:
+| Path | Guide | State |
+|---|---|---|
+| `backend/` | [`backend/AGENTS.md`](./backend/AGENTS.md) | Python, frozen |
+| `frontend/` | [`frontend/AGENTS.md`](./frontend/AGENTS.md) | Next.js, maintenance only |
+| `crates/` | this file | Rust target, **not created yet** |
 
-| Path | Guide |
-|---|---|
-| `backend/` | [`backend/AGENTS.md`](./backend/AGENTS.md) |
-| `backend/app/agents/` | [`backend/app/agents/AGENTS.md`](./backend/app/agents/AGENTS.md) |
-| `backend/app/providers/` | [`backend/app/providers/AGENTS.md`](./backend/app/providers/AGENTS.md) |
-| `frontend/` | [`frontend/AGENTS.md`](./frontend/AGENTS.md) |
+A scoped guide wins over this one for its subtree.
 
-Read [`ARCHITECTURE.md`](./ARCHITECTURE.md) before any non-trivial change. Read [`ROADMAP.md`](./ROADMAP.md) before starting new work — it says what phase we are in and what is deliberately deferred.
+Before starting, read [`ROADMAP.md`](./ROADMAP.md) for the current stage. Before a non-trivial change, read [`ARCHITECTURE.md`](./ARCHITECTURE.md). For migration work, read [`AI_IMPLEMENTATION_PLAN.md`](./AI_IMPLEMENTATION_PLAN.md).
 
 ---
 
 ## What this is
 
-A multi-tenant RAG research assistant. Users upload documents and ask questions; the system answers with citations traceable to specific pages.
+A research assistant that answers questions about private documents, with citations to specific pages. It is open source and self-hosted, and is moving from Python and Next.js to Rust.
 
-The product promise is **grounded answers over private documents**. Two consequences follow, and they decide most arguments:
-
-1. An ungrounded answer is worse than no answer. Confident fabrication destroys the reason to use this over a chatbot.
-2. Cross-tenant leakage is existential. Not a bug — an end-of-company event.
-
-Optimise for those two before anything else.
+1. An ungrounded answer is worse than no answer.
+2. Cross-tenant leakage is existential.
 
 ---
 
-## Repository map
+## Where code goes
 
-```
-├── ARCHITECTURE.md       target design + current-state analysis
-├── ROADMAP.md            phased plan with exit criteria
-├── AGENTS.md             this file
-├── backend/
-│   ├── app/              target structure (see backend/AGENTS.md)
-│   ├── agents/ api/ core/ db/    ← legacy prototype, being migrated
-│   └── tests/
-├── frontend/             Next.js App Router
-└── docker-compose.yml
-```
+- **New features:** `crates/`, once stage 1 has created it.
+- **`backend/`:** only fixes needed for the baseline or to prevent data loss. Do not extend `backend/app/`; it will be deleted, not finished.
+- **`frontend/`:** only what is needed to work with the new API.
 
-**The repo is mid-migration.** `backend/app/` is the target structure; the flat `backend/agents|api|core|db/` packages are the working prototype. New code goes in `app/`. Do not add features to the legacy tree — port the module you need, then delete the original.
+If a request conflicts with this, say so before writing code.
 
 ---
 
 ## Non-negotiables
 
-These are not style preferences. Violating any of them is a blocking review comment.
+Breaking one of these blocks a merge.
 
-### 1. Never commit secrets or user data
+**1. No secrets or user data in git.** No `.env`, uploads or indexes. Test and evaluation documents must be public or synthetic. This repository has already leaked three résumés.
 
-`.env`, uploaded documents, and vector indexes are gitignored. If you find yourself adding an exception, stop — you are about to leak something. This repo already leaked a `.env` and three résumés once; see ARCHITECTURE.md §10.
+**2. Tenant data is reached only through `TenantTx`.** `TenantContext` comes from a verified session or a claimed job, never from request input. Do not expose the pool, add a public constructor, or move a tenant table to `SystemDb` to get around a compile error.
 
-### 2. Every data access is tenant-scoped
+**3. A failure is never an empty result.** Do not turn an error into `[]`, `None` or a default. "Search is down" and "nothing matched" must look different to the user.
 
-Repository methods take `tenant_id` as a **required keyword argument**. No defaults, no `Optional`, no "the caller will remember."
+**4. Generated text is never evidence.** HyDE output, planner output and earlier answers must not appear as source material in a synthesis prompt.
 
-```python
-# Right
-async def search(self, *, tenant_id: UUID, query: str, top_k: int = 8) -> list[ScoredChunk]: ...
+**5. Every citation resolves** to a stored chunk the user can open. Drop markers that do not.
 
-# Wrong — makes leakage possible by omission
-async def search(self, query: str, tenant_id: UUID | None = None): ...
-```
+**6. Retrieval and prompt changes come with numbers.** Report golden-set results before and after.
 
-`tenant_id` comes from the verified access token via `current_tenant()`. **Never** from a request body, query parameter or header. A client-supplied tenant ID is an IDOR vulnerability wearing a parameter name.
+**7. Clients get typed errors.** No internal error text in responses. No document text, prompts or answers in logs.
 
-### 3. Agents do not perform I/O
-
-Agents receive providers through their constructor. No agent imports `httpx`, a database session, or a concrete provider.
-
-```python
-# Right
-class RetrieverAgent:
-    def __init__(self, embeddings: EmbeddingProvider, store: VectorStore): ...
-
-# Wrong — untestable, unswappable
-from app.providers.embeddings.ollama import OllamaEmbeddingProvider
-```
-
-### 4. Errors are typed
-
-Raise from `app.core.errors`. Never let a raw exception reach a client — `str(exc)` leaks connection strings and paths. Never `except Exception: pass`.
-
-### 5. Retrieval changes require measurement
-
-Any change to chunking, embedding, search, reranking or prompts must report golden-set metrics before and after. "It seems better in my testing" is not evidence. Retrieval quality is the product; changing it blind is changing the product blind.
-
-### 6. Layer boundaries hold
-
-`api → services → agents → providers`, and `services → repositories`. Downward only. If a route imports an agent, or anything calls a `_private` method across a layer (as `routes.py` currently does with `synthesizer_agent._extract_citations`), that is the bug — fix the seam, don't route around it.
+**8. No transaction is held across a model call.**
 
 ---
 
-## Working rules
+## Rust conventions
 
-**Read before writing.** This codebase has non-obvious history — a NumPy vector store chosen for Python 3.14 compatibility, an `.env` that contradicts `config.py` defaults. Understand why something is the way it is before replacing it.
-
-**Prefer deleting to adding.** The fastest way to improve this codebase right now is removing the legacy tree after porting, not layering more on top.
-
-**Small, coherent commits.** One concern each. Conventional commits: `feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`.
-
-**Update docs in the same commit as the change.** A `ROADMAP.md` describing work that shipped three weeks ago is worse than no roadmap — it teaches people not to trust the docs.
-
-**Ask when the choice is the product's, not the code's.** Retention windows, quota tiers, whether to fail closed or degrade — those are decisions for a human. Guessing and building is more expensive than asking.
+- Layers: `api → services → pipeline → providers`, and `services → db`. Never upward.
+- `unsafe_code = "forbid"`. Clippy runs with warnings as errors.
+- No `unwrap` or `expect` outside tests and startup code.
+- Do not discard a `Result` with `let _ =` without a comment explaining why.
+- CPU-heavy or blocking work goes to `spawn_blocking`; untrusted parsing goes to the child process.
+- Bound every fan-out and give every external call a timeout.
+- Retry only transport errors, timeouts, 429 and 5xx. Make sure the retry wraps the error it is meant to catch; the Python providers got this wrong.
+- Prefer `sqlx::query!` so queries are checked at compile time. Run `cargo sqlx prepare` after changing one.
+- Read environment variables only in `config.rs`.
+- No trait with one implementation, no crate for one caller, no configuration for a value that never changes.
+- A new dependency needs a reason in the commit message.
 
 ---
 
-## Testing
+## Tests
 
-| Layer | Tool | Rule |
+| Kind | Covers | Uses |
 |---|---|---|
-| Unit | pytest | Pure functions and agents with fake providers. Fast, no network. |
-| Integration | pytest + testcontainers | Real Postgres/pgvector. Migrations run. |
-| E2E | Playwright | Upload → query → citation, against a live stack. |
-| Eval | golden-set runner | Recall@k, MRR, groundedness, citation precision. |
+| Unit | Chunking, fusion, token budget, citation parsing, planner fallback | No network |
+| Integration | SQL, RLS, jobs, HTTP routes | Real Postgres; local stub model server |
+| Browser | Sign in → upload → ask → open citation | Full stack |
+| Eval | Retrieval and answer quality | Golden set, real model |
 
-Rules:
-
-- **Run the suite before you trust it.** `backend/tests/test_agents.py` has 6 of 8 tests failing on stale imports right now — it drifted because nobody ran it. Fixing it is Phase 0.
-- Never mock what you own. Inject a fake provider instead of monkeypatching HTTP.
-- Every bug fix starts with a failing test that reproduces it.
-- Tenant isolation gets explicit tests: tenant A must not read, query, or delete tenant B's documents. Write the negative test.
-
-```bash
-cd backend
-pytest tests/unit -q                    # fast, no deps
-pytest tests/integration -q             # needs docker
-pytest --cov=app --cov-report=term-missing
-```
+- A bug fix starts with a failing test.
+- Every new tenant table gets the isolation tests.
+- Test failure paths: timeout, malformed model output, disconnect mid-stream, worker killed mid-job.
+- Never report a check you did not run.
 
 ---
 
 ## Commands
 
+Today:
+
 ```bash
-# Backend
-cd backend
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt     # requirements.txt + pytest/ruff/mypy
-cp .env.example .env                    # then fill in
-uvicorn app.main:app --reload           # target entrypoint
-ruff check app tests && mypy app        # same commands CI runs, see .github/workflows/ci.yml
+# Backend, from backend/ in a virtual environment
+pip install -r requirements-dev.txt
+uvicorn main:app --reload
+ruff check app tests && mypy app && pytest tests -q
 
-# Frontend
-cd frontend
-npm install
+# Frontend, from frontend/ (Node 20.9 or newer)
+npm ci
 npm run dev
-npm run lint
-
-# Full stack
-docker compose up --build
+npm run lint && npm run build
 ```
+
+After stage 1:
+
+```bash
+cargo fmt --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace          # needs Docker for Postgres
+cargo run -p server -- migrate
+cargo run -p server -- serve
+cargo run -p server -- worker
+```
+
+---
+
+## Working style
+
+- Read the code before changing it, and trace every caller.
+- Prefer deleting to adding.
+- One concern per commit, with a conventional prefix (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`).
+- Update docs in the same commit. Describe what exists as existing and what is planned as planned.
+- Ask when a choice is about the product: retention, quotas, showing or withholding a weak answer.
+- Rewriting git history or force-pushing always needs explicit approval.
 
 ---
 
 ## Definition of done
 
-A change is done when all of these are true:
-
-- [ ] Tests written and passing, including a negative test if it touches authorization
-- [ ] Tenant scoping verified — no repository call without an explicit `tenant_id`
-- [ ] Typed errors, no leaked internals in any response
-- [ ] Structured logs with request context; no `print`
-- [ ] Golden-set metrics reported if retrieval or prompts changed
-- [ ] Docs updated in the same commit
-- [ ] No secrets, fixtures containing real user data, or new gitignore exceptions
-- [ ] Migration included and reversible if the schema changed
+- [ ] Tests written and passing, with negative tests for anything touching access
+- [ ] Tenant data reached only through `TenantTx`
+- [ ] Errors typed; nothing sensitive in responses or logs
+- [ ] Golden-set results attached if retrieval or prompts changed
+- [ ] Migration included if the schema changed, and tested from the previous version
+- [ ] Docs updated
+- [ ] Replaced code deleted

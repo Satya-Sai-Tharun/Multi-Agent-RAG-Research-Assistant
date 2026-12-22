@@ -1,136 +1,117 @@
 # Roadmap
 
-Experiment → product. Phases are ordered by dependency, not by appeal.
+Status and exit criteria for the move to Rust. The reasoning and task detail are in [`AI_IMPLEMENTATION_PLAN.md`](./AI_IMPLEMENTATION_PLAN.md).
 
-Each phase has **exit criteria**: objective conditions, not "feels done." A phase is complete when every box is checked. Do not start the next one early — the ordering exists because later phases assume earlier invariants hold.
+**Current stage: 0.** No Rust code exists yet.
 
-Timeboxes assume one full-time engineer and are estimates, not commitments.
-
----
-
-## Phase 0 — Stop the bleeding
-**~3 days · blocking everything**
-
-Nothing else matters until these are done.
-
-- [ ] **Purge git history.** `.env` and three résumé PDFs are untracked now (done) but remain in every clone. `git filter-repo --path backend/.env --path backend/uploads --path backend/chroma_db --invert-paths`, force-push, notify anyone who cloned. **Deliberately not run yet** — a force-push breaks every existing clone and needs an explicit go-ahead, not something to do silently from a checklist. Still the one open item blocking this phase's exit criteria.
-- [x] **Rotate everything that appeared in the committed `.env`.** Checked every historical version (`git log --all -- backend/.env`): none ever held an API key or credential, only `OLLAMA_BASE_URL` (a LAN IP), model names, and chunk-size config. Nothing to rotate. The three résumé PDFs are the real exposure here — PII, not secrets — and purging history is what actually removes them.
-- [x] **Fix the test suite.** `TestTextSplitter` imported a `TextSplitter` class that no longer exists — `agents/ingestion.py` now configures langchain's `RecursiveCharacterTextSplitter` directly. Rewrote both tests against the same splitter. `pytest tests/test_agents.py` — 8 of 8 passing.
-- [x] Add `.env.example`; make `Settings` fail at boot on production misconfiguration.
-- [x] Pin Python to 3.12; multi-stage Dockerfile, non-root user, `HEALTHCHECK`. Not docker-build-tested (no Docker in the environment this was built in) — CI's new `trivy` job builds it on every push, which is the first real verification.
-- [x] Remove the unused `ollama` dependency; split dev requirements into `requirements-dev.txt`.
-- [x] CI pipeline: ruff → mypy → pytest → gitleaks → trivy in `.github/workflows/ci.yml`. **Red build blocks merge still needs a human step:** enable "require status checks to pass" in GitHub → Settings → Branches for `dev`/`main`. Can't be done from repo files.
-
-**Exit:** clean history (outstanding — see above), zero secrets in the repo (true even before rotation, per the audit above), CI green with tests that actually execute (true), image builds non-root and healthchecks (true, pending a real `docker build`).
+A stage is finished when every exit criterion is met, not when its tasks are mostly done. Finish one before starting the next.
 
 ---
 
-## Phase 1 — Foundations
-**~3 weeks · the reshaping phase**
+## Already done (Python prototype)
 
-Tenancy touches every layer, so it goes first. Doing it after features means doing every feature twice.
-
-- [ ] Postgres + SQLAlchemy 2.0 async + Alembic. Schema from ARCHITECTURE.md §5.
-- [ ] Tenants, users, roles. JWT access + rotating refresh. argon2id.
-- [ ] **Row-level security** on every tenant table; session sets `SET LOCAL app.tenant_id`.
-- [ ] Migrate the vector store to pgvector: HNSW + GIN indexes, RRF hybrid ranking. **Delete the pickle store entirely.**
-- [ ] Move `_document_registry` and conversations into Postgres.
-- [ ] Port agents into `app/` with injected providers; delete the legacy tree.
-- [ ] Route the API through `services/`; remove the `_extract_citations` layering violation.
-- [ ] RFC 7807 error responses; request-ID middleware; structured JSON logging.
-- [ ] Tenant isolation tests — explicit negative tests per repository.
-
-**Exit:** two tenants cannot see each other's data (proven by test); API restart loses nothing; no pickle, no module-level mutable state, no legacy tree.
+- [x] Test suite repaired and running in CI
+- [x] `.env.example`; production config checks in `backend/app/core/config.py` (not used by the running server)
+- [x] Multi-stage, non-root backend image with a health check
+- [x] CI: ruff, mypy, pytest, gitleaks, trivy, frontend lint and build
+- [x] `.env`, uploads and index untracked; no credentials found in past `.env` versions
 
 ---
 
-## Phase 2 — Durable ingestion
-**~2 weeks**
+## Stage 0: Baseline
 
-- [ ] Redis + arq worker pool. Ingestion moves off `BackgroundTasks`.
-- [ ] Retries with backoff, dead-letter queue, per-document status and error surfaced to the UI.
-- [ ] S3/MinIO storage with tenant-prefixed keys; presigned upload URLs.
-- [ ] Content-hash dedupe — re-uploading a document links to existing chunks instead of re-embedding.
-- [ ] Structure-aware chunking (800/120), respecting headings and tables.
-- [ ] Bounded-concurrency embedding. *(provider done)*
-- [ ] Magic-byte file validation, per-tenant quotas, SSRF guard on URL ingestion.
-- [ ] Formats beyond PDF: DOCX, TXT, MD, HTML.
+- [ ] **Purge git history.** Decided and rehearsed on a copy, not yet run. Removes `backend/.env`, `backend/uploads` and `backend/chroma_db` (the index contains résumé text). After the force-push, GitHub still serves old commits through pull request refs, so GitHub Support must be asked to remove them.
+- [ ] Require CI checks on `dev` and `main` (GitHub branch settings)
+- [ ] Untrack the 36 committed `.pyc` files
+- [x] Fix search after delete in the prototype, with a test
+- [x] Apache-2.0 chosen and `LICENSE` added
+- [ ] Account for PyMuPDF's AGPL terms while Python remains
+- [ ] Golden set: 50 questions, at least 10 unanswerable
+- [ ] Eval client and recorded prototype results
 
-**Exit:** a mid-ingestion deploy loses no documents; a 200-page PDF ingests in under two minutes; failed jobs are visible, retryable, and never stuck in `processing`.
+**Exit:** history purged; baseline numbers committed and repeatable.
+
+## Stage 1: Foundation
+
+- [ ] Workspace, CI, config, errors, health routes
+- [ ] Migrations, database roles, row-level security
+- [ ] `TenantTx`, `SystemDb`, `TenantContext`
+- [ ] First-run owner account, closed sign-up, sessions
+
+**Exit:** isolation tests pass for every tenant table, including raw SQL without a tenant filter; the server refuses to start with a role that can bypass RLS.
+
+## Stage 2: Ingestion
+
+- [ ] **Gate:** PDF extractor chosen from measured results
+- [ ] Upload, storage, job queue, worker
+- [ ] Extraction in a child process, chunking, embeddings
+- [ ] URL sources with SSRF protection
+- [ ] Failure reasons, retry, complete deletion
+
+**Exit:** killing the worker mid-job loses nothing and creates no duplicate chunks; an unreadable file ends as `failed` with a reason; SSRF tests cover redirects and DNS rebinding.
+
+## Stage 3: Query and cutover
+
+- [ ] Planner, hybrid search, token budget, synthesis
+- [ ] Verified citations, streaming, cancellation
+- [ ] Saved conversations and query traces
+- [ ] Next.js switched to the new API
+- [ ] `backend/` deleted
+
+**Exit:** recall@k and abstention at least match the baseline with the same models; model and database outages produce errors, never "not found"; no Python remains.
+
+## Stage 4: Leptos frontend
+
+- [ ] **Gate:** chat spike passes, or we keep Next.js
+- [ ] Port screens; conversation ID in the URL
+- [ ] Browser test: sign in, upload, ask, open the citation
+- [ ] `frontend/` deleted
+
+**Exit:** the browser test passes; the same flow works by keyboard alone; one image serves UI and API.
+
+## Stage 5: Answer quality
+
+- [ ] Grow the golden set to 100 or more questions
+- [ ] Test chunk size, embedding prefixes and evidence threshold
+- [ ] Reranker, kept only if it helps
+- [ ] Verifier, kept only if it catches unsupported claims
+- [ ] More formats: TXT and Markdown first, then DOCX
+
+**Exit:** each shipped change has committed before-and-after results.
+
+## Stage 6: Operate
+
+- [ ] Install, TLS and upgrade guide for self-hosters
+- [ ] Versioned releases with published images
+- [ ] Rate limits and quotas
+- [ ] Audit log, data export, erasure
+- [ ] Backups with a tested restore
+- [ ] Load test with a documented breaking point
+- [ ] Alerts and runbooks
+
+**Exit:** someone new installs it from the guide alone; an upgrade from the previous release succeeds; a restore has been performed; a bad answer can be explained from its trace; erasure is proven by a test.
 
 ---
 
-## Phase 3 — Answer quality
-**~3 weeks · where the product gets good**
+## Deferred
 
-Do this *after* the golden set exists. Optimising retrieval without measurement is guessing with extra steps.
-
-- [ ] **Golden evaluation set** — 100+ question/answer/expected-source triples across the corpus. Build this first.
-- [ ] Eval runner in CI: recall@k, MRR, groundedness, citation precision. Report per PR.
-- [ ] **Reranker node** (`bge-reranker-base`): 40 candidates → 5. Expect the largest single quality jump.
-- [ ] **Verifier node**: claim-level groundedness, retry-on-low-score, confidence surfaced to the UI.
-- [ ] Collapse the planner's four sequential LLM calls into one structured call.
-- [ ] Planner routing: `needs_retrieval=False` short-circuits greetings and meta-questions.
-- [ ] Parallel sub-query retrieval via `asyncio.gather`.
-- [ ] Fix chunk dedup — hash full content, not `text[:120]`.
-- [ ] Prompt-injection hardening: delimited untrusted context, never interpolated into instructions.
-
-**Exit:** golden-set recall@5 and groundedness both improved by a documented margin over the Phase 1 baseline; p95 query latency down despite the added nodes; every prompt change in this phase has before/after numbers.
-
----
-
-## Phase 4 — Product surface
-**~3 weeks**
-
-- [ ] Conversations persisted server-side; TanStack Query replaces `localStorage` as source of truth.
-- [ ] Split `Chat.tsx`; add error boundaries, SSE reconnect, abort-on-unmount.
-- [ ] Citation UX: hover preview, click-to-source with page anchor, low-confidence styling.
-- [ ] Collections — group documents, scope queries to a collection.
-- [ ] Team workspaces: invites, roles, shared collections.
-- [ ] Accessibility pass; Playwright E2E on the upload → query → cite path.
-- [ ] Onboarding: sample corpus so an empty account is not a dead end.
-
-**Exit:** a new user reaches a cited answer within three minutes without documentation; conversations sync across devices; keyboard-only flow works end to end.
-
----
-
-## Phase 5 — Operate
-**~2 weeks**
-
-- [ ] OpenTelemetry traces spanning every graph node with chunk IDs and scores.
-- [ ] Dashboards: latency percentiles, tokens and cost per tenant, groundedness distribution, queue depth, cache hit rate.
-- [ ] Alerts: `TenantIsolationError` (page immediately), provider errors, queue backlog, groundedness regression.
-- [ ] Rate limiting and quota enforcement per tenant.
-- [ ] Audit log for every document read/write/delete.
-- [ ] GDPR: export and delete-my-data, both exercised by a test.
-- [ ] Runbooks: provider down, queue backed up, bad deploy rollback.
-- [ ] Load test to a defined concurrency target; document where it breaks.
-
-**Exit:** a bad answer can be root-caused from traces in under five minutes; on-call has a runbook for every alert that can fire.
-
----
-
-## Deliberately deferred
-
-Named so they stop being reopened in every planning conversation.
-
-| Deferred | Until |
+| Item | Until |
 |---|---|
-| Fine-tuning a domain model | Real usage data exists. Retrieval quality dominates model quality at this stage. |
-| GraphRAG / knowledge graphs | Reranking and verification are measured. Much cheaper wins first. |
-| Multi-modal (images, tables as images) | Text pipeline is solid. |
-| Agentic web search | Document grounding is the differentiator; adding the open web dilutes the trust story. |
-| Self-hosted model serving (vLLM) | Ollama is the bottleneck *and* it has been measured to be. |
-| Mobile apps | Web product has retention. |
+| Redis | Postgres is measured as the bottleneck |
+| HNSW index | Exact search exceeds its latency budget for a real tenant |
+| OpenTelemetry | There is more than one service to correlate |
+| Collections, shared workspaces, invitations | Single-user flow is in use |
+| OCR, images, tables as images | The text pipeline meets its targets |
+| GraphRAG, fine-tuning | Reranking has been measured and is not enough |
+| Hosted service, billing | Not planned; the project is self-hosted |
+| Web search | Not planned; it weakens the grounding promise |
+| Plugins, GraphQL, mobile apps | Not planned |
 
 ---
 
-## Guiding principles
+## Principles
 
-**Security before features.** Phase 0 and the tenancy work in Phase 1 are not negotiable, and they cannot be retrofitted cheaply.
-
-**Measure before optimising.** Phase 3 builds the golden set before touching retrieval, on purpose. An unmeasured retrieval change is a coin flip that costs a week.
-
-**Delete as you migrate.** Porting a module without deleting the original leaves two sources of truth. That is how a three-week migration becomes a permanent condition.
-
-**One phase at a time.** Every phase assumes the previous phase's invariants. Starting Phase 3 with no tenancy means rewriting Phase 3.
+1. **Measure, then change.** An unmeasured retrieval change is a guess.
+2. **Security is not a later stage.** Tenancy comes before any feature that stores data.
+3. **Delete as you go.** Two live systems is the failure mode of every rewrite.
+4. **Gates can say no.** Falling back is a valid result.

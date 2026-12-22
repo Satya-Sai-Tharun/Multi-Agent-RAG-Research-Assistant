@@ -1,321 +1,375 @@
 # Architecture
 
-Target design for taking this system from experiment to a multi-tenant SaaS product.
+Target design for the Rust rewrite, and an honest account of what the prototype does today.
 
-- **Status:** target state. Parts marked *(current)* describe what exists today.
-- **Audience:** engineers and AI agents working in this repo.
-- **Companion docs:** [`AGENTS.md`](./AGENTS.md) for working rules, [`ROADMAP.md`](./ROADMAP.md) for sequencing.
+- **Status:** proposed. No Rust code exists yet. Section 1 describes running code; everything from section 2 on is the target.
+- **Companion docs:** [`AI_IMPLEMENTATION_PLAN.md`](./AI_IMPLEMENTATION_PLAN.md) (how we migrate), [`ROADMAP.md`](./ROADMAP.md) (order and exit criteria), [`AGENTS.md`](./AGENTS.md) (working rules).
+
+The product promise is **grounded answers over private documents**. Two consequences decide most arguments below:
+
+1. An ungrounded answer is worse than no answer.
+2. Cross-tenant leakage is existential.
+
+It ships as **open-source software that people host themselves**. One installation serves one person or organisation; a tenant is a workspace inside it. There is no billing, hosted service or managed GPU capacity to design for.
 
 ---
 
-## 1. Where the experiment stands
+## 1. Limitations today
 
-The prototype works and the agent decomposition is sound. The problems are all in the layers *around* the agents.
+What runs is the Python prototype in `backend/{agents,api,core,db}` and the Next.js app in `frontend/`. The `backend/app/` tree is a scaffold: providers and config exist, but no route, service or agent uses them, and every `PgVectorStore` method raises `NotImplementedError`.
 
-### What to keep
+Evidence labels: **reproduced** means it was triggered by running the code on 2026-12-22; **read** means it follows directly from the source.
 
-| Thing | Why it survives |
-|---|---|
-| Agent decomposition (plan → retrieve → synthesize) | Correct separation. The target design extends it rather than replacing it. |
-| LangGraph orchestration | Right primitive for stateful, branching, resumable pipelines. |
-| Hybrid dense + sparse retrieval | The instinct is correct; only the implementation needs replacing. |
-| HyDE query expansion | Genuinely improves recall on sparse corpora. |
-| SSE token streaming end-to-end | Already works, already the right transport. |
-| Citation extraction from chunk metadata | The grounding story is the product's differentiator. |
+### Correctness bugs
 
-### What blocks productionisation
+| # | Problem | Where | Evidence |
+|---|---|---|---|
+| 1 | **Fixed 2026-12-22: search could crash after any delete.** `delete_document` never rebuilt the TF-IDF matrix, so dense and sparse scores had different lengths until the next upload or restart. The retriever swallowed the exception and the user was told nothing relevant was found. | `db/vector_store.py`, `agents/retriever.py` | reproduced |
+| 2 | **Invented text enters the answer prompt.** The planner appends a hypothetical (HyDE) paragraph to each sub-query. Multi-hop synthesis then prints that sub-query, fabrication included, next to the real evidence. | `agents/planner.py`, `agents/synthesizer.py` | reproduced |
+| 3 | **Outages look like missing knowledge.** Retrieval errors return `[]`, which becomes "I couldn't find any relevant information". | `agents/retriever.py` | read |
+| 4 | **Failed ingestion reports success.** Unreadable PDFs and failed URL fetches return zero chunks, and the route marks the document `ready`. | `agents/ingestion.py`, `api/routes.py` | extraction reproduced; status read |
+| 5 | **Retries never run in the new providers.** `@retry` watches for `httpx` errors, but the method converts them to `ProviderError` first. One attempt is made, not three. | `app/providers/` | reproduced for LM Studio chat and Ollama embeddings; read for Ollama chat |
+| 6 | **"Citations" are everything retrieved,** not what the answer cites. Inline `[Source: …]` markers are never checked. | `agents/synthesizer.py` | read |
+| 7 | **Follow-ups lose the last answer.** History is `slice(-7, -1)` over a list that does not yet contain the new message, so the most recent assistant turn is dropped. | `components/Chat.tsx` | read |
+| 8 | **The prompt can overflow the context window.** Three sub-queries with 11 chunks of 500 characters is roughly 4,000 tokens before instructions and history, against a 4,096-token window shared with the output. Nothing counts tokens. | `agents/synthesizer.py`, `core/config.py` | read (estimate) |
+| 9 | **Multi-hop bypasses dedup and the chunk cap,** because it reads the raw per-sub-query results. | `agents/synthesizer.py` | read |
+| 10 | **Dedup drops real content.** It keys on the first 120 characters, so chunks sharing a header collapse. | `agents/retriever.py` | read |
+| 11 | **`POST /process/{id}` does nothing** and returns `indexing_complete`. | `api/routes.py` | read |
 
-Ordered by severity.
+### Security and privacy
 
-**1. No tenancy, no authentication, no authorization.**
-Every endpoint is anonymous. `_document_registry` is a module-level dict shared by every caller. Any user can read, query and delete any other user's documents. This is not a missing feature — it is the single change that reshapes every other layer, which is why it is Phase 0.
+- No authentication, tenancy or authorization. Every caller can read, query and delete everything.
+- `pickle.load` on the index file: arbitrary code execution if the file is ever attacker-influenced.
+- URL ingestion fetches any address, including private networks and cloud metadata endpoints (SSRF).
+- The global error handler returns `str(exc)` to clients.
+- Deleting a document leaves the uploaded file on disk.
+- Retrieved text is placed in prompts with no untrusted-data boundary.
+- Three résumé PDFs, an old `.env` and an index pickle remain in git history. An earlier audit recorded in the roadmap found no credentials in the `.env` versions; the résumés are personal data.
+- PyMuPDF is licensed AGPL-3.0 or commercial. Our source is Apache-2.0, but anyone distributing it together with PyMuPDF must meet AGPL terms.
 
-**2. Secrets and user data were committed.**
-`backend/.env` (containing a private LAN address), three résumé PDFs, and the vector index pickle were tracked in git. Now untracked and ignored — **but they remain in history and must be purged separately** (see §10).
+### Operability
 
-**3. The vector store cannot survive production.**
-`NumpyVectorStore` holds every embedding in one process's RAM, `pickle.dump`s the entire corpus on every single upsert, and refits TF-IDF over all documents on every write. Cost per write is O(corpus), not O(chunk). It cannot be shared across replicas, has no transactional guarantee, and `pickle.load` on an attacker-influenced file is arbitrary code execution.
+- The document registry is a module-level dict. A restart loses every document's metadata while its chunks stay in the index.
+- Ingestion uses `BackgroundTasks`: a restart strands documents in `processing`, with no retry.
+- PDF parsing and `requests.get` block the event loop, stalling every other request.
+- Each upload rewrites the entire index and refits TF-IDF over the whole corpus.
+- Planning costs 2 LLM calls plus 2 per sub-query, all sequential: 8 for a three-part question. Sub-queries are also searched sequentially, and chunks are embedded one at a time.
+- No request IDs, traces, token counts or retrieval metrics.
+- The frontend image uses Node 18, but Next.js 16 requires 20.9 or newer. CI builds the frontend on Node 20 and never builds that image.
+- 36 `.pyc` files are tracked in git.
 
-**4. State lives in process memory.**
-`_document_registry` and the chat history are in RAM and browser `localStorage` respectively. Restart the API and every document's metadata is gone while its chunks remain orphaned in the index. Run two replicas and they disagree about reality.
+### Retrieval quality
 
-**5. Ingestion runs in `BackgroundTasks`.**
-FastAPI background tasks die with the worker. A 200-page PDF that takes four minutes to embed is lost on any deploy, crash or scale-in event, and the document is stranded in `processing` forever with no retry and no dead-letter path.
+- Never measured. There is no evaluation set, so no claim about quality, including any in earlier versions of these docs, has evidence behind it.
+- `0.7 × cosine + 0.3 × TF-IDF` uses fixed weights that were never tuned against data.
+- `nomic-embed-text` expects `search_query:` and `search_document:` prefixes. Neither tree sends them.
+- `CHUNK_SIZE` is documented as tokens but measures characters.
 
-**6. The test suite is broken — 6 of 8 tests fail.**
-Verified by running it. `tests/test_agents.py` imports `TextSplitter` from `agents.ingestion`, which no longer exists (replaced by `RecursiveCharacterTextSplitter`), and the synthesizer tests fail on a stale import path. The two that pass are Pydantic schema checks. Effective coverage of the agent pipeline is zero, and the suite has evidently not been run in some time.
+### Frontend
 
-**7. Configuration is inconsistent and unvalidated.**
-`config.py` defaults to `llama3.2:3b`; `.env` overrides with `gemma4:latest`; the README documents a third thing. Nothing validates that the configured model is actually pulled, so failures surface as confusing 500s at query time rather than at boot.
+- Chat history lives only in `localStorage`.
+- Streams cannot be cancelled, have no timeout, and leave the UI loading if the connection closes without a `done` event.
+- Answers render as plain text; citations do not open the source; there are no ARIA attributes.
+- `axios`, `eventsource-parser` and both Radix packages are installed but unused.
 
-**8. Layering violations.**
-`routes.py` reaches into `synthesizer_agent._extract_citations` — a private method on an agent — to build SSE metadata. The HTTP layer knows the agent layer's internals, so neither can change independently.
+### Keep
 
-**9. Errors leak internals.**
-The global handler returns `str(exc)` to the client, which will happily include connection strings, filesystem paths and stack context.
-
-**10. No observability.**
-No request IDs, no tracing, no token accounting, no retrieval-quality metrics. When a user reports a bad answer there is no way to reconstruct which chunks were retrieved or which prompt produced it.
-
-**11. Correctness gaps in retrieval.**
-Chunk deduplication keys on `text[:120]`, so two genuinely different chunks sharing a boilerplate header collapse into one and real content is silently dropped. Hybrid scoring adds a normalised cosine score to an unnormalised TF-IDF score with fixed 0.7/0.3 weights — the two are on different scales, so the blend is not meaningful.
-
-**12. Docker and dependency issues.** *(fixed — ROADMAP.md Phase 0)*
-~~The backend image builds on `python:3.14-slim`, ahead of stable support for much of the pinned stack. It runs as root, has no healthcheck, no multi-stage build, and no non-root user. Both `ollama` and `httpx` are dependencies though only `httpx` is used.~~
-Now: `python:3.12-slim`, multi-stage (wheels built in a `builder` stage, runtime stage has no compiler), runs as uid 1000, `HEALTHCHECK` against `/api/health`, `.dockerignore` keeps `.env`/`tests/`/local data out of the build context. The unused `ollama` dependency was removed from `requirements.txt`.
+The plan → retrieve → synthesize split, hybrid retrieval, HyDE (for dense search only), and SSE streaming are sound ideas. The rewrite keeps all four.
 
 ---
 
 ## 2. Target system
 
 ```
-                          ┌────────────────────────────┐
-   Browser  ──────────────│   Next.js (App Router)     │
-                          │   RSC · SSE · Zustand      │
-                          └─────────────┬──────────────┘
-                                        │ HTTPS
-                          ┌─────────────▼──────────────┐
-                          │  Edge: TLS · WAF · rate     │
-                          │  limit · auth introspection │
-                          └─────────────┬──────────────┘
-                                        │
-      ┌─────────────────────────────────▼────────────────────────────────┐
-      │                     FastAPI application                          │
-      │                                                                  │
-      │  api/v1  ──►  services  ──►  agents (LangGraph)  ──► providers   │
-      │     │            │               │                      │        │
-      │  HTTP only   orchestration    reasoning            I/O adapters  │
-      │  no logic    tx boundaries    no I/O               swappable     │
-      │                  │                                               │
-      │             repositories ──────────────────────────┐             │
-      └────────────────────┬───────────────────────────────┼─────────────┘
-                           │                               │
-         ┌─────────────────▼──────┐   ┌──────────┐   ┌─────▼──────────┐
-         │  Postgres + pgvector   │   │  Redis   │   │  S3 / MinIO    │
-         │  tenants · documents   │   │  cache   │   │  raw uploads   │
-         │  chunks · conversations│   │  queue   │   │                │
-         │  ROW LEVEL SECURITY    │   │  limits  │   │                │
-         └────────────────────────┘   └────┬─────┘   └────────────────┘
-                                           │
-                                  ┌────────▼─────────┐
-                                  │  Worker pool     │
-                                  │  ingestion jobs  │
-                                  │  retries · DLQ   │
-                                  └──────────────────┘
+ Browser
+ ┌─────────────────────────┐
+ │ Leptos app (WASM, CSR)  │
+ └───────────┬─────────────┘
+             │ same origin: static files, JSON, SSE, session cookie
+ ┌───────────▼───────────────────────────────────────────┐
+ │ rag serve            axum                             │
+ │   api → services → pipeline → providers               │
+ │              └───→ repos                              │
+ └──────┬───────────────────────┬────────────────┬───────┘
+        │                       │                │
+ ┌──────▼─────────────┐  ┌──────▼───────┐  ┌─────▼──────────────┐
+ │ Postgres + pgvector│  │ Object store │  │ Model server       │
+ │ data · vectors     │  │ disk or S3   │  │ OpenAI-compatible: │
+ │ full text · jobs   │  │              │  │ Ollama, LM Studio, │
+ │ traces · RLS       │  │              │  │ OpenAI             │
+ └──────▲─────────────┘  └──────▲───────┘  └─────▲──────────────┘
+        │                       │                │
+ ┌──────┴───────────────────────┴────────────────┴───────┐
+ │ rag worker           same binary, separate process    │
+ │   claim job → extract (child process) → chunk → embed │
+ └───────────────────────────────────────────────────────┘
 ```
 
-### Layer contract
+One Rust binary, `rag`, with subcommands `serve`, `worker`, `migrate`, `eval` and the internal `extract`. One stateful service, Postgres, plus object storage.
 
-Dependencies point strictly downward. A layer may call the layer below it and never the layer above.
+### Decisions
+
+| Decision | Choice | Why | Reconsider when |
+|---|---|---|---|
+| Backend | Rust, axum, tokio, sqlx | Requested. The practical gains are compile-time enforcement of tenancy and pipeline states, CPU work that does not stall a shared event loop, and a single deployable. **Not faster answers:** model time dominates. | — |
+| Frontend | Leptos, client-side rendered, served by `rag serve` | Requested. The app sits behind a login, so server rendering has no SEO value. Same origin removes CORS and allows `HttpOnly` cookies. DTOs are shared with the server. | The Leptos gate fails (see plan, stage 4). Then keep Next.js on the same API. |
+| Orchestration | Plain async functions | The pipeline is a line with one bounded retry. A graph framework adds state plumbing and nothing else. | Runs must pause and resume across processes |
+| Queue | Postgres table, `FOR UPDATE SKIP LOCKED` | Enqueue commits in the same transaction as the document row. No Redis to run. | Queue load measurably affects queries |
+| Vectors | pgvector, **exact scan per tenant first** | Exact search has perfect recall and no filtering surprises. | Measured p95 exceeds budget; then HNSW (section 5) |
+| Model access | One OpenAI-compatible client | Ollama, LM Studio and OpenAI all speak it. Replaces three hand-written clients. | A required provider does not |
+| Browser auth | Opaque session cookie, hash stored in Postgres | Revocable immediately, no refresh rotation, no token in JavaScript | Third-party clients need delegated access |
+| Observability | `tracing` JSON logs plus a `query_traces` table | One SQL query explains a bad answer | Multiple services need correlating; then OpenTelemetry |
+
+**Dropped from the previous design:** Redis, arq/Celery, LangGraph, LangChain, JWT with refresh rotation, a class per model vendor, and Node.js at runtime.
+
+---
+
+## 3. Workspace
+
+```
+Cargo.toml              workspace, shared versions and lints
+crates/
+├── api-types/          request/response DTOs and the SSE event enum; builds for wasm32
+├── server/             the `rag` binary
+│   └── src/
+│       ├── main.rs     subcommands, wiring
+│       ├── config.rs   typed settings; the only place env vars are read
+│       ├── error.rs    AppError → problem+json
+│       ├── api/        axum routes, extractors, SSE framing
+│       ├── services/   use cases, authorization, transaction boundaries
+│       ├── pipeline/   plan, retrieve, rerank, synthesize, verify, prompts
+│       ├── ingest/     extract, chunk, job loop
+│       ├── providers/  chat, embeddings, storage, URL fetcher
+│       └── db/         TenantTx, SystemDb, repository functions
+└── web/                Leptos app
+migrations/             SQL, run by `rag migrate`
+evals/                  golden set (synthetic or public documents only) and results
+```
+
+Three crates because there are three compile targets. Layers inside `server` are modules; split one into a crate only when build times or a second consumer demand it.
 
 | Layer | Owns | Must not |
 |---|---|---|
-| `api/` | HTTP, serialization, status codes, SSE framing | Contain business logic or touch repositories |
-| `services/` | Use-case orchestration, transaction boundaries, authorization | Know about HTTP or SQL dialects |
-| `agents/` | Reasoning, prompting, graph control flow | Perform I/O directly — providers are injected |
-| `providers/` | Adapters to LLMs, embeddings, storage | Contain domain rules |
-| `repositories/` | Persistence, tenant-scoped queries | Contain reasoning |
-| `domain/` | Pure types and rules | Import from any layer above |
+| `api` | HTTP, validation, status codes, SSE framing | Contain business rules or SQL |
+| `services` | Use cases, authorization, transactions | Know about HTTP |
+| `pipeline` | Reasoning, prompts, control flow | Perform SQL or build HTTP requests itself |
+| `providers` | External I/O | Contain domain rules |
+| `db` | SQL | Contain reasoning |
 
-The one rule worth stating explicitly: **agents receive their providers, they never import a concrete one.** That is what makes the agent pipeline testable in milliseconds without Ollama running, and what makes swapping providers a config change.
-
----
-
-## 3. Backend layout
-
-```
-backend/app/
-├── main.py                    # composition root: wire deps, mount routers
-├── api/
-│   ├── deps.py                # FastAPI dependencies: auth, tenant, services
-│   ├── errors.py              # AppError → RFC 7807 problem+json
-│   ├── middleware.py          # request ID, timing, tenant binding
-│   └── v1/
-│       ├── router.py
-│       └── routes/            # auth · documents · collections · query · health
-├── core/
-│   ├── config.py              # ✅ typed settings, production invariants
-│   ├── errors.py              # ✅ typed error hierarchy
-│   ├── logging.py             # ✅ structured logging + context vars
-│   ├── tenancy.py             # ✅ TenantContext
-│   ├── security.py            # JWT, argon2, API keys
-│   └── telemetry.py           # OpenTelemetry traces + metrics
-├── domain/
-│   ├── models.py              # ✅ Document, Chunk, ScoredChunk, Citation, Answer
-│   └── chunking.py            # structure-aware splitting
-├── agents/
-│   ├── base.py                # Agent ABC with injected providers
-│   ├── state.py               # ✅ GraphState + NodeTrace
-│   ├── graph.py               # LangGraph assembly
-│   ├── planner.py    retriever.py    reranker.py
-│   ├── synthesizer.py         verifier.py
-├── providers/
-│   ├── llm/                   # ✅ base · ollama · lmstudio · openai · registry (+caching)
-│   ├── embeddings/            # ✅ base · ollama · registry
-│   └── storage/               # ✅ base · local · registry
-├── repositories/
-│   ├── vector.py              # ✅ VectorStore protocol + PgVectorStore target
-│   └── documents.py  conversations.py  tenants.py
-├── services/
-│   ├── ingestion_service.py   query_service.py   document_service.py
-├── workers/
-│   ├── queue.py               # arq/Celery app
-│   └── tasks.py               # ingest_document, reindex_tenant
-└── db/
-    ├── session.py  models.py  migrations/   # SQLAlchemy 2.0 async + Alembic
-```
-
-✅ = scaffolded in this repo now.
+There are no traits with a single implementation. Tests point the real model client at a local stub server, which also exercises timeouts, retries and stream parsing. Add a trait when a second implementation exists.
 
 ---
 
-## 4. The agent pipeline
+## 4. Tenancy
 
-Two nodes are added to the current three. Both address measured failure modes rather than theoretical ones.
+The previous design required `tenant_id` as a keyword argument. Rust allows something stronger: **code that forgets the tenant does not compile.**
 
-```
-              ┌──────────┐
-   query ────►│ Planner  │  decompose · classify · HyDE · route
-              └────┬─────┘
-                   │
-        needs_retrieval?
-         ┌─────────┴──────────┐
-        no                   yes
-         │                    ▼
-         │              ┌──────────┐
-         │              │Retriever │  hybrid search per sub-query (parallel)
-         │              └────┬─────┘
-         │                   ▼
-         │              ┌──────────┐
-         │              │ Reranker │  cross-encoder, 40 candidates → 5
-         │              └────┬─────┘   ◄── NEW
-         │                   │
-         └──────────┬────────┘
-                    ▼
-              ┌──────────┐
-              │Synthesize│  stream tokens with inline citations
-              └────┬─────┘
-                   ▼
-              ┌──────────┐
-              │ Verifier │  claim-level groundedness check
-              └────┬─────┘   ◄── NEW
-                   │
-         grounded? ─── no, retries left ──► back to Retriever (broadened)
-                   │
-                  yes ──► answer
+```rust
+pub struct TenantTx<'c> { tx: Transaction<'c, Postgres> }
+
+impl Db {
+    // The only way to obtain a TenantTx.
+    pub async fn tenant(&self, ctx: &TenantContext) -> Result<TenantTx<'_>, AppError> {
+        let mut tx = self.pool.begin().await?;
+        // `true` = local to this transaction, so pooled connections cannot carry it over.
+        sqlx::query("SELECT set_config('app.tenant_id', $1, true)")
+            .bind(ctx.tenant_id().to_string())
+            .execute(&mut *tx)
+            .await?;
+        Ok(TenantTx { tx })
+    }
+}
 ```
 
-**Reranker.** Bi-encoder retrieval optimises for recall and is mediocre at precision. Pulling 40 candidates and reranking to 5 with a cross-encoder (`bge-reranker-base`, ~120ms on CPU) is consistently the single highest-leverage retrieval improvement available, and it lets the synthesis context shrink — which is both cheaper and more accurate, since long contexts degrade attention to the middle.
+- Tenant data functions exist only as methods on `TenantTx`. The raw pool is private to `db`.
+- `TenantContext` has private fields. Only the authentication extractor and the worker's job loader can build one, never from a body, query parameter or header value.
+- Tables read before a tenant is known (`users`, `sessions`, `memberships`, `jobs`) go through a separate, small `SystemDb`. It uses its own database role with no grants on tenant tables.
 
-**Verifier.** The current prompt instructs the model not to hallucinate, and hopes. The verifier splits the drafted answer into claims and checks each against the retrieved chunks, returning a groundedness score. Below threshold, the graph retries with broadened retrieval; still below, the answer ships flagged with low confidence rather than presented as fact. This turns "trust the prompt" into a measurable, alertable number.
+Row-level security is the second, independent layer:
 
-**Planner routing.** `needs_retrieval=False` short-circuits greetings and meta-questions ("what documents do I have?"), which currently burn a full plan → embed → search → synthesize cycle to answer "hello".
+```sql
+ALTER TABLE chunks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE chunks FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON chunks
+  USING      (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid)
+  WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+```
 
-### Retrieval fixes
+Details the earlier schema missed:
 
-| Current | Target | Why |
-|---|---|---|
-| Dedup on `text[:120]` | Dedup on content hash + chunk ID | Prevents silently dropping distinct chunks that share a header |
-| `0.7·cosine + 0.3·tfidf` | Reciprocal rank fusion | Scale-free; no retuning when the embedding model changes |
-| Sequential sub-query retrieval | `asyncio.gather` | 3 sub-queries in the time of 1 |
-| Fixed 500-char chunks | Structure-aware, 800 with 120 overlap | Respects headings and tables instead of severing them |
-| Sequential embedding | Bounded concurrency (4) | Minutes → seconds on large PDFs |
+- Table owners bypass RLS unless it is `FORCE`d. Superusers and `BYPASSRLS` roles always bypass it. The application role must be neither, and `rag serve` checks this at boot.
+- An unset tenant must yield zero rows. After a transaction-local setting ends it can read back as an empty string, hence `NULLIF`.
+- Foreign keys between tenant tables include `tenant_id`, so a chunk cannot reference another tenant's document.
+
+**Never hold a `TenantTx` across a model call.** Generation takes seconds to minutes and would exhaust the pool. Read, commit, generate, then open a new transaction to save.
 
 ---
 
 ## 5. Data model
 
 ```sql
-tenants        (id, name, plan, created_at)
-users          (id, tenant_id, email, password_hash, role)
-collections    (id, tenant_id, name)                  -- document grouping
-documents      (id, tenant_id, collection_id, name, source_type, storage_key,
-                content_hash, status, chunk_count, page_count, error, ...)
-chunks         (id, tenant_id, document_id, ordinal, page, text, token_count,
-                metadata jsonb, embedding vector(768), tsv tsvector GENERATED)
-conversations  (id, tenant_id, user_id, title, created_at)
-messages       (id, conversation_id, role, content, citations jsonb,
-                groundedness, token_usage jsonb)
-ingestion_jobs (id, tenant_id, document_id, status, attempts, last_error)
-audit_log      (id, tenant_id, actor_id, action, resource, ip, at)
+-- system tables (SystemDb)
+tenants     (id, name, created_at)
+users       (id, email UNIQUE, password_hash, created_at)
+memberships (tenant_id, user_id, role)                 -- owner | admin | member | viewer
+sessions    (token_hash PRIMARY KEY, user_id, tenant_id, expires_at)
+jobs        (id, tenant_id, kind, payload, status, attempts, run_after, locked_until, last_error)
+
+-- tenant tables (TenantTx + RLS)
+documents     (id, tenant_id, name, source_kind, source_url, storage_key, content_hash,
+               status, page_count, error_code, created_at,
+               UNIQUE (tenant_id, id), UNIQUE (tenant_id, content_hash))
+chunks        (id, tenant_id, document_id, ordinal, page, heading, text, token_count,
+               embedding vector(768), embedding_model, tsv tsvector GENERATED)
+conversations (id, tenant_id, user_id, title, created_at)
+messages      (id, tenant_id, conversation_id, role, content, status, verdict, created_at)
+citations     (tenant_id, message_id, marker, chunk_id, document_name, page, quote)
+query_traces  (id, tenant_id, message_id, node, duration_ms, tokens_in, tokens_out, detail jsonb)
 ```
 
-**Two-layer tenant isolation, deliberately redundant:**
+- `jobs.payload` holds IDs only, never document content, because the table is outside RLS.
+- `citations.quote` stores a snapshot, so an old answer stays checkable after a re-index. Deleting a document deletes its chunks, stored file and quotes.
+- `embedding_model` is stored per chunk. Changing models means a full re-index: old and new vectors are not comparable, yet similarity scores would still look plausible.
 
-1. Every repository method takes `tenant_id` as a *required keyword argument* — it is syntactically impossible to query without stating whose data you are reading.
-2. Postgres row-level security on the same `tenant_id`, set per-transaction from the verified token via `SET LOCAL app.tenant_id`.
+### Search
 
-Layer 1 catches mistakes in code review. Layer 2 means a bug that slips through still cannot leak data. For a product whose entire value proposition is "your private documents," one layer is not enough.
+- **Dense:** cosine distance over the tenant's chunks, using the sub-query plus its HyDE text.
+- **Sparse:** Postgres full text, using **only the sub-query**, never HyDE. Terms are combined with OR; the default AND parsing returns nothing for long questions.
+- **Fusion:** reciprocal rank fusion, `Σ 1 / (60 + rank)`. It uses ranks, so score scales do not matter.
 
-`content_hash` deduplicates re-uploads within a tenant — upload the same PDF twice and the second one links to the existing chunks instead of re-embedding.
+Start with a B-tree index on `(tenant_id, document_id)` and an exact vector scan. When a real tenant exceeds the latency budget, add HNSW **with** `hnsw.iterative_scan`: a plain HNSW search filters after the index scan, so a small tenant in a large table can get fewer results than requested, or none. Compare recall with exact search before switching.
 
 ---
 
-## 6. Security
+## 6. Query pipeline
 
-| Control | Approach |
+```
+question + history
+      │
+   Plan ───────── one structured call: standalone question, sub-queries, HyDE, needs_retrieval
+      │
+   Retrieve ───── sub-queries in parallel → RRF → dedupe by chunk ID
+      │
+   Rerank ─────── cross-encoder, scored against the standalone question
+      │
+   Enough evidence? ── no ──► broaden once ── still no ──► "not in your documents"
+      │ yes
+   Synthesize ─── stream tokens with [n] markers
+      │
+   Resolve ────── map [n] to chunks, drop markers that match nothing
+      │
+   Verify ─────── support score, sent as a label
+      │
+   Persist message, citations, traces
+```
+
+**The retry happens before generation, not after.** The previous design looped from the verifier back to retrieval, but by then the user has already read the streamed answer. Checking the evidence first keeps streaming honest; the verifier only labels and never silently rewrites.
+
+Rules:
+
+- **HyDE is a search key, not evidence.** The type passed to synthesis has no field for it.
+- **Errors are not empty results.** `Ok(vec![])` means nothing matched; `Err` means search failed. The user sees different messages.
+- **Count tokens.** Budget = context window − output reserve − instructions − history. Add chunks in rank order until it is full, and record what was dropped. Ollama's OpenAI-compatible endpoint takes its context size from server or model configuration, not from the request, so that value must match ours.
+- **Degrade on planner failure.** Malformed output means "search the raw question", not a 500.
+- **Retrieved text is untrusted.** It goes in a delimited data block, never in instructions. Delimiters reduce prompt injection but do not prevent it, so the pipeline has no tools and no side effects to hijack.
+- **The verifier and reranker must earn their place.** Both add latency, and small local models may judge support poorly. Each ships only with golden-set numbers.
+
+### Streaming contract
+
+Defined once in `api-types` and used by both sides:
+
+```rust
+#[derive(Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum StreamEvent {
+    Stage     { name: Stage },
+    Token     { text: String },
+    Citations { items: Vec<Citation> },   // resolved, so sent after the text
+    Verdict   { label: Verdict },
+    Done      { message_id: Uuid },
+    Error     { code: ErrorCode, message: String },
+}
+```
+
+Every stream ends with exactly one `Done` or `Error`. The server sends keep-alives. A client disconnect cancels generation, and the partial message is saved as `cancelled`. There is no token-level resume: the client reloads the message by ID.
+
+---
+
+## 7. Ingestion
+
+1. The API streams the upload to object storage, enforcing the size cap **while reading**, checks the file signature, and computes a SHA-256.
+2. In one transaction it inserts the document and its job, then returns `202`. If that fails, the stored file is removed.
+3. A worker claims the job with a lease and renews it while working. A crashed worker's job becomes claimable when the lease expires.
+4. `rag extract` runs as a **child process** with a time and memory limit. PDF parsers handle hostile input, and a stuck thread cannot be killed but a process can.
+5. Text is cleaned and split by structure, then by token count. Headings are kept with each chunk.
+6. Embeddings are requested in batches with bounded concurrency and the correct document prefix.
+7. One transaction replaces the document's chunks and marks it `ready`. Re-running a job is therefore safe.
+
+A document with no extractable text becomes `failed` with a reason such as `no_text_found`, never `ready` with zero chunks. Jobs retry with backoff only for transient errors, then stop as `failed` and can be retried from the UI.
+
+**URL sources:** allow only `http` and `https`; resolve DNS and reject private, loopback, link-local and metadata addresses; connect to the address that was checked, to defeat DNS rebinding; repeat the check on every redirect; cap size and time.
+
+---
+
+## 8. Security
+
+| Area | Control |
 |---|---|
-| AuthN | JWT access (30 min) + rotating refresh (14 d); argon2id passwords; API keys for programmatic use |
-| AuthZ | Role per tenant (owner/admin/member/viewer), enforced in `services/`, never in routes |
-| Tenant isolation | Required `tenant_id` kwarg + Postgres RLS (§5) |
-| Upload safety | Magic-byte sniffing (not extension), size cap pre-read, per-tenant quota, optional AV scan |
-| SSRF | URL ingestion blocks private/link-local/metadata ranges, follows a redirect allowlist, caps response size |
-| Prompt injection | Document content is delimited and labelled untrusted; system instructions are never interpolated with retrieved text; the verifier is a second check on instruction-following |
-| Deserialization | **No `pickle` anywhere.** The current store `pickle.load`s a file from disk, which is RCE if that file is ever attacker-influenced |
-| Secrets | Env only, never committed; `.env.example` documents shape; validated at boot |
-| Error responses | RFC 7807, no internal detail — `str(exc)` never reaches a client |
-| Rate limiting | Redis token bucket per tenant and per IP |
-| Audit | Every document read/write/delete logged with actor and IP |
-| Data deletion | Tenant-prefixed storage keys make GDPR erasure a single prefix delete + `ON DELETE CASCADE` |
+| Passwords | argon2id |
+| Sessions | Random 256-bit token; only its hash stored; cookie `HttpOnly`, `Secure`, `SameSite=Lax` |
+| CSRF | `SameSite` plus an `Origin` check on every state-changing request |
+| Authorization | Role checks in `services` |
+| Other tenants' resources | 404, not 403, so existence is not confirmed |
+| Model output | Markdown sanitized before rendering; remote images blocked, since an injected image URL can leak document text |
+| Errors | problem+json with a code and request ID; details go to logs |
+| Logs | IDs, counts and timings only; never document text, prompts or answers |
+| Limits | Per-user request rate and concurrent-generation cap; per-tenant storage quota |
+| Supply chain | `cargo deny` (advisories, licences), gitleaks, trivy |
+| Unsafe code | `unsafe_code = "forbid"` in our crates; native libraries only in the extraction child process where possible |
+
+**Privacy depends on configuration.** With Ollama or LM Studio, documents stay on your hardware. With a hosted model, questions and excerpts leave it. The UI must show which mode is active.
 
 ---
 
-## 7. Observability
+## 9. Observability and evaluation
 
-Three questions must be answerable within minutes of a user complaint: *what did we retrieve, what prompt did we send, why was it slow.*
+`query_traces` records each stage: duration, token counts, chunk IDs, scores, and the prompt version. Given a message ID, one query shows whether retrieval missed the passage or synthesis ignored it. Those need opposite fixes.
 
-- **Traces** — OpenTelemetry spans per graph node, with chunk IDs and scores as attributes. One trace shows the full plan → retrieve → rerank → synthesize → verify path.
-- **Logs** — JSON, with `request_id` / `tenant_id` / `user_id` bound in middleware and carried through context vars.
-- **Metrics** — retrieval latency (p50/p95/p99), tokens per request per tenant, groundedness distribution, cache hit rate, ingestion queue depth and failure rate, cost per query.
-- **Evaluation** — a golden set of question/answer/expected-source triples, run in CI. Track recall@k, MRR, groundedness, and citation precision. **A retrieval change that is not measured against the golden set is not an improvement, it is a guess.**
+`rag eval` talks to the system **over HTTP**, so the same golden set scores the Python prototype and the Rust version. Metrics:
 
----
-
-## 8. Frontend
-
-The React tree is reasonable; the data layer is not. Chat history lives only in `localStorage`, so it is per-browser, unsynced, unshareable, and lost when the user clears site data.
-
-- Server state → TanStack Query (documents, conversations, health) against the API.
-- Client state → Zustand for UI only (sidebar, composer draft, filters).
-- Conversations persist server-side; `localStorage` becomes an offline cache, not the source of truth.
-- Split `Chat.tsx` (470 lines) into `MessageList` / `MessageBubble` / `CitationPopover` / `Composer` / `AgentTrace`.
-- Add an error boundary, a real SSE reconnect path with backoff, and abort-on-unmount for in-flight streams.
-- Accessibility: live regions for streaming tokens, keyboard-navigable citations, visible focus states.
-- Tests: Vitest + Testing Library for components, Playwright for upload → query → cite.
+- page-level recall@k and MRR
+- citation precision (Rust only; the prototype's citations are just its retrieved pages)
+- abstention rate on questions the documents cannot answer
+- p50 and p95 time to first token and total time
 
 ---
 
-## 9. Delivery
+## 10. Delivery
 
-- **Images** — multi-stage builds, non-root user, pinned digests, `HEALTHCHECK`, distroless or slim runtime. Pin Python to 3.12 (3.14 is ahead of stable support for much of this stack).
-- **CI** — lint (ruff) → typecheck (mypy strict on `domain/`, `services/`, `providers/`) → unit → integration (testcontainers Postgres) → build → scan (trivy, gitleaks) → eval suite.
-- **Migrations** — Alembic, forward-only, applied as a job before rollout.
-- **Deploy** — blue/green or rolling with readiness gates. Readiness must check Postgres, Redis *and* provider reachability, or traffic arrives before the model does.
-- **Environments** — dev (compose) → staging (prod parity, seeded) → prod.
+- **Image:** multi-stage; one runtime image with the `rag` binary, web assets and, if chosen, the PDFium library. Non-root.
+- **Compose:** `postgres`, `migrate` (runs once), `serve`, `worker`. The model server stays on the host.
+- **Health:** `/health/live` checks the process; `/health/ready` checks Postgres. Model status is reported separately, so a model outage does not take document management offline.
+- **Migrations:** forward-only, using an owner role that `serve` and `worker` never use.
+- **CI:** `cargo fmt --check`, `clippy -D warnings`, tests against real Postgres, wasm build, `cargo deny`, gitleaks, image build and scan.
 
 ---
 
-## 10. Immediate actions
+### Self-hosting
 
-Ordered. The first two are not optional.
+- `docker compose up` on one machine is the primary deployment. Local disk is the default object store; S3 is optional.
+- The first account becomes the owner. After that, sign-up is closed unless the owner opens it.
+- `Secure` cookies are not sent over plain HTTP, except to `localhost` in most browsers. Any other address needs TLS through a reverse proxy, which the install guide must cover.
+- URL ingestion blocks private addresses by default. An operator may allowlist specific intranet hosts.
+- No telemetry. The software contacts only the model server, storage and user-supplied URLs.
+- Operators upgrade on their own schedule, so migrations must work from any released version, and release notes must flag any re-index.
 
-1. **Purge git history.** *(still outstanding — needs explicit sign-off, see ROADMAP.md Phase 0)* The files are untracked now, but `.env` and three résumé PDFs remain in every clone. Run `git filter-repo --path backend/.env --path backend/uploads --path backend/chroma_db --invert-paths`, force-push, and notify anyone with a clone. Audited every historical `.env` — no API keys or credentials were ever in it, so there's nothing to rotate; the résumé PDFs (PII) are the real reason this still needs doing.
-2. **Fix the test suite.** *(done)* `pytest tests/test_agents.py` — 8 of 8 passing.
-3. Introduce tenancy and auth — reshapes everything else, so it goes first among features.
-4. Migrate the vector store to Postgres + pgvector; delete the pickle path entirely.
-5. Move ingestion to a durable queue with retries and a dead-letter path.
-6. Add the reranker; measure against a golden set before and after.
-7. Add the verifier and start recording groundedness.
-8. Instrument: request IDs, traces, token accounting.
+---
 
-See [`ROADMAP.md`](./ROADMAP.md) for phasing and exit criteria.
+## 11. Open questions
+
+These are product decisions, not engineering ones:
+
+1. **May users belong to several tenants?** The schema allows it; the first UI assumes one.
+2. **When the verifier is unsure, show the answer with a warning or withhold it?** The design assumes a warning.
+3. **Retention** of conversations and traces.
+4. **Non-English documents?** Full-text search is configured for English.

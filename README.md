@@ -1,213 +1,136 @@
-# 🧠 Multi-Agent RAG Research Assistant
+# Multi-Agent RAG Research Assistant
 
-A fully **local**, production-grade **Multi-Agent RAG (Retrieval-Augmented Generation)** system.  
-Upload PDFs or provide URLs — then ask complex research questions with **cited, grounded answers** powered entirely by local LLMs via [Ollama](https://ollama.com).
+Upload PDFs or web pages, ask questions, and get answers that point to their sources. Runs against local models through [Ollama](https://ollama.com), so documents can stay on your machine. Open source and self-hosted.
 
-> **This repo is mid-migration.** Everything below describes the running Ollama-only prototype. A target multi-tenant architecture with a swappable LLM provider layer (Ollama, **LM Studio**, OpenAI) is being built under `backend/app/` — see [`ARCHITECTURE.md`](./ARCHITECTURE.md) and [`ROADMAP.md`](./ROADMAP.md). It isn't wired into the running server yet.
+> **Status: prototype, being rewritten in Rust.** What runs today is a Python backend and a Next.js frontend. It has **no login and no access control**: run it on your own machine only, and do not expose it to a network. The Rust version is designed but not started.
+
+| Document | Read it for |
+|---|---|
+| [`ARCHITECTURE.md`](./ARCHITECTURE.md) | Known limitations and the target design |
+| [`AI_IMPLEMENTATION_PLAN.md`](./AI_IMPLEMENTATION_PLAN.md) | How the move to Rust works |
+| [`ROADMAP.md`](./ROADMAP.md) | Current stage and what is next |
+| [`AGENTS.md`](./AGENTS.md) | Contributing rules |
 
 ---
 
-## 🏗️ Architecture
+## How it works today
 
 ```
-Frontend (Next.js)
-       │
-       │  REST + SSE streaming
-       ▼
- FastAPI Backend
-       │
- ┌─────┴──────────────────────────┐
- │         Agent Pipeline         │
- │  ┌──────────────────────────┐  │
- │  │   Ingestion Agent        │  │  ← PDF / URL → Clean → Chunk
- │  │   Embedding Agent        │  │  ← Ollama (nomic-embed-text)
- │  │   Query Planner Agent    │  │  ← Multi-hop decomposition
- │  │   Retriever Agent        │  │  ← ChromaDB similarity search
- │  │   Synthesizer Agent      │  │  ← Ollama (gemma:2b) + citations
- │  └──────────────────────────┘  │
- └─────────────────────────────────┘
-       │
- ChromaDB (local persistent vector store)
+Next.js  ──►  FastAPI  ──►  Planner ──► Retriever ──► Synthesizer
+                               │            │              │
+                               └────────── Ollama ─────────┘
+                                            │
+                               in-memory index, saved to a file
 ```
 
+1. **Ingestion** extracts text from a PDF or URL, splits it into chunks and embeds them.
+2. **Planner** splits a complex question into up to three searches.
+3. **Retriever** combines vector similarity with TF-IDF keyword matching.
+4. **Synthesizer** streams an answer based on the retrieved chunks.
+
+| | Today | Target |
+|---|---|---|
+| Backend | Python 3.12, FastAPI, LangGraph | Rust, axum |
+| Frontend | Next.js 16, TypeScript, Tailwind | Rust, Leptos (WebAssembly) |
+| Storage | In-memory NumPy index and pickle file | Postgres with pgvector |
+| Models | Ollama | Ollama, LM Studio or OpenAI |
+| Accounts | None | Tenants with row-level security |
+
 ---
 
-## ⚡ Tech Stack
+## Run it
 
-| Layer | Technology |
-|-------|-----------|
-| Frontend | Next.js 15, TypeScript, Tailwind CSS |
-| Backend | FastAPI, Python 3.11+ |
-| LLM | Ollama (`gemma:2b` or `llama3:8b`) |
-| Embeddings | Ollama (`nomic-embed-text`) |
-| Vector DB | ChromaDB (local persistent) |
-| PDF Parsing | PyMuPDF |
-| Web Scraping | BeautifulSoup4 |
+You need Python 3.12, Node.js 20.9 or newer, and Ollama running.
 
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-- **macOS** (Intel i7 / Apple Silicon)
-- **Python 3.11+** and **Node.js 20+**
-- **[Ollama](https://ollama.com)** installed and running
-
-### 1. Install Ollama Models
+**1. Models**
 
 ```bash
-ollama pull gemma4:latest          # LLM for synthesis & planning
-ollama pull nomic-embed-text  # Embedding model
-ollama serve                  # Start Ollama server (if not already running)
+ollama pull llama3.2:3b         # answers
+ollama pull llama3.2:1b         # planning
+ollama pull nomic-embed-text    # embeddings
 ```
 
-### 2. Backend Setup
+**2. Backend**
 
 ```bash
 cd backend
-
-# Create virtual environment
-python3 -m venv .venv
-source .venv/bin/activate
-
-# Install dependencies
+python -m venv .venv
+source .venv/bin/activate       # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-
-# Start FastAPI server
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+uvicorn main:app --reload --port 8000
 ```
 
-The API will be available at: http://localhost:8000  
-Interactive docs: http://localhost:8000/docs
+The API is at <http://localhost:8000>, with interactive docs at `/docs`.
 
-### 3. Frontend Setup
+**3. Frontend**, in a second terminal
 
 ```bash
 cd frontend
-
-# Install npm packages
-npm install
-
-# Create env file (if not present)
-echo "NEXT_PUBLIC_API_URL=http://localhost:8000/api" > .env.local
-
-# Start Next.js dev server
+npm ci
 npm run dev
 ```
 
-The UI will be available at: http://localhost:3000
+Open <http://localhost:3000>. To use another API address, set `NEXT_PUBLIC_API_URL` in `frontend/.env.local`.
 
----
+**Docker:** `docker compose up` does not currently work, because the frontend image uses Node 18 and Next.js 16 needs 20.9 or newer.
 
-## 📡 API Endpoints
+### Settings
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/health` | System health & Ollama status |
-| `POST` | `/api/upload` | Upload a PDF file |
-| `POST` | `/api/upload/url` | Ingest a web URL |
-| `POST` | `/api/query` | RAG query (supports streaming) |
-| `GET` | `/api/documents` | List all ingested documents |
-| `DELETE` | `/api/documents/{doc_id}` | Delete a document |
-
----
-
-## 🧩 Agent Pipeline
-
-1. **Ingestion Agent** — Extracts text from PDFs (PyMuPDF) or URLs (BeautifulSoup), cleans, and recursively chunks content.
-2. **Embedding Agent** — Batches chunks to Ollama's embedding model for vector generation.
-3. **Query Planner Agent** — Decomposes complex queries into atomic sub-queries using LLM reasoning. Decides `broad` vs `deep` search strategy.
-4. **Retriever Agent** — Embeds the query and performs cosine similarity search in ChromaDB. Deduplicates and ranks results.
-5. **Synthesizer Agent** — Generates grounded, cited answers using Ollama via streaming SSE. Supports multi-hop synthesis.
-
----
-
-## ⚙️ Configuration
-
-Edit `backend/.env` to change models or chunk settings:
+The defaults work without a file. To change them, create `backend/.env`:
 
 ```env
-LLM_MODEL=gemma4:latest           # or llama3:8b
+OLLAMA_BASE_URL=http://localhost:11434
+LLM_MODEL=llama3.2:3b
+PLANNER_MODEL=llama3.2:1b
 EMBEDDING_MODEL=nomic-embed-text
-CHUNK_SIZE=500                 # tokens per chunk
-CHUNK_OVERLAP=50               # overlap between chunks
-TOP_K=5                        # chunks retrieved per sub-query
+CHUNK_SIZE=500        # characters
+CHUNK_OVERLAP=50      # characters
+TOP_K=8
 ```
+
+`backend/.env.example` describes the unfinished `backend/app/` scaffold, not the running server, and some defaults differ. After changing `EMBEDDING_MODEL`, delete `backend/chroma_db/` and upload your documents again.
 
 ---
 
-## 🧪 Running Tests
+## API
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/health` | Server and Ollama status |
+| `POST` | `/api/upload` | Upload a PDF |
+| `POST` | `/api/upload/url` | Add a web page |
+| `POST` | `/api/query` | Ask a question; streams by default |
+| `GET` | `/api/documents` | List documents |
+| `GET` | `/api/documents/{doc_id}/status` | Ingestion status |
+| `DELETE` | `/api/documents/{doc_id}` | Remove a document from the index |
+
+---
+
+## Known problems
+
+The ones you are most likely to meet:
+
+- **Restarting the backend empties the document list,** although the content stays searchable.
+- **A scanned or damaged PDF shows as ready with 0 chunks.** There is no OCR.
+- **Listed sources are everything retrieved,** not only what the answer used. Check them.
+- **Deleting a document leaves the uploaded file** in `backend/uploads/`.
+
+The full list is in [ARCHITECTURE.md §1](./ARCHITECTURE.md#1-limitations-today).
+
+---
+
+## Tests
 
 ```bash
 cd backend
-source .venv/bin/activate
-pip install -r requirements-dev.txt   # adds pytest + lint tooling on top of requirements.txt
-pytest tests/ -v
+pip install -r requirements-dev.txt
+pytest tests -q
 ```
 
----
-
-## 📂 Project Structure
-
-```
-multi-agent-rag/
-├── backend/
-│   ├── main.py              # FastAPI entry point
-│   ├── api/
-│   │   ├── routes.py        # All API endpoints
-│   │   └── schemas.py       # Pydantic request/response models
-│   ├── agents/
-│   │   ├── base.py          # Abstract base agent
-│   │   ├── ingestion.py     # PDF + URL ingestion & chunking
-│   │   ├── planner.py       # Query decomposition & strategy
-│   │   ├── retriever.py     # Similarity search
-│   │   └── synthesizer.py   # Answer generation + citations
-│   ├── core/
-│   │   ├── config.py        # Settings / env vars
-│   │   ├── ollama_client.py # Async Ollama wrapper
-│   │   └── prompts.py       # All prompt templates
-│   ├── db/
-│   │   └── vector_store.py  # ChromaDB wrapper
-│   ├── tests/               # Pytest test suite
-│   └── requirements.txt
-├── frontend/
-│   ├── app/                 # Next.js App Router
-│   │   ├── page.tsx         # Main page
-│   │   ├── layout.tsx       # Root layout
-│   │   └── globals.css      # Global styles
-│   ├── components/
-│   │   ├── Chat.tsx         # Streaming chat interface
-│   │   ├── Upload.tsx       # PDF/URL upload widget
-│   │   ├── DocumentManager.tsx
-│   │   └── StatusBar.tsx
-│   └── lib/
-│       └── api.ts           # TypeScript API client
-└── README.md
-```
+These cover helpers, configuration and model providers. They do not cover the full question-answering path.
 
 ---
 
-## 🔮 Advanced Features
+## Licence
 
-- ✅ **Multi-hop query reasoning** — complex questions are decomposed into sub-queries
-- ✅ **Streaming responses** — SSE token streaming from Ollama
-- ✅ **Inline citations** — every answer cites exact source + page number  
-- ✅ **Incremental indexing** — re-upload or add documents without re-processing all
-- ✅ **Query caching** — LRU cache prevents redundant LLM calls
-- ✅ **Hybrid search** — cosine similarity + keyword-aware chunking
-
----
-
-## 📊 Performance Tips (Mac Intel i7, 16GB RAM)
-
-- Use `gemma:2b` (not 7B+) for fast CPU inference
-- Keep `CHUNK_SIZE=500` to limit context window pressure
-- Use `nomic-embed-text` — fastest local embedding model
-- Embeddings are processed in batches of 8 to prevent RAM exhaustion
-- ChromaDB persists to disk — restarts are instant
-
----
-
-## 📄 License
-
-MIT
+[Apache-2.0](./LICENSE). The Python prototype depends on PyMuPDF, which is AGPL-3.0 or commercial, so distributing the two together, for example as a Docker image, must meet AGPL terms. See the [implementation plan](./AI_IMPLEMENTATION_PLAN.md#8-licence).
