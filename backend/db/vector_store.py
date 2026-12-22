@@ -172,7 +172,8 @@ class NumpyVectorStore:
             self.data["embeddings"].pop(idx)
             self.data["documents"].pop(idx)
             self.data["metadatas"].pop(idx)
-            
+
+        self._rebuild_sparse_index()
         self.save()
         logger.info(f"Deleted {len(indices_to_delete)} chunks for doc_id={doc_id}")
         return len(indices_to_delete)
