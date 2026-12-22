@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, name, status, page_count, error_code FROM documents WHERE id = $1",
+  "query": "SELECT id, name, status, page_count, error_code, source_url FROM documents WHERE id = $1",
   "describe": {
     "columns": [
       {
@@ -57,6 +57,17 @@
             "name": "error_code"
           }
         }
+      },
+      {
+        "ordinal": 5,
+        "name": "source_url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "documents",
+            "name": "source_url"
+          }
+        }
       }
     ],
     "parameters": {
@@ -69,8 +80,9 @@
       false,
       false,
       true,
+      true,
       true
     ]
   },
-  "hash": "31a820ee2a42d154936f69d41233a12b22e907f52ed08d3d1173b8c088bbbe4e"
+  "hash": "2de568724e9b2135d9a0846a80d76fbb6d05abe86a179e186a1261057ccdb807"
 }

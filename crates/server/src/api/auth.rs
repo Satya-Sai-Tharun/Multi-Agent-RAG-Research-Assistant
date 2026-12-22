@@ -50,6 +50,11 @@ fn token(parts: &Parts) -> Option<&str> {
         .find_map(|pair| pair.trim().strip_prefix(COOKIE)?.strip_prefix('='))
 }
 
+pub async fn setup_needed(State(state): State<AppState>) -> Result<Json<Value>, AppError> {
+    let needed = !state.system.is_set_up().await?;
+    Ok(Json(json!({ "needed": needed })))
+}
+
 pub async fn set_up(
     State(state): State<AppState>,
     body: Result<Json<Login>, JsonRejection>,

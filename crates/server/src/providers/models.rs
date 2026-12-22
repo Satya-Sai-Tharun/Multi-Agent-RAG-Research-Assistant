@@ -85,6 +85,36 @@ impl Models {
         &self.config.chat_model
     }
 
+    /// Whether the model server is on this machine or this network. When unsure, no.
+    pub fn is_local(&self) -> bool {
+        let Ok(url) = url::Url::parse(&self.config.url) else {
+            return false;
+        };
+        match url.host() {
+            Some(url::Host::Ipv4(ip)) => ip.is_loopback() || ip.is_private(),
+            Some(url::Host::Ipv6(ip)) => ip.is_loopback() || ip.is_unique_local(),
+            // A name without a dot can only be a machine or container nearby.
+            Some(url::Host::Domain(name)) => {
+                !name.contains('.') || name == "host.docker.internal" || name.ends_with(".local")
+            }
+            None => false,
+        }
+    }
+
+    pub async fn is_reachable(&self) -> bool {
+        let mut request = self
+            .http
+            .get(format!("{}/models", self.config.url))
+            .timeout(Duration::from_secs(3));
+        if let Some(key) = &self.config.api_key {
+            request = request.bearer_auth(key);
+        }
+        request
+            .send()
+            .await
+            .is_ok_and(|reply| reply.status().is_success())
+    }
+
     pub fn context_tokens(&self) -> usize {
         self.config.context_tokens
     }
@@ -240,6 +270,34 @@ impl ChatStream {
                     )));
                 }
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hosted_models_are_never_called_local() {
+        for (url, local) in [
+            ("http://localhost:11434/v1", true),
+            ("http://192.168.1.5:1234/v1", true),
+            ("http://host.docker.internal:11434/v1", true),
+            ("http://ollama:11434/v1", true),
+            ("https://api.openai.com/v1", false),
+            ("https://localhost.example.com/v1", false),
+            ("http://8.8.8.8/v1", false),
+        ] {
+            let models = Models::new(ModelConfig {
+                url: url.into(),
+                api_key: None,
+                embedding_model: String::new(),
+                chat_model: String::new(),
+                context_tokens: 0,
+            })
+            .unwrap();
+            assert_eq!(models.is_local(), local, "{url}");
         }
     }
 }

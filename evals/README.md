@@ -63,6 +63,6 @@ Two runs, restarting the server in between. `llama3.2:3b` answers, `llama3.2:1b`
 ## Limits
 
 - **Noisy.** 16 of 50 questions changed between right and wrong across the two runs. Do not read meaning into a difference of a few points; repeat runs.
-- **Small.** The corpus has about 30 chunks, so recall is easier here than in real use.
+- **Small.** The corpus has 22 to 30 chunks, so recall is easier here than in real use.
 - **Keyword scoring.** An answer is correct if it contains the expected terms, even if it also says something false. Declining is detected from set phrases, so an unusual wording is missed. Read the saved answers.
 - **Clean PDFs.** They do not test extraction; [extraction.md](./extraction.md) does.

@@ -291,6 +291,24 @@ async fn upload_retry_and_delete_leave_nothing_behind(owner: PgPool) {
         (&json!("a.pdf"), &json!("pending"))
     );
 
+    let file = send(&app, "GET", &format!("{path}/file"), &session, Value::Null).await;
+    assert_eq!(file.headers()[header::CONTENT_TYPE], "application/pdf");
+    assert_eq!(
+        to_bytes(file.into_body(), 100).await.unwrap(),
+        "%PDF-1.7 content"
+    );
+    // A stored web page exists, but must not be served from our own address.
+    let tenant = std::fs::read_dir(data_dir(&owner))
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap();
+    std::fs::write(tenant.path().join(&id), "<script>").unwrap();
+    assert_eq!(
+        status(&app, "GET", &format!("{path}/file"), &session, Value::Null).await,
+        StatusCode::NOT_FOUND
+    );
+
     // The same content again, and files that are not PDFs or are too large.
     let mut large = vec![b'x'; MAX_FILE_SIZE + 1];
     large[..5].copy_from_slice(b"%PDF-");
@@ -361,6 +379,7 @@ async fn another_tenants_document_does_not_exist_and_viewers_cannot_write(owner:
     for (method, path) in [
         ("GET", path.clone()),
         ("DELETE", path.clone()),
+        ("GET", format!("{path}/file")),
         ("POST", format!("{path}/retry")),
         ("GET", "/api/documents/1".into()),
     ] {

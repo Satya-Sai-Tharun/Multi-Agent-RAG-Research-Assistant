@@ -102,6 +102,15 @@ impl Files {
             .context("cannot create the file")
     }
 
+    /// None if there is no such file, as for a web page that is not downloaded yet.
+    pub async fn read(&self, tenant: &TenantContext, document: Uuid) -> Result<Option<Vec<u8>>> {
+        match fs::read(self.path(tenant, document)).await {
+            Ok(bytes) => Ok(Some(bytes)),
+            Err(error) if error.kind() == ErrorKind::NotFound => Ok(None),
+            Err(error) => Err(error).context("cannot read the stored file"),
+        }
+    }
+
     pub async fn remove(&self, tenant: &TenantContext, document: Uuid) -> Result<()> {
         match fs::remove_file(self.path(tenant, document)).await {
             Err(error) if error.kind() != ErrorKind::NotFound => {
