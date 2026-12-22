@@ -6,7 +6,7 @@ Working rules for AI agents and engineers in this repository.
 |---|---|---|
 | `backend/` | [`backend/AGENTS.md`](./backend/AGENTS.md) | Python, frozen |
 | `frontend/` | [`frontend/AGENTS.md`](./frontend/AGENTS.md) | Next.js, maintenance only |
-| `crates/` | this file | Rust target, **not created yet** |
+| `crates/` | this file | Rust target; so far only `rag eval` |
 
 A scoped guide wins over this one for its subtree.
 
@@ -25,7 +25,7 @@ A research assistant that answers questions about private documents, with citati
 
 ## Where code goes
 
-- **New features:** `crates/`, once stage 1 has created it.
+- **New features:** `crates/`.
 - **`backend/`:** only fixes needed for the baseline or to prevent data loss. Do not extend `backend/app/`; it will be deleted, not finished.
 - **`frontend/`:** only what is needed to work with the new API.
 
@@ -101,14 +101,17 @@ ruff check app tests && mypy app && pytest tests -q
 npm ci
 npm run dev
 npm run lint && npm run build
-```
 
-After stage 1:
-
-```bash
+# Rust, from the repository root
 cargo fmt --check
 cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace          # needs Docker for Postgres
+cargo test --workspace
+cargo run -p server -- eval --label my-run    # see evals/README.md
+```
+
+Planned for stage 1:
+
+```bash
 cargo run -p server -- migrate
 cargo run -p server -- serve
 cargo run -p server -- worker
