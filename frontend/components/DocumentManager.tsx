@@ -49,7 +49,11 @@ export default function DocumentManager({
     return () => clearInterval(intervalId);
   }, [documents, onDocumentsChange]);
 
-  useEffect(() => { loadDocuments(); }, [loadDocuments, refreshTrigger]);
+  useEffect(() => {
+    // Fetching on mount is the point of this effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadDocuments();
+  }, [loadDocuments, refreshTrigger]);
 
   const handleDelete = async (docId: string) => {
     setDeletingId(docId);

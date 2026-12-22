@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { Document } from './api';
+import { Citation, Document } from './api';
 
 export interface ChatSession {
   id: string;
@@ -14,7 +14,7 @@ export interface HistoryMessage {
   role: "user" | "assistant";
   content: string;
   isStreaming?: boolean;
-  citations?: any[];
+  citations?: Citation[];
   subQueries?: string[];
   isMultiHop?: boolean;
   strategy?: string;

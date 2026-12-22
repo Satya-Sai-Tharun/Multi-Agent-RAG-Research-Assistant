@@ -19,6 +19,8 @@ export default function StatusBar() {
   }, []);
 
   useEffect(() => {
+    // Fetching on mount is the point of this effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchHealth();
     const interval = setInterval(fetchHealth, 30_000);
     return () => clearInterval(interval);
