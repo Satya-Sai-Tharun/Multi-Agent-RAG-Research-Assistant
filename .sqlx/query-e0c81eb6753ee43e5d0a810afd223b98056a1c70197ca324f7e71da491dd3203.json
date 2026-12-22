@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH tenant AS (INSERT INTO tenants (name) VALUES ('Default') RETURNING id)\n             INSERT INTO memberships (tenant_id, user_id, role) SELECT id, $1, 'owner' FROM tenant",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e0c81eb6753ee43e5d0a810afd223b98056a1c70197ca324f7e71da491dd3203"
+}

@@ -1,0 +1,104 @@
+mod auth;
+#[cfg(test)]
+mod tests;
+
+use std::sync::Arc;
+
+use axum::{
+    Json, Router,
+    extract::{Request, State},
+    http::{HeaderName, HeaderValue, Method, header},
+    middleware::{self, Next},
+    response::{IntoResponse, Response},
+    routing::{get, post},
+};
+use serde_json::json;
+use tracing::Instrument;
+use uuid::Uuid;
+
+use crate::{
+    db::{Db, Document, SystemDb},
+    error::{AppError, Problem},
+};
+use auth::CurrentUser;
+
+#[derive(Clone)]
+pub struct AppState {
+    pub db: Db,
+    pub system: SystemDb,
+    pub origin: Arc<str>,
+}
+
+pub fn router(state: AppState) -> Router {
+    Router::new()
+        .route("/api/setup", post(auth::set_up))
+        .route("/api/login", post(auth::log_in))
+        .route("/api/logout", post(auth::log_out))
+        .route("/api/me", get(auth::me))
+        .route("/api/documents", get(documents))
+        .route("/health/live", get(|| async { "ok" }))
+        .route("/health/ready", get(ready))
+        .fallback(|| async { AppError::NotFound })
+        .layer(middleware::from_fn_with_state(state.clone(), check_origin))
+        .layer(middleware::from_fn(request_context))
+        .with_state(state)
+}
+
+async fn documents(
+    State(state): State<AppState>,
+    user: CurrentUser,
+) -> Result<Json<Vec<Document>>, AppError> {
+    let mut tx = state.db.tenant(&user.0.tenant).await?;
+    Ok(Json(tx.documents().await?))
+}
+
+async fn ready(State(state): State<AppState>) -> Result<&'static str, AppError> {
+    tokio::try_join!(state.db.ping(), state.system.ping())?;
+    Ok("ok")
+}
+
+/// Together with SameSite cookies, this stops other sites from acting for the user.
+/// Browsers always send Origin on these methods, so a missing one is refused too.
+async fn check_origin(
+    State(state): State<AppState>,
+    request: Request,
+    next: Next,
+) -> Result<Response, AppError> {
+    let safe = matches!(
+        *request.method(),
+        Method::GET | Method::HEAD | Method::OPTIONS
+    );
+    let origin = request.headers().get(header::ORIGIN);
+    if safe || origin.is_some_and(|origin| origin.as_bytes() == state.origin.as_bytes()) {
+        Ok(next.run(request).await)
+    } else {
+        Err(AppError::WrongOrigin)
+    }
+}
+
+/// Gives each request an ID, logs its outcome and writes the body of error responses.
+async fn request_context(request: Request, next: Next) -> Response {
+    let id = Uuid::new_v4().to_string();
+    let span =
+        tracing::info_span!("request", id, method = %request.method(), path = request.uri().path());
+    async move {
+        let started = std::time::Instant::now();
+        let mut response = next.run(request).await;
+        let status = response.status();
+        if let Some(Problem { code, title }) = response.extensions_mut().remove() {
+            let body = json!({ "code": code, "title": title, "status": status.as_u16(), "request_id": id });
+            let content_type = [(header::CONTENT_TYPE, "application/problem+json")];
+            response = (status, content_type, body.to_string()).into_response();
+        }
+        if let Ok(value) = HeaderValue::from_str(&id) {
+            response
+                .headers_mut()
+                .insert(HeaderName::from_static("x-request-id"), value);
+        }
+        let duration_ms = started.elapsed().as_millis() as u64;
+        tracing::info!(status = status.as_u16(), duration_ms, "done");
+        response
+    }
+    .instrument(span)
+    .await
+}

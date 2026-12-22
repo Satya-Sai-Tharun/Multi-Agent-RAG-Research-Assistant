@@ -1,0 +1,4 @@
+# Builds check SQL against the committed .sqlx data, so they need no database.
+# `cargo sqlx prepare` overrides this.
+[env]
+SQLX_OFFLINE = "true"

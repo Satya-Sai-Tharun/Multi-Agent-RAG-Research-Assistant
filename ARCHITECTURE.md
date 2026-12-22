@@ -2,7 +2,7 @@
 
 Target design for the Rust rewrite, and an honest account of what the prototype does today.
 
-- **Status:** in progress. The only Rust code so far is the evaluation client. Section 1 describes running code; everything from section 2 on is the target.
+- **Status:** in progress. The Rust code so far is the evaluation client, tenancy (section 4) and accounts with sessions. Section 1 describes the running prototype; the rest is the target.
 - **Companion docs:** [`AI_IMPLEMENTATION_PLAN.md`](./AI_IMPLEMENTATION_PLAN.md) (how we migrate), [`ROADMAP.md`](./ROADMAP.md) (order and exit criteria), [`AGENTS.md`](./AGENTS.md) (working rules).
 
 The product promise is **grounded answers over private documents**. Two consequences decide most arguments below:
@@ -355,7 +355,7 @@ A document with no extractable text becomes `failed` with a reason such as `no_t
 ### Self-hosting
 
 - `docker compose up` on one machine is the primary deployment. Local disk is the default object store; S3 is optional.
-- The first account becomes the owner. After that, sign-up is closed unless the owner opens it.
+- The first account becomes the owner. After that, sign-up is closed unless the owner opens it. Until then anyone who can reach the server can claim it, so create the owner before exposing it to a network.
 - `Secure` cookies are not sent over plain HTTP, except to `localhost` in most browsers. Any other address needs TLS through a reverse proxy, which the install guide must cover.
 - URL ingestion blocks private addresses by default. An operator may allowlist specific intranet hosts.
 - No telemetry. The software contacts only the model server, storage and user-supplied URLs.

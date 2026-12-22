@@ -178,7 +178,7 @@ There are no time estimates here. The previous ones had no measured basis; stage
 
 1. Ask GitHub Support to remove the old pull request commits.
 2. Done: licence, search-after-delete fix, bytecode untracked, golden set, baseline, workspace.
-3. Start stage 1. Prerequisites: Rust 1.94 or newer (required by sqlx 0.9.1), Docker, and for stage 4 `rustup target add wasm32-unknown-unknown` and `cargo install trunk`.
+3. Done: stage 1. Next is stage 2. Prerequisites: Rust 1.94 or newer (required by sqlx 0.9.1), Docker, and for stage 4 `rustup target add wasm32-unknown-unknown` and `cargo install trunk`.
 
 ---
 

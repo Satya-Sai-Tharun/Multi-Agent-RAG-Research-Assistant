@@ -1,0 +1,228 @@
+use axum::{
+    Router,
+    body::{Body, to_bytes},
+    http::{Request, StatusCode, header},
+    response::Response,
+};
+use serde_json::{Value, json};
+use sqlx::PgPool;
+use tower::ServiceExt;
+
+use super::{AppState, router};
+use crate::db::{MIGRATOR, tests as db_tests};
+
+const ORIGIN: &str = "http://localhost:8080";
+const PASSWORD: &str = "correct horse battery";
+
+async fn app(owner: &PgPool) -> Router {
+    let (db, system) = db_tests::databases(owner).await;
+    router(AppState {
+        db,
+        system,
+        origin: ORIGIN.into(),
+    })
+}
+
+async fn send(app: &Router, method: &str, path: &str, cookie: &str, body: Value) -> Response {
+    let request = Request::builder()
+        .method(method)
+        .uri(path)
+        .header(header::ORIGIN, ORIGIN)
+        .header(header::COOKIE, cookie)
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(body.to_string()))
+        .unwrap();
+    app.clone().oneshot(request).await.unwrap()
+}
+
+async fn json_body(response: Response) -> Value {
+    serde_json::from_slice(&to_bytes(response.into_body(), 100_000).await.unwrap()).unwrap()
+}
+
+fn login(password: &str) -> Value {
+    json!({ "email": " Owner@Example.com", "password": password })
+}
+
+/// The full Set-Cookie value, and the part a browser would send back.
+fn cookie(response: &Response) -> (String, String) {
+    let full = response.headers()[header::SET_COOKIE]
+        .to_str()
+        .unwrap()
+        .to_owned();
+    let pair = full.split(';').next().unwrap().to_owned();
+    (full, pair)
+}
+
+async fn status(app: &Router, method: &str, path: &str, cookie: &str, body: Value) -> StatusCode {
+    send(app, method, path, cookie, body).await.status()
+}
+
+#[sqlx::test(migrator = "MIGRATOR")]
+async fn owner_signs_up_once_then_logs_in_and_out(owner: PgPool) {
+    let app = app(&owner).await;
+    let none = Value::Null;
+    assert_eq!(
+        status(&app, "GET", "/api/me", "", none.clone()).await,
+        StatusCode::UNAUTHORIZED
+    );
+    assert_eq!(
+        status(&app, "POST", "/api/setup", "", login("too short")).await,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+
+    let created = send(&app, "POST", "/api/setup", "", login(PASSWORD)).await;
+    assert_eq!(created.status(), StatusCode::CREATED);
+    let (full, first) = cookie(&created);
+    for attribute in ["HttpOnly", "Secure", "SameSite=Lax", "Path=/"] {
+        assert!(full.contains(attribute), "{full}");
+    }
+    assert_eq!(
+        status(&app, "POST", "/api/setup", "", login(PASSWORD)).await,
+        StatusCode::CONFLICT
+    );
+
+    let me = json_body(send(&app, "GET", "/api/me", &first, none.clone()).await).await;
+    assert_eq!(me, json!({ "email": "owner@example.com", "role": "owner" }));
+
+    let logged_in = send(&app, "POST", "/api/login", "", login(PASSWORD)).await;
+    assert_eq!(logged_in.status(), StatusCode::NO_CONTENT);
+    let (_, second) = cookie(&logged_in);
+
+    // Logging out ends that session on the server, not only in the browser.
+    assert_eq!(
+        status(&app, "POST", "/api/logout", &second, none.clone()).await,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(
+        status(&app, "GET", "/api/me", &second, none.clone()).await,
+        StatusCode::UNAUTHORIZED
+    );
+    assert_eq!(
+        status(&app, "GET", "/api/me", &first, none.clone()).await,
+        StatusCode::OK
+    );
+
+    sqlx::query("UPDATE sessions SET expires_at = now()")
+        .execute(&owner)
+        .await
+        .unwrap();
+    assert_eq!(
+        status(&app, "GET", "/api/me", &first, none).await,
+        StatusCode::UNAUTHORIZED
+    );
+}
+
+#[sqlx::test(migrator = "MIGRATOR")]
+async fn simultaneous_setups_create_one_owner(owner: PgPool) {
+    let (one, two) = (app(&owner).await, app(&owner).await);
+    let (one, two) = tokio::join!(
+        status(
+            &one,
+            "POST",
+            "/api/setup",
+            "",
+            json!({ "email": "a@x.example", "password": PASSWORD })
+        ),
+        status(
+            &two,
+            "POST",
+            "/api/setup",
+            "",
+            json!({ "email": "b@x.example", "password": PASSWORD })
+        ),
+    );
+    let mut both = [one, two];
+    both.sort();
+    assert_eq!(both, [StatusCode::CREATED, StatusCode::CONFLICT]);
+}
+
+#[sqlx::test(migrator = "MIGRATOR")]
+async fn wrong_password_and_unknown_email_look_the_same(owner: PgPool) {
+    let app = app(&owner).await;
+    send(&app, "POST", "/api/setup", "", login(PASSWORD)).await;
+    let mut bodies = Vec::new();
+    for body in [
+        login("wrong password here"),
+        json!({ "email": "x@y.example", "password": PASSWORD }),
+    ] {
+        let response = send(&app, "POST", "/api/login", "", body).await;
+        assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+        assert!(!response.headers().contains_key(header::SET_COOKIE));
+        let mut body = json_body(response).await;
+        assert!(body["request_id"].take().is_string());
+        bodies.push(body);
+    }
+    assert_eq!(bodies[0], bodies[1]);
+}
+
+#[sqlx::test(migrator = "MIGRATOR")]
+async fn state_changes_need_our_origin(owner: PgPool) {
+    let app = app(&owner).await;
+    for origin in [
+        None,
+        Some("https://evil.example"),
+        Some("null"),
+        Some("http://localhost:8080.evil.example"),
+    ] {
+        let mut request =
+            Request::post("/api/setup").header(header::CONTENT_TYPE, "application/json");
+        if let Some(origin) = origin {
+            request = request.header(header::ORIGIN, origin);
+        }
+        let request = request
+            .body(Body::from(login(PASSWORD).to_string()))
+            .unwrap();
+        let response = app.clone().oneshot(request).await.unwrap();
+        assert_eq!(response.status(), StatusCode::FORBIDDEN, "{origin:?}");
+    }
+    let users: i64 = sqlx::query_scalar("SELECT count(*) FROM users")
+        .fetch_one(&owner)
+        .await
+        .unwrap();
+    assert_eq!(users, 0);
+}
+
+#[sqlx::test(migrator = "MIGRATOR")]
+async fn documents_are_private_and_limited_to_the_tenant(owner: PgPool) {
+    let app = app(&owner).await;
+    db_tests::tenant_with_data(&owner, "someone else").await;
+    assert_eq!(
+        status(&app, "GET", "/api/documents", "", Value::Null).await,
+        StatusCode::UNAUTHORIZED
+    );
+
+    let (_, session) = cookie(&send(&app, "POST", "/api/setup", "", login(PASSWORD)).await);
+    let list = json_body(send(&app, "GET", "/api/documents", &session, Value::Null).await).await;
+    assert_eq!(list, json!([]));
+
+    sqlx::query(
+        "INSERT INTO documents (tenant_id, name, source_kind, storage_key, content_hash)
+         SELECT tenant_id, 'mine.pdf', 'upload', 'k', 'h' FROM memberships",
+    )
+    .execute(&owner)
+    .await
+    .unwrap();
+    let list = json_body(send(&app, "GET", "/api/documents", &session, Value::Null).await).await;
+    assert_eq!(list.as_array().unwrap().len(), 1);
+    assert_eq!(list[0]["name"], "mine.pdf");
+}
+
+/// A broken database must not look like an empty document list.
+#[sqlx::test(migrator = "MIGRATOR")]
+async fn a_database_failure_is_an_error_without_details(owner: PgPool) {
+    let app = app(&owner).await;
+    let (_, session) = cookie(&send(&app, "POST", "/api/setup", "", login(PASSWORD)).await);
+    sqlx::query("ALTER TABLE documents RENAME TO gone")
+        .execute(&owner)
+        .await
+        .unwrap();
+    let response = send(&app, "GET", "/api/documents", &session, Value::Null).await;
+    assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    assert_eq!(
+        response.headers()[header::CONTENT_TYPE],
+        "application/problem+json"
+    );
+    let body = json_body(response).await;
+    assert_eq!(body["code"], "internal");
+    assert!(!body.to_string().contains("documents"), "{body}");
+}
