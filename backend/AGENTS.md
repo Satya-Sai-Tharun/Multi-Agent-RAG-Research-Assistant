@@ -28,7 +28,6 @@ Every fix starts with a failing test. After a behaviour change, record the golde
 - **`CHUNK_SIZE` counts characters,** not tokens.
 - **Errors are swallowed** in the retriever and in PDF and URL extraction. An empty result may be a failure; check the logs.
 - **The `app/` providers do not retry,** despite the decorator. See ARCHITECTURE.md §1, item 5.
-- **Some `.pyc` files are tracked,** so running the code can make git look dirty. Do not commit them.
 
 ## Commands
 

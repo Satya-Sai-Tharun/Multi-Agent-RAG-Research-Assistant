@@ -2,7 +2,7 @@
 
 Target design for the Rust rewrite, and an honest account of what the prototype does today.
 
-- **Status:** proposed. No Rust code exists yet. Section 1 describes running code; everything from section 2 on is the target.
+- **Status:** in progress. The only Rust code so far is the evaluation client. Section 1 describes running code; everything from section 2 on is the target.
 - **Companion docs:** [`AI_IMPLEMENTATION_PLAN.md`](./AI_IMPLEMENTATION_PLAN.md) (how we migrate), [`ROADMAP.md`](./ROADMAP.md) (order and exit criteria), [`AGENTS.md`](./AGENTS.md) (working rules).
 
 The product promise is **grounded answers over private documents**. Two consequences decide most arguments below:
@@ -55,11 +55,10 @@ Evidence labels: **reproduced** means it was triggered by running the code on 20
 - Each upload rewrites the entire index and refits TF-IDF over the whole corpus.
 - Planning costs 2 LLM calls plus 2 per sub-query, all sequential: 8 for a three-part question. Sub-queries are also searched sequentially, and chunks are embedded one at a time.
 - No request IDs, traces, token counts or retrieval metrics.
-- 36 `.pyc` files are tracked in git.
 
 ### Retrieval quality
 
-- Never measured. There is no evaluation set, so no claim about quality, including any in earlier versions of these docs, has evidence behind it.
+- Unmeasured until 2026-12-23. The first baseline is in [`evals/`](./evals/README.md).
 - `0.7 × cosine + 0.3 × TF-IDF` uses fixed weights that were never tuned against data.
 - `nomic-embed-text` expects `search_query:` and `search_document:` prefixes. Neither tree sends them.
 - `CHUNK_SIZE` is documented as tokens but measures characters.

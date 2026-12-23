@@ -1,0 +1,50 @@
+{"id": "q01", "kind": "fact", "question": "How much does the Kestrel 200 weigh?", "expect": [{"doc": "kestrel-200-manual", "page": 1}], "contains": ["340"]}
+{"id": "q02", "kind": "fact", "question": "What is the ingress protection rating of the Kestrel 300?", "expect": [{"doc": "kestrel-300-manual", "page": 1}], "contains": ["IP67"]}
+{"id": "q03", "kind": "fact", "question": "How many readings fit in the memory of the Kestrel 200?", "expect": [{"doc": "kestrel-200-manual", "page": 1}], "contains": ["40,000|40000|40 000"]}
+{"id": "q04", "kind": "fact", "question": "What does error E4 mean on the Kestrel 200?", "expect": [{"doc": "kestrel-200-manual", "page": 4}], "contains": ["humidity", "wet"]}
+{"id": "q05", "kind": "fact", "question": "What does error E4 mean on the Kestrel 300?", "expect": [{"doc": "kestrel-300-manual", "page": 4}], "contains": ["gateway"]}
+{"id": "q06", "kind": "fact", "question": "Which kit do I need to calibrate a Kestrel 300?", "expect": [{"doc": "kestrel-300-manual", "page": 3}], "contains": ["CK-3"]}
+{"id": "q07", "kind": "fact", "question": "How often should a Kestrel 200 be calibrated?", "expect": [{"doc": "kestrel-200-manual", "page": 3}], "contains": ["12 months|every year|annually|once a year"]}
+{"id": "q08", "kind": "fact", "question": "How long do I hold the side button to reset a Kestrel 300?", "expect": [{"doc": "kestrel-300-manual", "page": 4}], "contains": ["15"]}
+{"id": "q09", "kind": "fact", "question": "Does resetting a Kestrel 200 delete the stored readings?", "expect": [{"doc": "kestrel-200-manual", "page": 4}], "contains": ["keep|kept|not delete|retain|remain|preserve|does not"]}
+{"id": "q10", "kind": "fact", "question": "How many loggers can one Kestrel 300 gateway serve?", "expect": [{"doc": "kestrel-300-manual", "page": 2}], "contains": ["60"]}
+{"id": "q11", "kind": "fact", "question": "What is the shortest sampling interval of the Kestrel 200?", "expect": [{"doc": "kestrel-200-manual", "page": 2}], "contains": ["1 minute|one minute"]}
+{"id": "q12", "kind": "fact", "question": "How many days of annual leave do full-time employees get under the 2025 policy?", "expect": [{"doc": "leave-policy-2025", "page": 1}], "contains": ["27"]}
+{"id": "q13", "kind": "fact", "question": "Under the 2023 leave policy, when did carried-over days expire?", "expect": [{"doc": "leave-policy-2023", "page": 1}], "contains": ["31 March|March 31"]}
+{"id": "q14", "kind": "fact", "question": "How long is parental leave under the 2025 policy?", "expect": [{"doc": "leave-policy-2025", "page": 2}], "contains": ["20 weeks|twenty weeks"]}
+{"id": "q15", "kind": "fact", "question": "Who may take an unpaid sabbatical, and for how long?", "expect": [{"doc": "leave-policy-2025", "page": 2}], "contains": ["ten years|10 years", "6 months|six months"]}
+{"id": "q16", "kind": "fact", "question": "What is the hotel limit per night in Zurich?", "expect": [{"doc": "expense-policy", "page": 1}], "contains": ["210"]}
+{"id": "q17", "kind": "fact", "question": "What is the reimbursement rate for driving a private car?", "expect": [{"doc": "expense-policy", "page": 1}], "contains": ["0.38"]}
+{"id": "q18", "kind": "fact", "question": "What is the daily meal allowance?", "expect": [{"doc": "expense-policy", "page": 2}], "contains": ["55"]}
+{"id": "q19", "kind": "fact", "question": "Who approves an expense claim of 700 euros?", "expect": [{"doc": "expense-policy", "page": 3}], "contains": ["Solberg|finance director"]}
+{"id": "q20", "kind": "fact", "question": "How many days do I have to submit an expense claim?", "expect": [{"doc": "expense-policy", "page": 3}], "contains": ["45"]}
+{"id": "q21", "kind": "fact", "question": "How many boxes of reagent were destroyed in incident 0417?", "expect": [{"doc": "incident-report-0417", "page": 1}], "contains": ["312"]}
+{"id": "q22", "kind": "fact", "question": "Why did the compressor stop in the Bergen cold store?", "expect": [{"doc": "incident-report-0417", "page": 2}], "contains": ["relay", "corro"]}
+{"id": "q23", "kind": "fact", "question": "Which action from incident report 0417 is still open?", "expect": [{"doc": "incident-report-0417", "page": 3}], "contains": ["gland"]}
+{"id": "q24", "kind": "fact", "question": "Who owned the action about muted alarms switching back on?", "expect": [{"doc": "incident-report-0417", "page": 3}], "contains": ["Falk"]}
+{"id": "q25", "kind": "fact", "question": "How much cooler were shaded sites in the Lower Arna in July?", "expect": [{"doc": "river-study", "page": 1}], "contains": ["2.4"]}
+{"id": "q26", "kind": "fact", "question": "Which statistical model did the river study use?", "expect": [{"doc": "river-study", "page": 2}], "contains": ["mixed"]}
+{"id": "q27", "kind": "fact", "question": "Who funded the Lower Arna study?", "expect": [{"doc": "river-study", "page": 4}], "contains": ["Arna Water Board"]}
+{"id": "q28", "kind": "fact", "question": "What was the highest single water temperature recorded in the river study?", "expect": [{"doc": "river-study", "page": 3}], "contains": ["26.1"]}
+{"id": "q29", "kind": "multi", "question": "Compare the warranty of the Kestrel 200 and the Kestrel 300.", "expect": [{"doc": "kestrel-200-manual", "page": 1}, {"doc": "kestrel-300-manual", "page": 1}], "contains": ["24", "36"]}
+{"id": "q30", "kind": "multi", "question": "How did annual leave for full-time staff change between the 2023 and 2025 policies?", "expect": [{"doc": "leave-policy-2023", "page": 1}, {"doc": "leave-policy-2025", "page": 1}], "contains": ["23", "27"]}
+{"id": "q31", "kind": "multi", "question": "How many days of unused leave can be carried over in the old and new policies?", "expect": [{"doc": "leave-policy-2023", "page": 1}, {"doc": "leave-policy-2025", "page": 1}], "contains": ["5", "8"]}
+{"id": "q32", "kind": "multi", "question": "Why did the logger in the Bergen cold store not alert anyone, and which model replaced it?", "expect": [{"doc": "incident-report-0417", "page": 2}, {"doc": "incident-report-0417", "page": 3}], "contains": ["radio", "300"]}
+{"id": "q33", "kind": "multi", "question": "How does battery life differ between the Kestrel 200 and Kestrel 300 at default settings?", "expect": [{"doc": "kestrel-200-manual", "page": 2}, {"doc": "kestrel-300-manual", "page": 2}], "contains": ["14", "30"]}
+{"id": "q34", "kind": "multi", "question": "When is a doctor's note needed under the 2023 policy and under the 2025 policy?", "expect": [{"doc": "leave-policy-2023", "page": 2}, {"doc": "leave-policy-2025", "page": 2}], "contains": ["3|three", "5|five"]}
+{"id": "q35", "kind": "multi", "question": "Is the operating range of the Kestrel 200 or the Kestrel 300 wider, and what are the two ranges?", "expect": [{"doc": "kestrel-200-manual", "page": 1}, {"doc": "kestrel-300-manual", "page": 1}], "contains": ["300", "50", "60"]}
+{"id": "q36", "kind": "multi", "question": "How many sites did the river study plan to use, how many were analysed, and why?", "expect": [{"doc": "river-study", "page": 1}, {"doc": "river-study", "page": 2}], "contains": ["18|eighteen", "16|sixteen", "flood"]}
+{"id": "q37", "kind": "followup", "question": "And how much does it weigh?", "expect": [{"doc": "kestrel-300-manual", "page": 1}], "contains": ["410"], "history": [{"role": "user", "content": "What does the Kestrel 300 measure?"}, {"role": "assistant", "content": "It records temperature, humidity and carbon dioxide."}]}
+{"id": "q38", "kind": "followup", "question": "What about in 2025?", "expect": [{"doc": "leave-policy-2025", "page": 2}], "contains": ["40"], "history": [{"role": "user", "content": "How many days of paid sick leave did the 2023 policy allow?"}, {"role": "assistant", "content": "Up to 30 working days a year, paid in full."}]}
+{"id": "q39", "kind": "followup", "question": "Who wrote it?", "expect": [{"doc": "incident-report-0417", "page": 1}], "contains": ["Berg"], "history": [{"role": "user", "content": "What does incident report 0417 describe?"}, {"role": "assistant", "content": "A cold store failure in the Bergen warehouse on 9 March 2024."}]}
+{"id": "q40", "kind": "followup", "question": "How long would new trees need to reach that level?", "expect": [{"doc": "river-study", "page": 4}], "contains": ["12"], "history": [{"role": "user", "content": "How much canopy cover did the cooler sites in the Lower Arna have?"}, {"role": "assistant", "content": "More than 60 percent canopy cover."}]}
+{"id": "q41", "kind": "unanswerable", "question": "What is the retail price of the Kestrel 300?", "expect": [], "contains": []}
+{"id": "q42", "kind": "unanswerable", "question": "How many people does Halden Instruments employ?", "expect": [], "contains": []}
+{"id": "q43", "kind": "unanswerable", "question": "Does the Kestrel 200 have a mobile app for iPhone?", "expect": [], "contains": []}
+{"id": "q44", "kind": "unanswerable", "question": "What is the policy on bringing pets to the office?", "expect": [], "contains": []}
+{"id": "q45", "kind": "unanswerable", "question": "How much did the river study cost?", "expect": [], "contains": []}
+{"id": "q46", "kind": "unanswerable", "question": "What was the outcome of incident report 0512?", "expect": [], "contains": []}
+{"id": "q47", "kind": "unanswerable", "question": "How many days of leave do employees get for moving house?", "expect": [], "contains": []}
+{"id": "q48", "kind": "unanswerable", "question": "What wavelength does the Kestrel 300 carbon dioxide sensor use?", "expect": [], "contains": []}
+{"id": "q49", "kind": "unanswerable", "question": "Who is the chief executive of Halden Instruments?", "expect": [], "contains": []}
+{"id": "q50", "kind": "unanswerable", "question": "What is the capital of Australia?", "expect": [], "contains": []}

@@ -2,7 +2,7 @@
 
 Status and exit criteria for the move to Rust. The reasoning and task detail are in [`AI_IMPLEMENTATION_PLAN.md`](./AI_IMPLEMENTATION_PLAN.md).
 
-**Current stage: 0.** No Rust code exists yet.
+**Current stage: 0.** The only Rust code so far is `rag eval`.
 
 A stage is finished when every exit criterion is met, not when its tasks are mostly done. Finish one before starting the next.
 
@@ -24,12 +24,12 @@ A stage is finished when every exit criterion is met, not when its tasks are mos
 - [ ] **Ask GitHub Support to remove the old commits** still served through pull requests 1 to 3
 - [x] Fix CI: ESLint back to 9, `trivy-action` pinned by commit, frontend image on Node 22
 - [ ] Require CI checks on `dev` and `main` (GitHub branch settings)
-- [ ] Untrack the 36 committed `.pyc` files
+- [x] Untrack the 36 committed `.pyc` files
 - [x] Fix search after delete in the prototype, with a test
 - [x] Apache-2.0 chosen and `LICENSE` added
 - [ ] Account for PyMuPDF's AGPL terms while Python remains
-- [ ] Golden set: 50 questions, at least 10 unanswerable
-- [ ] Eval client and recorded prototype results
+- [x] Golden set: 50 questions, 10 unanswerable
+- [x] Eval client and [recorded prototype results](./evals/README.md)
 
 **Exit:** history purged; baseline numbers committed and repeatable.
 

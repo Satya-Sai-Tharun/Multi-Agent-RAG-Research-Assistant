@@ -1,0 +1,41 @@
+Kestrel 200 Field Logger: Overview
+The Kestrel 200 is a battery powered data logger made by Halden Instruments, a fictional
+company. It records temperature and humidity in greenhouses, warehouses and small
+laboratories.
+The logger weighs 340 grams and is rated IP54, so it tolerates splashes but must not be
+submerged. Internal memory holds 40,000 readings. When memory is full, the oldest readings
+are overwritten.
+The operating range is minus 10 to 50 degrees Celsius. Temperature accuracy is plus or
+minus 0.5 degrees. Humidity accuracy is plus or minus 3 percent.
+Each unit ships with a wall bracket, four AA cells and a USB-C cable. The standard
+warranty is 24 months from the date of purchase.
+
+Kestrel 200 Field Logger: Installation
+Mount the logger between 1.2 and 1.6 metres above the floor, away from direct sunlight and
+at least 50 centimetres from any air vent. Fix the bracket with two M4 screws.
+Insert four AA cells. The status light blinks green three times when the logger has
+started. If it blinks amber, the clock is not set.
+Connect the USB-C cable to a computer and open the Halden Desk application to set the
+clock and the sampling interval. The default interval is 10 minutes. The shortest interval
+is 1 minute.
+With the default interval, a set of cells lasts about 14 months.
+
+Kestrel 200 Field Logger: Calibration
+Calibrate the Kestrel 200 every 12 months. Calibration needs the CK-2 kit, which contains
+two reference salts.
+Leave the logger beside the first salt for 6 hours, then start calibration in Halden Desk.
+Repeat with the second salt. The logger stores the date of the last calibration.
+If the correction is larger than 2 degrees, do not use the unit. Return it to the service
+centre in Halden.
+Calibration certificates are kept by the customer. Halden Instruments does not store
+copies.
+
+Kestrel 200 Field Logger: Troubleshooting
+Error E1 means the memory card failed. Restart the logger. If E1 returns, the unit must be
+repaired.
+Error E4 means the humidity sensor is wet. Dry the unit at room temperature for 24 hours.
+Do not use a hair dryer or an oven.
+Error E7 means the battery voltage is below 4.1 volts. Replace all four cells at the same
+time.
+To reset the logger, hold the side button for 8 seconds. A reset clears the settings but
+keeps the stored readings.

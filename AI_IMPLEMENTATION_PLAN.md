@@ -107,7 +107,7 @@ Then: upload, job queue, worker with leases, extraction in a child process, chun
 4. Synthesis with `[n]` markers, citation resolution, cancellation on disconnect.
 5. Conversations, messages and traces saved.
 6. Point Next.js at the new API: add a login form, update `lib/api.ts`, serve it from the same origin through a dev proxy.
-7. Run the golden set. **Cut over only if** recall@k and abstention are at least equal to the stage 0 baseline with the same models.
+7. Run the golden set. **Cut over only if** recall@5, answer accuracy and abstention meet the bar in [`evals/README.md`](./evals/README.md) with the same models.
 8. Delete `backend/`, its CI jobs and its compose service.
 
 Existing data is not converted. The registry is lost on every restart anyway, and embeddings must be regenerated for the new chunks and prefixes. Re-upload the original files.
@@ -177,10 +177,8 @@ There are no time estimates here. The previous ones had no measured basis; stage
 ## 7. First tasks
 
 1. Ask GitHub Support to remove the old pull request commits.
-2. Untrack the `.pyc` files.
-3. Done: licence, and the search-after-delete fix.
-4. Write the golden set and record the baseline.
-5. Create the workspace. Prerequisites: Rust 1.94 or newer (required by sqlx 0.9.1), Docker, and for stage 4 `rustup target add wasm32-unknown-unknown` and `cargo install trunk`.
+2. Done: licence, search-after-delete fix, bytecode untracked, golden set, baseline, workspace.
+3. Start stage 1. Prerequisites: Rust 1.94 or newer (required by sqlx 0.9.1), Docker, and for stage 4 `rustup target add wasm32-unknown-unknown` and `cargo install trunk`.
 
 ---
 

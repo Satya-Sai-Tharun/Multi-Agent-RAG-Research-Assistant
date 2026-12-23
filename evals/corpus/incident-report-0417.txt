@@ -1,0 +1,22 @@
+Incident Report 0417: Cold Store Failure
+On 9 March 2024 the cold store in the Bergen warehouse warmed from 4 to 13 degrees
+Celsius. The failure started at 02:10 and was noticed at 06:45 by the morning shift.
+The stock was 1,150 boxes of reagent. After testing, 312 boxes were destroyed. The loss
+was valued at 48,000 euros.
+Nobody was injured. The report was written by Tomas Berg, the site manager.
+
+Incident Report 0417: Cause
+The compressor stopped because a relay in the control cabinet had corroded. Water had
+entered through a missing cable gland.
+A Kestrel 200 logger recorded the rise in temperature, but it has no radio, so nobody was
+alerted. The alarm on the control cabinet had been muted on 2 March during maintenance and
+was never switched on again.
+The relay had been inspected 11 months earlier. The inspection did not cover cable glands.
+
+Incident Report 0417: Actions
+Action 1: replace the relay and seal the cabinet. Completed on 11 March 2024.
+Action 2: replace the Kestrel 200 loggers in all cold stores with Kestrel 300 loggers,
+which send alerts. Completed on 30 April 2024. Owner: Tomas Berg.
+Action 3: a muted alarm must switch itself back on after 4 hours. Completed on 17 May
+2024. Owner: Lena Falk.
+Action 4: inspect cable glands every 6 months. This action is still open.
