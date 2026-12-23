@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO sessions (token_hash, user_id, tenant_id, expires_at)\n             SELECT $1, user_id, tenant_id, now() + interval '30 days'\n             FROM memberships WHERE user_id = $2 ORDER BY tenant_id LIMIT 1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "48ff9fd1e48875fe34e646df811556acfe320227ee0300d1d245b85791c73fd0"
+}

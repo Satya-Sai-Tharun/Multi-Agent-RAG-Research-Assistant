@@ -6,7 +6,7 @@ Working rules for AI agents and engineers in this repository.
 |---|---|---|
 | `backend/` | [`backend/AGENTS.md`](./backend/AGENTS.md) | Python, frozen |
 | `frontend/` | [`frontend/AGENTS.md`](./frontend/AGENTS.md) | Next.js, maintenance only |
-| `crates/` | this file | Rust target; so far only `rag eval` |
+| `crates/` | this file | Rust target; so far accounts, sessions, tenancy and `rag eval` |
 
 A scoped guide wins over this one for its subtree.
 
@@ -81,7 +81,7 @@ Breaking one of these blocks a merge.
 | Eval | Retrieval and answer quality | Golden set, real model |
 
 - A bug fix starts with a failing test.
-- Every new tenant table gets the isolation tests.
+- Every new tenant table gets the isolation tests: add it to `TENANT_TABLES` in `crates/server/src/db/tests.rs`, or a test fails.
 - Test failure paths: timeout, malformed model output, disconnect mid-stream, worker killed mid-job.
 - Never report a check you did not run.
 
@@ -105,17 +105,35 @@ npm run lint && npm run build
 # Rust, from the repository root
 cargo fmt --check
 cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
+cargo test --workspace                        # needs DATABASE_URL, see below
 cargo run -p server -- eval --label my-run    # see evals/README.md
-```
-
-Planned for stage 1:
-
-```bash
 cargo run -p server -- migrate
 cargo run -p server -- serve
-cargo run -p server -- worker
 ```
+
+The Rust tests need a Postgres superuser; sqlx creates and drops a database per test:
+
+```bash
+docker run -d --name rag-test-pg -e POSTGRES_PASSWORD=test -p 127.0.0.1:55432:5432 postgres:17
+export DATABASE_URL=postgres://postgres:test@127.0.0.1:55432/postgres
+```
+
+After changing a `query!`, regenerate `.sqlx` and commit it (`cargo install sqlx-cli --no-default-features --features postgres,rustls`):
+
+```bash
+export DATABASE_URL=postgres://postgres:test@127.0.0.1:55432/rag
+cargo sqlx database create && cargo sqlx migrate run && cargo sqlx prepare --workspace
+```
+
+| Variable | Used by | Meaning |
+|---|---|---|
+| `RAG_OWNER_DATABASE_URL` | `migrate` | A superuser. Never give it to `serve` |
+| `RAG_APP_DATABASE_URL` | `migrate`, `serve` | User `rag_app`. `migrate` sets its password from this URL |
+| `RAG_SYSTEM_DATABASE_URL` | `migrate`, `serve` | User `rag_system`, same rule |
+| `RAG_LISTEN` | `serve` | Default `127.0.0.1:8080` |
+| `RAG_PUBLIC_URL` | `serve` | Address in the browser, default `http://localhost:8080`. Must be https unless local |
+
+Planned for stage 2: `cargo run -p server -- worker`.
 
 ---
 

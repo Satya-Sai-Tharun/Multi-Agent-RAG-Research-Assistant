@@ -2,7 +2,7 @@
 
 Status and exit criteria for the move to Rust. The reasoning and task detail are in [`AI_IMPLEMENTATION_PLAN.md`](./AI_IMPLEMENTATION_PLAN.md).
 
-**Current stage: 0.** The only Rust code so far is `rag eval`.
+**Current stage: 1**, built and tested locally. Two stage 0 tasks remain, both in GitHub settings or support.
 
 A stage is finished when every exit criterion is met, not when its tasks are mostly done. Finish one before starting the next.
 
@@ -35,10 +35,10 @@ A stage is finished when every exit criterion is met, not when its tasks are mos
 
 ## Stage 1: Foundation
 
-- [ ] Workspace, CI, config, errors, health routes
-- [ ] Migrations, database roles, row-level security
-- [ ] `TenantTx`, `SystemDb`, `TenantContext`
-- [ ] First-run owner account, closed sign-up, sessions
+- [x] Workspace, CI, config, errors, health routes
+- [x] Migrations, database roles, row-level security (`documents`, `chunks`; later tables arrive with their stage)
+- [x] `TenantTx`, `SystemDb`, `TenantContext`
+- [x] First-run owner account, closed sign-up, sessions, `Origin` check
 
 **Exit:** isolation tests pass for every tenant table, including raw SQL without a tenant filter; the server refuses to start with a role that can bypass RLS.
 

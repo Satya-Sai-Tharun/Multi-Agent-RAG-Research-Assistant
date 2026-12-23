@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT current_user::text AS \"name!\",\n            (EXISTS (SELECT 1 FROM pg_roles\n                     WHERE (rolsuper OR rolbypassrls)\n                       AND pg_has_role(current_user, oid, 'MEMBER'))\n             OR EXISTS (SELECT 1 FROM pg_class\n                        WHERE relnamespace = 'public'::regnamespace AND relkind IN ('r', 'p')\n                          AND pg_has_role(current_user, relowner, 'MEMBER'))) AS \"unsafe!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "unsafe!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "1fec8dc51804d25ef5eeb4b7ec7f849a7bd1ea8fd7a27b7a89178ac3fcbc9ff3"
+}
