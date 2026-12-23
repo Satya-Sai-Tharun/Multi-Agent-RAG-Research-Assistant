@@ -374,7 +374,7 @@ fn Source(citation: Citation) -> impl IntoView {
         page,
         quote,
     } = citation;
-    // Only PDFs have pages. For a web page the quote is what was read.
+    // Only PDFs have pages. For anything else the quote is what was read.
     let label = match page {
         Some(page) => view! {
             <a

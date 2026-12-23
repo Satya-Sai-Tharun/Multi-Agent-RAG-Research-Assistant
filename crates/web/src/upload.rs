@@ -10,6 +10,8 @@ use crate::{
     icons::{self, Icon},
 };
 
+const ACCEPT: &str = ".pdf,.docx,.txt,.md,.markdown";
+
 #[component]
 pub fn Upload(on_added: impl Fn() + Copy + Send + Sync + 'static) -> impl IntoView {
     let from_web = RwSignal::new(false);
@@ -31,8 +33,11 @@ pub fn Upload(on_added: impl Fn() + Copy + Send + Sync + 'static) -> impl IntoVi
         if busy.get_untracked() {
             return;
         }
-        if !file.name().to_lowercase().ends_with(".pdf") {
-            result.set(Some(Err("Only PDF files can be uploaded.".into())));
+        let name = file.name().to_lowercase();
+        if !ACCEPT.split(',').any(|extension| name.ends_with(extension)) {
+            result.set(Some(Err(
+                "Only PDF, Word (.docx), text and Markdown files can be uploaded.".into(),
+            )));
             return;
         }
         busy.set(true);
@@ -100,14 +105,14 @@ pub fn Upload(on_added: impl Fn() + Copy + Send + Sync + 'static) -> impl IntoVi
                         on:dragleave=move |_| dragging.set(false)
                         on:drop=drop
                     >
-                        <input id="pdf-upload-input" type="file" accept=".pdf" class="sr-only" disabled=busy on:change=choose />
+                        <input id="file-upload-input" type="file" accept=ACCEPT class="sr-only" disabled=busy on:change=choose />
                         <Show when=move || busy.get() fallback=|| view! { <Icon name=icons::FILE_TEXT size=20 /> }>
                             <div class="spinner"></div>
                         </Show>
                         <span class="text-[13px] font-medium">
-                            {move || if busy.get() { "Uploading" } else { "Drop PDF here" }}
+                            {move || if busy.get() { "Uploading" } else { "Drop a file here" }}
                         </span>
-                        <span class="text-[11px] text-[var(--text-muted)]">"or click to browse (max 50 MB)"</span>
+                        <span class="text-[11px] text-[var(--text-muted)]">"PDF, Word, text or Markdown (max 50 MB)"</span>
                     </label>
                 }
             >

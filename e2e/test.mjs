@@ -144,10 +144,12 @@ test("create the owner, upload, ask, and open the citation, by keyboard", async 
   await page.waitForSelector("text=Model ready");
   assert(await page.locator("#chat-input").isDisabled(), "asking needs a document");
 
-  await page.setInputFiles("#pdf-upload-input", { name: "bad.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 cut off") });
-  await page.waitForSelector("text=The file is damaged or not a valid PDF.");
-  await page.setInputFiles("#pdf-upload-input", { name: "buoy.pdf", mimeType: "application/pdf", buffer: pdf("The Zephyr buoy weighs 912 kilograms.") });
+  await page.setInputFiles("#file-upload-input", { name: "bad.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 cut off") });
+  await page.waitForSelector("text=The file is damaged");
+  await page.setInputFiles("#file-upload-input", { name: "buoy.pdf", mimeType: "application/pdf", buffer: pdf("The Zephyr buoy weighs 912 kilograms.") });
   await page.waitForSelector("text=1 page");
+  await page.setInputFiles("#file-upload-input", { name: "notes.exe", mimeType: "text/plain", buffer: Buffer.from("x") });
+  await page.waitForSelector("text=Only PDF, Word");
 
   await page.locator("#chat-input").focus();
   await page.keyboard.type("say: It weighs **912 kilograms** [1].");

@@ -1,0 +1,33 @@
+Incident Report 0388: Lost Customer Readings
+On 21 September 2023 the customer portal lost readings from 214 loggers that belong to 9
+customers. The lost readings cover a period of 5 hours and 40 minutes. No customer reported
+damage to goods.
+
+What happened
+At 13:20 an engineer started a planned change of the storage system. The change deleted a
+queue that still held readings. The error was noticed at 19:00, when a customer in Rotterdam
+asked why a graph had a gap.
+
+Recovery
+Loggers keep their readings in internal memory, so most data could be fetched again. By 23
+September the readings of 201 loggers had been restored. The remaining 13 loggers were
+Kestrel 300 units that had been reset in the meantime, so their readings were gone for good.
+
+The report was written by Amira Haddad, the head of operations.
+
+Incident Report 0388: Cause and Actions
+The change had been tested, but only with an empty queue. The written procedure did not say
+that the queue must be drained first. The engineer worked alone, although the rules ask for
+two people. The second person was ill, and nobody had been named as a substitute.
+
+Action 1: a change of the storage system needs a second person who is present the whole
+time. Completed on 2 October 2023. Owner: Amira Haddad.
+
+Action 2: the system refuses to delete a queue that is not empty. Completed on 19 October
+2023. Owner: Jonas Vik.
+
+Action 3: an alarm is sent when a graph shows no new readings for 30 minutes. Completed on 8
+January 2024. Owner: Jonas Vik.
+
+Action 4: affected customers receive a credit of one month of portal fees. Completed on 31
+October 2023. Owner: Petra Lindqvist.

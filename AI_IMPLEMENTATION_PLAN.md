@@ -64,7 +64,7 @@ Baseline, foundation, ingestion, then query and cutover. The tasks are in the [r
 
 - **No planner.** It was built, measured and removed.
 - **Routes have no `/v1`.** The web app is the only client and ships together with the server. Add a version when someone else depends on the API.
-- **No evidence threshold or second search yet.** They are measured in stage 5.
+- **No evidence threshold or second search.** A threshold was measured in stage 5 and did not separate answerable from unanswerable questions.
 - Existing prototype data was not converted. Upload the original files again.
 
 ### Stage 4: Leptos frontend
@@ -90,7 +90,7 @@ The other screens followed with the same design. Differences from the plan:
 
 ### Stage 5: Answer quality
 
-One change at a time, each with before-and-after results: chunk size, embedding prefixes, evidence threshold, reranker, verifier. Remove whatever does not help.
+One change at a time, each with before-and-after results. Chunk size, evidence threshold, planner, reranker and verifier [were measured](./evals/README.md) and none helped. Open: the wrong "not found" in long conversations, which the golden set does not reproduce.
 
 ### Stage 6: Operate
 
@@ -106,8 +106,8 @@ Written for people running their own copy: install and upgrade guide, TLS setup,
 | `GET`, `POST /api/setup` | Is an owner needed; create it |
 | `POST /api/login`, `POST /api/logout`, `GET /api/me` | Session |
 | `GET /api/status` | Model name, whether it is local, whether it answers |
-| `GET /api/documents`, `POST /api/documents?name=` | List; upload a PDF as the request body |
-| `POST /api/documents/url` | Add a web page, PDF or text file by address |
+| `GET /api/documents`, `POST /api/documents?name=` | List; upload a PDF, Word, text or Markdown file as the request body |
+| `POST /api/documents/url` | Add a web page or a file by address |
 | `GET`, `DELETE /api/documents/{id}` | Status with failure reason; delete everything |
 | `POST /api/documents/{id}/retry`, `GET /api/documents/{id}/file` | Ingest again; the original PDF |
 | `POST /api/ask` | Ask; answers as a [stream](./ARCHITECTURE.md#streaming-contract) |
@@ -129,7 +129,7 @@ Written for people running their own copy: install and upgrade guide, TLS setup,
 ## 7. Next tasks
 
 1. Ask GitHub Support to remove the old pull request commits.
-2. Stage 5. Start with more and harder questions: at 0.975 to 1.000 the current golden set can hardly show an improvement.
+2. Stage 5: find a case that reproduces the wrong "not found". Stage 6 after that.
 
 ---
 

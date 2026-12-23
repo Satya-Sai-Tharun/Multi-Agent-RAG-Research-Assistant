@@ -368,6 +368,12 @@ async fn failures_have_a_reason_and_outages_are_retried() {
             "unreadable_file",
         ),
         ("scan.pdf", pdf(&["", ""]), "no_text_found"),
+        ("latin1.txt", b"Caf\xe9".to_vec(), "unreadable_file"),
+        (
+            "broken.docx",
+            b"PK\x03\x04 nonsense".to_vec(),
+            "unreadable_file",
+        ),
     ] {
         let id = stack.upload(name, file).await;
         let document = stack.until(&id, &["ready", "failed"]).await;

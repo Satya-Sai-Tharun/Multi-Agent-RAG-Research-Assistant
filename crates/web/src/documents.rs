@@ -12,7 +12,7 @@ fn explain(code: &str) -> &'static str {
     match code {
         "password_protected" => "This PDF needs a password. Remove it and upload the file again.",
         "no_text_found" => "No text found. Scanned pages need text recognition (OCR) first.",
-        "unreadable_file" => "The file is damaged or not a valid PDF.",
+        "unreadable_file" => "The file is damaged, or a text file is not saved as UTF-8.",
         "extraction_timed_out" => "Reading this file took too long.",
         "too_much_text" => "This file holds too much text.",
         "too_large" => "The page is larger than 50 MB.",
@@ -25,7 +25,7 @@ fn explain(code: &str) -> &'static str {
         "url_invalid" => "This is not a valid web address.",
         "url_unreachable" => "The site could not be reached.",
         "url_too_many_redirects" => "The site redirects too many times.",
-        "unsupported_type" => "Only PDFs, web pages and plain text are supported.",
+        "unsupported_type" => "Only PDFs, Word files, web pages and plain text are supported.",
         _ => "Something went wrong on the server.",
     }
 }

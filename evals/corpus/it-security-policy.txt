@@ -1,0 +1,56 @@
+Halden Instruments IT Security Policy: Accounts
+This policy applies to employees, contractors and trainees. The version in force is 3.2,
+published on 4 March 2025. Questions go to the security team, led by Yusuf Demir.
+
+Passwords
+Passwords must have at least 14 characters. They do not expire, but they must be changed at
+once after a suspected leak. Use the company password manager. Never reuse a company
+password for a private service.
+
+Second factor
+Every account needs a second factor. Use the authenticator app or a hardware key. Text
+messages are not accepted as a second factor since January 2025. Administrators must use a
+hardware key.
+
+Locked accounts
+An account is locked after 8 failed attempts. It unlocks by itself after 20 minutes. The
+help desk can unlock it sooner after a video call that confirms the person's identity.
+
+Halden Instruments IT Security Policy: Devices and Data
+Laptops
+Company laptops are encrypted. The screen must lock after 5 minutes without use. Updates
+must be installed within 7 days, and urgent updates within 48 hours. Laptops are replaced
+every 4 years.
+
+Private devices
+Private phones may be used for email and chat if the company profile is installed. Private
+computers must not be used for company work.
+
+USB sticks
+USB sticks are blocked. An exception for one device can be approved by the security team for
+up to 90 days. Loggers connected by cable are not affected.
+
+Classification
+Documents are public, internal or confidential. Confidential documents must not be sent by
+email outside the company. Use the secure transfer service, where links expire after 14
+days. Customer readings are always confidential.
+
+Halden Instruments IT Security Policy: Incidents
+Reporting
+Report a suspected security incident within 1 hour, day or night, on extension 4040 or at
+the security chat channel. This includes lost devices, strange emails that were opened and
+passwords typed on a wrong page. Nobody will be punished for reporting a mistake.
+
+Lost devices
+The security team erases a lost device remotely. If it is found later, do not start it;
+bring it to the help desk.
+
+External software and artificial intelligence
+New software needs approval before use. Approval takes up to 5 working days. Internal
+documents may be used with the approved assistant that runs on company servers. Confidential
+documents and customer readings must not be typed into public artificial intelligence
+services.
+
+Checks
+The security team sends test emails four times a year. Someone who falls for two tests in a
+year gets a one-hour course.

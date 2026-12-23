@@ -1,0 +1,50 @@
+Supply Agreement between Halden Instruments and Norlys Batteri
+This agreement was signed on 15 January 2024. Norlys Batteri, called the supplier, delivers
+lithium packs of type LP-30 for the Kestrel 300. The agreement runs for 3 years and is
+extended by one year at a time unless one side ends it.
+
+Quantities
+Halden Instruments orders at least 12,000 packs a year. A forecast for the next 6 months is
+sent on the first working day of each quarter. The supplier keeps a safety stock of 1,500
+packs.
+
+Price
+The price is 11.40 euros a pack. From 20,000 packs a year it falls to 10.15 euros. The price
+may change once a year, in January, by no more than the change of the lithium index, and
+never by more than 8 percent.
+
+Supply Agreement with Norlys Batteri: Delivery and Quality
+Delivery
+The supplier delivers within 21 days of an order to the warehouse in Bergen. If a delivery
+is late, the price is reduced by 1 percent for each full week, up to 10 percent. If a
+delivery is more than 8 weeks late, Halden Instruments may cancel the order.
+
+Quality
+Each batch comes with a test report. Halden Instruments tests 1 pack in every 200. If more
+than 2 percent of the tested packs fail, the whole batch is returned at the supplier's cost.
+
+Warranty
+The supplier's warranty for a pack is 42 months from delivery. It ends if a pack was opened
+or charged.
+
+Transport
+Packs are transported as dangerous goods, class 9. They must not be charged to more than 30
+percent during air transport.
+
+Supply Agreement with Norlys Batteri: Legal Terms
+Ending the agreement
+Either side may end the agreement with 6 months' notice to the end of a year. It may be
+ended at once if the other side is insolvent, or breaks an important duty and does not
+correct this within 30 days of a written warning.
+
+Liability
+Liability is limited to 500,000 euros a year. The limit does not apply to injury, to intent
+or to gross negligence.
+
+Confidentiality
+Both sides keep prices and drawings secret. This duty continues for 5 years after the
+agreement ends.
+
+Law
+The agreement is governed by Norwegian law. Disputes are first discussed by the managers of
+both companies. If they find no solution within 45 days, the district court in Oslo decides.

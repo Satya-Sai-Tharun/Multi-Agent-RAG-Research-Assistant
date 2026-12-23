@@ -1,0 +1,59 @@
+Halden Desk 5: User Guide
+Halden Desk is the computer program for all current loggers. It sets the clock and the
+sampling interval, copies readings, draws graphs and creates calibration certificates.
+
+Requirements
+Halden Desk 5 runs on Windows 10 or later and on macOS 12 or later. There is no version for
+Linux. It needs 4 gigabytes of memory and 600 megabytes of disk space. An internet
+connection is needed only for the first activation and for updates.
+
+Licences
+The Basic edition is free and handles up to 5 loggers. The Professional edition handles any
+number of loggers, adds automatic reports and is licensed per computer for one year. When a
+Professional licence expires, the program returns to the Basic edition. Stored readings are
+never deleted, but only the first 5 loggers can be updated.
+
+Activation
+Type the licence key under Help, Activate. One key works on two computers of the same
+person. To move a licence, deactivate it on the old computer first.
+
+Halden Desk 5: Reports and Export
+Export formats
+Readings can be exported as CSV, Excel or PDF. CSV files use a semicolon between columns and
+a full stop for decimals. Exports contain the time in the local time zone and, in a second
+column, in UTC.
+
+Automatic reports
+The Professional edition can create a report every day, week or month and send it by email.
+A report contains a graph, the highest and lowest reading, the average, and the total time
+outside the limits. The mean kinetic temperature is included if the option Pharmacy is on.
+
+Signatures
+A report can be signed by two people: the person who made it and the person who checked it.
+After the second signature the report is locked. A locked report cannot be changed or
+deleted, only replaced by a new version. Both versions stay visible.
+
+Backups
+Halden Desk stores its data in one file named desk.hdb. The program makes a copy every night
+and keeps the last 14 copies. Store them on another disk: a copy on the same disk does not
+help when that disk fails.
+
+Halden Desk 5: Problems and Solutions
+The logger is not found
+Use the cable that came with the logger. Many cables only charge and carry no data. On
+Windows, install the driver from the Extras folder. On macOS, allow the program under
+Privacy and Security.
+
+The graph has gaps
+A gap means that no readings were taken. The most common reason is an empty battery. The
+second is a sampling interval that was changed during a recording, which starts a new
+series.
+
+The time is wrong
+Loggers do not change to summer time by themselves. Halden Desk corrects this when it copies
+the readings, if the option Adjust for summer time is on. It is off by default.
+
+Forgotten password
+The administrator can set a new password for any user. If the administrator's own password
+is lost, support can unlock the program, but only after the company has confirmed the
+request in writing. This takes about two working days.

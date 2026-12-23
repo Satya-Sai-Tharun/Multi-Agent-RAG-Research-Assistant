@@ -1,0 +1,55 @@
+Halden Gateway G2: Installation Guide
+The G2 gateway receives readings from networked loggers over LoRa radio and passes them to
+the customer portal. It replaces the G1 gateway, which was sold until 2021.
+
+Position
+Mount the gateway at least 3 metres above the floor and as close to the centre of the
+building as possible. In an open warehouse the radio reaches about 800 metres. Two concrete
+walls reduce this to about 150 metres. Do not mount the gateway inside a metal cabinet.
+
+Power
+The gateway is powered through its network cable by any switch that supports power over
+Ethernet. If the switch does not, use the separate injector, part number PI-48. The gateway
+has no battery, so connect the switch to an emergency supply if alerts must keep working
+during a power cut.
+
+Weight and housing
+The gateway weighs 650 grams and is rated IP54. For outdoor use, order the OD-2 enclosure.
+
+Halden Gateway G2: Configuration
+First start
+Connect the network cable and wait until the lamp turns white. Open the customer portal,
+choose Add gateway and type the twelve-character code printed on the bottom label. The code
+can be used only once. If the gateway was used before, ask support to release it.
+
+Joining loggers
+Choose Join mode in the portal. The gateway then accepts new loggers for 10 minutes. Press
+the side button of each logger once. Loggers that were joined to another gateway must be
+reset first.
+
+Mobile network
+A SIM card can be fitted as a second route to the internet. The gateway switches to it when
+the cable connection has been down for 5 minutes. Mobile data is not included. A gateway
+with 40 loggers uses about 200 megabytes a month.
+
+Software updates
+Updates install at 03:00 local time on the first Sunday of the month. During an update,
+which takes about 4 minutes, readings stay in the loggers and are sent afterwards.
+
+Halden Gateway G2: Lamp Signals and Problems
+A white lamp means the gateway is ready but not registered. Green means it is connected.
+Blue means it is in join mode. Yellow means it uses the mobile network. Red means it has no
+connection at all.
+
+A logger does not join
+Check that the gateway lamp is blue. Move the logger to within 5 metres of the gateway and
+try again. If it joins there but not in its final place, the radio signal is too weak: add a
+second gateway.
+
+Alerts arrive late
+Alerts are normally sent within 60 seconds. If they take longer, open the portal and check
+the queue. A queue of more than 500 readings means the internet connection is too slow.
+
+Factory reset
+Hold the pin button for 20 seconds until the lamp flashes red. This removes the gateway from
+the portal. The joined loggers keep recording and must be joined again.

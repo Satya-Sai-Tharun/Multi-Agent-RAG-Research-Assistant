@@ -1,0 +1,72 @@
+Kestrel 400 Laboratory Logger: Overview
+The Kestrel 400 is a bench instrument for laboratories, freezers and incubators. It has no
+built-in sensor. Instead it has four sockets for external probes, and each probe is read
+separately.
+
+Size and housing
+The logger weighs 890 grams and is rated IP20, so it is for indoor use only. It runs from a
+12 volt mains adapter. A built-in rechargeable battery keeps it running for 36 hours when
+the power fails. Internal memory holds 2 million readings.
+
+Measurement
+The range depends on the probe. The PT-1 probe measures from minus 90 to 150 degrees Celsius
+with an accuracy of plus or minus 0.05 degrees. The PT-2 probe is made for liquid nitrogen
+and measures from minus 200 to 50 degrees with an accuracy of plus or minus 0.3 degrees. The
+HX probe measures relative humidity with an accuracy of plus or minus 1 percent.
+
+What is in the box
+Each unit ships with one PT-1 probe, the mains adapter and a network cable. Other probes are
+ordered separately. The standard warranty is 60 months from the date of purchase, but probes
+are covered for only 12 months.
+
+Kestrel 400 Laboratory Logger: Installation
+Place the logger on a level surface with at least 10 centimetres of free space behind it. Do
+not place it on top of a freezer, because warm air from the compressor disturbs the
+electronics.
+
+Connecting probes
+Switch the logger off before connecting a probe. Push the plug in until the ring turns
+green. The socket number is shown on the display beside each reading. A probe cable may be
+extended to 25 metres with the CX extension; longer cables make the readings unreliable.
+
+Network
+Connect the network cable. The logger gets its address automatically and appears in Halden
+Desk within two minutes. It does not use LoRa radio and does not need a gateway. Readings
+are sent over an encrypted connection on port 8883, which the firewall must allow.
+
+Sampling
+The default interval is 1 minute. The shortest interval is 1 second, but at that rate only
+two probes can be used at the same time.
+
+Kestrel 400 Laboratory Logger: Calibration
+The logger itself never needs calibration. Each probe has its own chip that stores its
+calibration data, so a probe can be moved to another logger without calibrating it again.
+
+Probes for normal use
+Calibrate PT-1 and HX probes every 12 months. PT-1 probes need an ice bath and the CK-4 kit.
+HX probes use the same reference salts as the CK-2 kit.
+
+Probes for liquid nitrogen
+PT-2 probes cannot be calibrated on site. Send them to the service centre in Halden every 24
+months. The service takes ten working days, and a loan probe is available on request.
+
+Limits
+If the correction of a PT-1 probe is larger than 0.5 degrees, replace the probe. Do not try
+to repair it. Certificates are created by Halden Desk as signed PDF files and are kept for
+as long as the customer's account exists.
+
+Kestrel 400 Laboratory Logger: Alarms and Faults
+Each socket has its own alarm limits. When a reading passes a limit, the logger sounds a
+buzzer, lights the red lamp and sends an email to up to ten addresses. The buzzer can be
+silenced for 30 minutes at a time. It cannot be switched off for good.
+
+Fault codes
+Error E1 means the internal memory failed. Contact the service centre. Error E4 means a
+probe was unplugged while recording. Plug it in again and press Confirm. Error E6 means the
+logger runs on battery because the mains supply failed. Error E8 means that the network has
+been unreachable for 15 minutes; readings are stored and sent later.
+
+Reset
+To reset the logger, press the small button behind the front cover with a paper clip. A
+reset clears the alarm limits and email addresses. It keeps the readings and the calibration
+data of the probes.

@@ -12,6 +12,8 @@ use uuid::Uuid;
 use crate::{db::TenantContext, error::AppError};
 
 pub const MAX_FILE_SIZE: usize = 50 * 1024 * 1024;
+const WRONG_KIND: AppError =
+    AppError::Invalid("Only PDF, Word (.docx), text and Markdown files can be uploaded.");
 
 #[derive(Clone)]
 pub struct Files {
@@ -33,25 +35,28 @@ impl Files {
             .join(document.to_string())
     }
 
-    /// Streams a PDF to disk and returns its SHA-256. Leaves no file behind on failure.
-    pub async fn receive_pdf(
+    /// Streams an upload to disk and returns its SHA-256. The file must start with
+    /// `signature`; without one it must be text. Leaves no file behind on failure.
+    pub async fn receive(
         &self,
         tenant: &TenantContext,
         document: Uuid,
         body: Body,
+        signature: &[u8],
     ) -> Result<[u8; 32], AppError> {
-        let result = self.receive(tenant, document, body).await;
+        let result = self.store(tenant, document, body, signature).await;
         if result.is_err() {
             self.discard(tenant, document).await;
         }
         result
     }
 
-    async fn receive(
+    async fn store(
         &self,
         tenant: &TenantContext,
         document: Uuid,
         mut body: Body,
+        signature: &[u8],
     ) -> Result<[u8; 32], AppError> {
         let mut file = self.create(tenant, document).await?;
         let mut hash = Sha256::new();
@@ -66,18 +71,19 @@ impl Files {
             if size > MAX_FILE_SIZE {
                 return Err(AppError::TooLarge);
             }
-            let missing = 5_usize.saturating_sub(start.len()).min(data.len());
+            let missing = signature.len().saturating_sub(start.len()).min(data.len());
             start.extend_from_slice(&data[..missing]);
-            if !b"%PDF-".starts_with(&start) {
-                return Err(AppError::Invalid("Only PDF files can be uploaded."));
+            // No text holds a zero byte, and nearly every other kind of file does.
+            if !signature.starts_with(&start) || (signature.is_empty() && data.contains(&0)) {
+                return Err(WRONG_KIND);
             }
             hash.update(&data);
             file.write_all(&data)
                 .await
                 .context("cannot store the upload")?;
         }
-        if start.len() < 5 {
-            return Err(AppError::Invalid("Only PDF files can be uploaded."));
+        if size == 0 || start.len() < signature.len() {
+            return Err(WRONG_KIND);
         }
         file.sync_all().await.context("cannot store the upload")?;
         Ok(hash.finalize().into())

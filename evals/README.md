@@ -2,8 +2,8 @@
 
 Measures a running server over HTTP, the way a browser uses it.
 
-- `corpus/`: seven synthetic documents, 22 pages. Halden Instruments and everything in them is invented. A form feed separates pages; the client turns each file into a PDF.
-- `golden.jsonl`: 50 questions. 28 single facts, 8 that need two pages, 4 follow-ups, 10 the documents cannot answer.
+- `corpus/`: 26 synthetic documents, 70 pages. Halden Instruments and everything in them is invented. A form feed separates pages; the client turns each file into a PDF.
+- `golden.jsonl`: 140 questions. 67 single facts, 11 in words the documents do not use, 17 that need several pages, 4 follow-ups, 5 broad ones, 12 at the end of a longer conversation, 24 the documents cannot answer. The first 50 are the original set.
 - `results/`: saved runs, including every answer.
 
 ## Run it
@@ -15,6 +15,32 @@ cargo run -p server -- eval --label my-run --api http://localhost:8080
 ```
 
 The address must equal `RAG_PUBLIC_URL`. For a follow-up question the client first asks the earlier questions, so the server is judged on its own conversation.
+
+## Stage 5: what did not help, 2026-12-23
+
+Same machine and models as below. The set is now 140 questions on 26 documents, so these numbers do not compare with the 50-question ones. The two baseline runs are saved as `results/stage5-base-run1.json` and `run2.json`.
+
+| Change | Recall@5 | MRR | Accuracy | Declined answerable | Declined unanswerable | Complete answer, p50 |
+|---|---|---|---|---|---|---|
+| **None, run 1** | 0.940 | 0.835 | 0.931 | 0.026 | 0.875 | 0.50 s |
+| **None, run 2** | 0.940 | 0.830 | 0.922 | 0.026 | 0.875 | 0.55 s |
+| Short sections joined, three earlier questions searched, run 1 | 0.951 | 0.860 | 0.922 | 0.017 | 0.875 | 0.70 s |
+| The same, run 2 | 0.951 | 0.850 | 0.914 | 0.017 | 0.875 | 0.82 s |
+| Three earlier questions searched | 0.944 | 0.832 | 0.931 | 0.026 | 0.875 | 0.57 s |
+| Short sections joined, up to 200 tokens | 0.943 | 0.860 | 0.897 | 0.017 | 0.833 | 0.72 s |
+| Five passages instead of eight | 0.940 | 0.834 | 0.853 | 0.060 | 0.917 | 0.42 s |
+| Earlier questions marked as already answered | 0.940 | 0.828 | 0.914 | 0.034 | 0.875 | 0.61 s |
+| Reranker (`llama3.2:3b` orders 12 passages, 8 used) | 0.971 | 0.758 | 0.905 | 0.026 | 0.958 | 1.05 s |
+| Planner (`llama3.2:3b` adds up to 3 searches) | 0.897 | 0.774 | 0.871 | 0.043 | 0.917 | 0.97 s |
+
+**Nothing was kept.** No change raised accuracy, and one question is 0.009. Apart from the baseline and the first change, each row is a single run.
+
+- **Joined sections find more but answer no better.** Search alone, measured without the answer model, put 0.986 of the expected pages in the top 8, against 0.958. The small model then did worse with the longer passages.
+- **The reranker declines more unanswerable questions,** 23 of 24 against 21, but declines or misses more answerable ones and doubles the time.
+- **No evidence threshold works.** Cutting off weak matches at a cosine similarity of 0.65 would stop 5 of 22 unanswerable questions and also 9 of 100 answerable ones.
+- **A verifier by `llama3.2:3b` is unusable.** It caught 66 of 66 sentences with a changed number, but also rejected 37 of 74 correct ones, at 2 s each.
+
+These results are for these models and this corpus. Try the reranker and verifier again with a larger model.
 
 ## Rust server, 2026-12-23
 
@@ -62,8 +88,8 @@ Two runs, restarting the server in between. `llama3.2:3b` answers, `llama3.2:1b`
 
 ## Limits
 
-- **Short conversations only.** Follow-ups here have one earlier question. In two browser tests, a broad fourth question about the Kestrel manuals got "not found", although they cover it. One of the two questions was repeated alone and after a single earlier question, and was answered 15 times out of 15. The cause is not known yet.
+- **Short conversations only.** Follow-ups here have one earlier question. In two browser tests, a broad fourth question about the Kestrel manuals got "not found", although they cover it. One of the two questions was repeated alone and after a single earlier question, and was answered 15 times out of 15. The cause is not known. The 12 long conversations added in stage 5 were all answered correctly, so the set does not reproduce it.
 - **Noisy.** 16 of 50 questions changed between right and wrong across the two runs. Do not read meaning into a difference of a few points; repeat runs.
-- **Small.** The corpus has 22 to 30 chunks, so recall is easier here than in real use.
+- **Small.** The corpus has 70 pages and about 200 chunks, so recall is easier here than in real use.
 - **Keyword scoring.** An answer is correct if it contains the expected terms, even if it also says something false. Declining is detected from set phrases, so an unusual wording is missed. Read the saved answers.
 - **Clean PDFs.** They do not test extraction; [extraction.md](./extraction.md) does.

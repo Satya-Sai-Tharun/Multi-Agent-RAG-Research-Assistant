@@ -3165,6 +3165,7 @@ dependencies = [
  "html2text",
  "http-body-util",
  "pdf_oxide",
+ "quick-xml",
  "rand",
  "reqwest",
  "rlimit",
@@ -3179,6 +3180,7 @@ dependencies = [
  "tracing-subscriber",
  "url",
  "uuid",
+ "zip",
 ]
 
 [[package]]

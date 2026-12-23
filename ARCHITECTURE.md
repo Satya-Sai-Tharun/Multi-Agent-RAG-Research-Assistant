@@ -18,15 +18,16 @@ It ships as **open-source software that people host themselves**. One installati
 
 ### Answers
 
-- **A citation is checked for existence, not for support.** The server removes markers that match no passage, but does not test whether the passage supports the sentence. The verifier is planned for stage 5.
-- **Quality is measured on a small, clean, synthetic corpus** of 22 pages. See [`evals/`](./evals/README.md) for the numbers and their limits.
+- **A citation is checked for existence, not for support.** The server removes markers that match no passage, but does not test whether the passage supports the sentence. A verifier using the answer model [was measured](./evals/README.md) and rejected too many correct answers.
+- **Quality is measured on a small, clean, synthetic corpus** of 70 pages. See [`evals/`](./evals/README.md) for the numbers and their limits.
 - **Long conversations can get a wrong "not found".** Seen twice, cause unknown.
-- **No reranker and no evidence threshold.** The best eight passages always go to the model, however weak they are.
+- **No reranker and no evidence threshold.** The best eight passages always go to the model, however weak they are. Both [were measured](./evals/README.md) in stage 5 and not kept.
 
 ### Documents
 
 - No OCR: scanned pages fail with `no_text_found`.
 - Tables lose their structure, headings are guessed, and some scripts (Telugu in our tests) cannot be extracted. See [`evals/extraction.md`](./evals/extraction.md).
+- Word files lose headers, footers, footnotes and comments, and have no page numbers, so a citation shows the passage without a link.
 - Full-text search uses English word forms.
 - On Windows the extraction process has a time limit but no memory limit.
 
@@ -241,7 +242,7 @@ Rules:
 - **Say so when there is no source.** An answer without a valid citation gets the verdict `uncited`, and the app shows a warning.
 - **Every extra step must earn its place.** Each costs latency. The planner did not, and was removed.
 
-*Planned for stage 5, each kept only if golden-set numbers support it:* a reranker, an evidence threshold with one broader search **before** generation (afterwards the user has already read the answer), and a verifier that labels the answer but never rewrites it.
+A reranker, an evidence threshold, a verifier and a planner [were measured](./evals/README.md) and none was kept. If one is tried again: a second, broader search must happen **before** generation (afterwards the user has already read the answer), and a verifier labels the answer but never rewrites it.
 
 ### Streaming contract
 
@@ -262,7 +263,7 @@ Every stream ends with exactly one `done` or `error`; a client must treat a stre
 
 ## 7. Ingestion
 
-1. The API streams the upload to disk, enforcing the size cap **while reading**, checks the file signature, and computes a SHA-256.
+1. The API streams the upload to disk, enforcing the size cap **while reading**, checks that the content fits the kind its name gives, and computes a SHA-256.
 2. In one transaction it inserts the document and its job, then returns `202`. If that fails, the stored file is removed.
 3. A worker claims the job with a lease and renews it while working. A crashed worker's job becomes claimable when the lease expires.
 4. `rag extract` runs as a **child process** with a time limit, and a memory limit except on Windows. PDF parsers handle hostile input, and a stuck thread cannot be killed but a process can.

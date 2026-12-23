@@ -1,0 +1,34 @@
+Incident Report 0431: Battery Fire at the Oslo Workshop
+On 6 June 2024 a lithium pack caught fire in the repair workshop in Oslo. The fire started
+at 16:35 and was put out by staff within 4 minutes. One technician was treated for smoke and
+returned to work the next day.
+
+Damage
+A workbench, two measuring instruments and 17 loggers were destroyed. The loss was valued at
+23,500 euros. The workshop was closed for 6 days, and 48 repairs were delayed by an average
+of 9 days.
+
+Fire service
+The fire service arrived after 11 minutes. It praised the quick reaction but criticised that
+packs were stored beside the exit door.
+
+The report was written by Lena Falk, the safety officer.
+
+Incident Report 0431: Cause and Actions
+The pack came from a Kestrel 300 that a customer had returned with a cracked housing. Water
+had entered the pack. The technician connected it to a charger, although Kestrel 300 packs
+are not rechargeable. The charger was an unmarked universal model.
+
+Action 1: remove universal chargers from all workshops. Completed on 7 June 2024.
+
+Action 2: store returned packs in a fireproof box, at least 5 metres from any exit.
+Completed on 14 June 2024. Owner: Lena Falk.
+
+Action 3: print "Do not charge" on every lithium pack. Completed on 1 September 2024. Owner:
+Mats Eriksen.
+
+Action 4: fire training for workshop staff every 12 months. The first course took place on
+24 September 2024.
+
+Action 5: ask the supplier for a pack that switches itself off when wet. This action is
+still open. Owner: Mats Eriksen.

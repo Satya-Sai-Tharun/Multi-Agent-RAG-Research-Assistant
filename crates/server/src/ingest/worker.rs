@@ -134,7 +134,7 @@ impl Worker {
 
         let kind = match &source.url {
             Some(url) => self.download(job, id, url).await?,
-            None => Kind::Pdf,
+            None => Kind::of_upload(&source.name),
         };
         let file = self.files.path(&job.tenant, id);
         let pages = extract::run(&self.program, kind, &file).await?;
