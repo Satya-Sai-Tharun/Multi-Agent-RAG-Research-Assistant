@@ -69,7 +69,7 @@ A stage is finished when every exit criterion is met, not when its tasks are mos
 - [ ] Test chunk size, evidence threshold, and a planner on a larger corpus
 - [ ] Reranker, kept only if it helps
 - [ ] Verifier, kept only if it catches unsupported claims
-- [ ] More formats: TXT and Markdown first, then DOCX
+- [x] More formats: TXT, Markdown and DOCX
 
 **Exit:** each shipped change has committed before-and-after results.
 

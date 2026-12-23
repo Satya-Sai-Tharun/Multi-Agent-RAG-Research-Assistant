@@ -146,6 +146,7 @@ async fn read(mut response: reqwest::Response) -> Result<Download, Failure> {
         _ if bytes.starts_with(b"%PDF-") => Kind::Pdf,
         "text/html" | "application/xhtml+xml" => Kind::Html,
         "text/plain" | "text/markdown" => Kind::Text,
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document" => Kind::Docx,
         _ => return Err(Failure::Permanent("unsupported_type")),
     };
     Ok(Download { kind, bytes })

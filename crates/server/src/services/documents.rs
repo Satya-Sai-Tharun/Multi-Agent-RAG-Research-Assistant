@@ -8,6 +8,7 @@ use uuid::Uuid;
 use crate::{
     db::{Db, Session, Source},
     error::AppError,
+    ingest::extract::Kind,
     providers::files::Files,
 };
 
@@ -33,7 +34,9 @@ pub async fn upload(
         ));
     }
     let id = Uuid::new_v4();
-    let hash = files.receive_pdf(&session.tenant, id, body).await?;
+    let hash = files
+        .receive(&session.tenant, id, body, Kind::of_upload(name).signature())
+        .await?;
     let source = Source {
         kind: "upload".into(),
         url: None,

@@ -106,8 +106,8 @@ Written for people running their own copy: install and upgrade guide, TLS setup,
 | `GET`, `POST /api/setup` | Is an owner needed; create it |
 | `POST /api/login`, `POST /api/logout`, `GET /api/me` | Session |
 | `GET /api/status` | Model name, whether it is local, whether it answers |
-| `GET /api/documents`, `POST /api/documents?name=` | List; upload a PDF as the request body |
-| `POST /api/documents/url` | Add a web page, PDF or text file by address |
+| `GET /api/documents`, `POST /api/documents?name=` | List; upload a PDF, Word, text or Markdown file as the request body |
+| `POST /api/documents/url` | Add a web page or a file by address |
 | `GET`, `DELETE /api/documents/{id}` | Status with failure reason; delete everything |
 | `POST /api/documents/{id}/retry`, `GET /api/documents/{id}/file` | Ingest again; the original PDF |
 | `POST /api/ask` | Ask; answers as a [stream](./ARCHITECTURE.md#streaming-contract) |

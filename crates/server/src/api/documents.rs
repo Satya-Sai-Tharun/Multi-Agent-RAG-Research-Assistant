@@ -66,7 +66,7 @@ pub async fn file(
     Ok((headers, bytes))
 }
 
-/// The request body is the PDF itself.
+/// The request body is the file itself; the name's extension tells its kind.
 pub async fn upload(
     State(state): State<AppState>,
     CurrentUser(session): CurrentUser,

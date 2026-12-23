@@ -27,6 +27,7 @@ It ships as **open-source software that people host themselves**. One installati
 
 - No OCR: scanned pages fail with `no_text_found`.
 - Tables lose their structure, headings are guessed, and some scripts (Telugu in our tests) cannot be extracted. See [`evals/extraction.md`](./evals/extraction.md).
+- Word files lose headers, footers, footnotes and comments, and have no page numbers, so a citation shows the passage without a link.
 - Full-text search uses English word forms.
 - On Windows the extraction process has a time limit but no memory limit.
 
@@ -262,7 +263,7 @@ Every stream ends with exactly one `done` or `error`; a client must treat a stre
 
 ## 7. Ingestion
 
-1. The API streams the upload to disk, enforcing the size cap **while reading**, checks the file signature, and computes a SHA-256.
+1. The API streams the upload to disk, enforcing the size cap **while reading**, checks that the content fits the kind its name gives, and computes a SHA-256.
 2. In one transaction it inserts the document and its job, then returns `202`. If that fails, the stored file is removed.
 3. A worker claims the job with a lease and renews it while working. A crashed worker's job becomes claimable when the lease expires.
 4. `rag extract` runs as a **child process** with a time limit, and a memory limit except on Windows. PDF parsers handle hostile input, and a stuck thread cannot be killed but a process can.

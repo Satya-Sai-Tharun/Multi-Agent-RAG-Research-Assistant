@@ -1,6 +1,6 @@
 # Multi-Agent RAG Research Assistant
 
-Upload PDFs or web pages, ask questions, and get answers that link to the exact page they came from. It works with local models through [Ollama](https://ollama.com), so documents can stay on your machine. Open source and self-hosted.
+Upload PDFs, Word files, text or Markdown, or add web pages. Ask questions, and get answers that link to the exact page or passage they came from. It works with local models through [Ollama](https://ollama.com), so documents can stay on your machine. Open source and self-hosted.
 
 > **Status: under development, no release yet.** It is written entirely in Rust and replaced a Python and Next.js prototype. It has accounts and keeps each workspace's data separate, but there is no upgrade guide, backup guide or rate limiting yet. Until the first release a database may have to be recreated.
 
@@ -75,7 +75,7 @@ Any server with an OpenAI-compatible API works; the settings are in [`.env.examp
 - **A citation shows where to look, not that the answer is right.** The server checks that the passage exists, not that it supports the sentence.
 - **No OCR.** Scanned pages fail with a message saying no text was found.
 - **English works best.** Keyword search is set up for English, and Telugu text could not be extracted in [our tests](./evals/extraction.md).
-- **PDF, web pages and plain text by link only.** Uploads must be PDFs of up to 50 MB.
+- **PDF, Word (.docx), text and Markdown,** up to 50 MB each, and web pages by link. Text files must be UTF-8. Word headers, footers, footnotes and comments are not read.
 - **One user per server for now.** There are no invitations yet.
 
 The full list is in [ARCHITECTURE.md §1](./ARCHITECTURE.md#1-limitations-today).

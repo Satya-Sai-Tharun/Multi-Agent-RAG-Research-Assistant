@@ -19,6 +19,7 @@ futures-util = { version = "0.3.34", default-features = false }
 html2text = "0.17.4"
 http-body-util = "0.1.5"
 pdf_oxide = { version = "0.3.78", default-features = false, features = ["legacy-crypto"] }
+quick-xml = "0.42.0"
 rand = "0.10.5"
 reqwest = { version = "0.13", default-features = false, features = ["json", "multipart", "rustls"] }
 serde = { version = "1", features = ["derive"] }
@@ -31,6 +32,7 @@ tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", features = ["json", "env-filter"] }
 url = "2.5.9"
 uuid = { version = "1.29.3", features = ["v4", "serde"] }
+zip = { version = "9.10.1", default-features = false, features = ["deflate"] }
 
 [lints]
 workspace = true

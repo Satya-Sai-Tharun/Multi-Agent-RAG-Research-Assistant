@@ -58,7 +58,7 @@ pub fn split(pages: &[Page]) -> Vec<Chunk> {
 /// ponytail: a guess from the text alone, because the extractor does not report font
 /// sizes here. A wrong guess only changes where a chunk starts.
 fn is_heading(line: &str) -> bool {
-    if line.starts_with("# ") || line.starts_with("## ") || line.starts_with("### ") {
+    if line.starts_with('#') && line.trim_start_matches('#').starts_with(' ') {
         return true;
     }
     line.chars().count() <= 80

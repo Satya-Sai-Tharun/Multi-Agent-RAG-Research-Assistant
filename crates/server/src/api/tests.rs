@@ -316,7 +316,7 @@ async fn upload_retry_and_delete_leave_nothing_behind(owner: PgPool) {
         StatusCode::NOT_FOUND
     );
 
-    // The same content again, and files that are not PDFs or are too large.
+    // The same content again, and files that are too large or not what their name says.
     let mut large = vec![b'x'; MAX_FILE_SIZE + 1];
     large[..5].copy_from_slice(b"%PDF-");
     for (body, expected) in [
@@ -331,7 +331,33 @@ async fn upload_retry_and_delete_leave_nothing_behind(owner: PgPool) {
             expected
         );
     }
+    for (name, body) in [
+        ("b.txt", "bin\0ary"),
+        ("b.txt", ""),
+        ("b.docx", "%PDF-1.7 content"),
+        ("b.exe", "text"),
+    ] {
+        assert_eq!(
+            upload(&app, name, &session, body).await.status(),
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "{name}"
+        );
+    }
     assert_eq!(stored_files(&owner), 1, "refused uploads leave no file");
+
+    // Text is accepted, but like a web page it is never served back.
+    let notes = upload(&app, "notes.MD", &session, "# Notes").await;
+    assert_eq!(notes.status(), StatusCode::ACCEPTED);
+    let notes = json_body(notes).await["id"].as_str().unwrap().to_owned();
+    let notes = format!("/api/documents/{notes}");
+    assert_eq!(
+        status(&app, "GET", &format!("{notes}/file"), &session, Value::Null).await,
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        status(&app, "DELETE", &notes, &session, Value::Null).await,
+        StatusCode::NO_CONTENT
+    );
 
     let retry = format!("{path}/retry");
     assert_eq!(
