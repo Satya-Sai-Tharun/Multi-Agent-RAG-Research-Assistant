@@ -128,8 +128,7 @@ Written for people running their own copy: install and upgrade guide, TLS setup,
 
 ## 7. Next tasks
 
-1. Ask GitHub Support to remove the old pull request commits.
-2. Stage 5: find a case that reproduces the wrong "not found". Stage 6 after that.
+1. Stage 5: find a case that reproduces the wrong "not found". Stage 6 after that.
 
 ---
 
