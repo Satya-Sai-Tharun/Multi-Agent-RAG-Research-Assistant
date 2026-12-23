@@ -1,0 +1,33 @@
+Customer Story: Tomatoes at Nordlys Greenhouses
+Nordlys Greenhouses grows tomatoes on 6 hectares near Hamar. In winter, heating is its
+largest cost. Before the project, one thermometer in each greenhouse controlled the heating.
+
+The project
+In November 2023 the company installed 72 Kestrel 300 loggers and 3 gateways. The loggers
+showed that the corners were up to 5 degrees colder than the middle, and that a door in
+greenhouse 4 stood open for 2 hours every morning.
+
+Results
+After new curtains and an automatic door, the company used 17 percent less energy in the
+first winter. Grey mould fell by a third because damp spots were found early. The system
+paid for itself in 14 months.
+
+In her own words
+"We heated the middle and hoped for the corners," says Solveig Moen, who runs the company
+with her brother.
+
+Customer Story: What Nordlys Greenhouses Would Do Differently
+Start small
+The first 20 loggers were mounted too low, between the plants, where leaves covered them.
+They were moved to 2 metres after a month. Nordlys recommends a trial in one greenhouse
+first.
+
+Alerts
+At first the company set narrow limits and received up to 60 alerts a day. Staff began to
+ignore them. Now a limit must be passed for 20 minutes before an alert is sent, and there
+are about 2 alerts a day.
+
+Next steps
+Nordlys wants to use the carbon dioxide readings to control ventilation. A test in
+greenhouse 2 began in September 2024. The company also plans to give its data to a research
+project on the use of light at night.

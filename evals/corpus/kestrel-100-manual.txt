@@ -1,0 +1,55 @@
+Kestrel 100 Pocket Logger: Overview
+The Kestrel 100 was the first logger sold by Halden Instruments. It records temperature only
+and has no humidity sensor. It was made from 2014 to 2019 and is no longer sold, but spare
+parts will be supplied until the end of 2027.
+
+Size and housing
+The logger weighs 120 grams and fits in a coat pocket. The housing is rated IP42, which
+means it must be kept dry. Internal memory holds 8,000 readings. When memory is full, the
+logger stops recording. This is different from later models, which overwrite the oldest
+readings.
+
+Measurement
+The operating range is 0 to 40 degrees Celsius. Temperature accuracy is plus or minus 1
+degree. Below freezing the display may turn black. This does no lasting harm, and the
+display recovers when the logger warms up.
+
+What is in the box
+Each unit shipped with a belt clip, one CR2450 coin cell and a mini USB cable. The standard
+warranty was 12 months from the date of purchase, so no Kestrel 100 is still under warranty.
+
+Kestrel 100 Pocket Logger: Use
+Starting a recording
+Press the front button once to wake the logger and twice to start recording. A small arrow
+in the corner of the display shows that recording is running. Press the button for 3 seconds
+to stop.
+
+Sampling interval
+The interval is fixed at 15 minutes and cannot be changed. With this interval the memory
+lasts about 83 days.
+
+Reading the data
+Connect the mini USB cable to a computer. The logger appears as a removable disk with one
+file named LOG.CSV. No special software is needed. Halden Desk version 4 and later can no
+longer open files from the Kestrel 100; use version 3.8 or a spreadsheet instead.
+
+Battery
+A coin cell lasts about 9 months. Remove the cell if the logger will not be used for more
+than 30 days, because an empty cell can leak. Taking the cell out erases the clock but not
+the stored readings.
+
+Kestrel 100 Pocket Logger: Faults
+Error E1 means the clock was lost after a battery change. Set it again by copying a file
+named TIME.TXT to the logger.
+
+Error E2 means the memory is full. Copy the readings to a computer and delete LOG.CSV to
+continue.
+
+Error E4 means the coin cell is almost empty. Replace it within a week.
+
+The Kestrel 100 cannot be calibrated by the user. Halden Instruments stopped its calibration
+service for this model in June 2023. For measurements that need a certificate, use a Kestrel
+200 or a later model.
+
+Old units must not be thrown away with household waste. Return them to any Halden
+Instruments office, which recycles them free of charge.

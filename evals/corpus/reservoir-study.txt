@@ -1,0 +1,30 @@
+Algae and Temperature in the Tarn Reservoir: Summary
+The Tarn Reservoir supplies drinking water to 85,000 people. Blooms of blue-green algae have
+closed the intake five times since 2015. We studied whether water temperature gives an early
+warning.
+
+Measurements were made from April to October 2021 at 6 floating stations. Blooms started
+when the water at 1 metre depth stayed above 20.5 degrees for 9 days in a row.
+
+This rule gave a warning 6 days before the bloom was visible. In 2021 the water company used
+the warning to lower its intake from 4 to 11 metres, and the supply was not interrupted.
+
+We recommend the rule for reservoirs of similar depth, up to about 35 metres.
+
+Algae and Temperature in the Tarn Reservoir: Methods and Results
+Stations
+Each station carried 5 temperature probes at depths of 1, 3, 6, 10 and 15 metres. Readings
+were taken every 10 minutes. Water samples for counting algae were taken by boat twice a
+week.
+
+Results
+Two blooms occurred, on 3 July and on 14 August. The highest surface temperature was 24.7
+degrees, on 11 August. The July bloom lasted 12 days and the August bloom 19 days.
+
+Phosphorus
+Phosphorus explained how large a bloom became but not when it started. The level was 34
+micrograms per litre in July and 52 in August.
+
+Limits
+Only two blooms could be studied. Station 4 broke loose in a storm on 30 August, so its data
+end there.

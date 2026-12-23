@@ -2,7 +2,7 @@
 
 Status and exit criteria for the move to Rust. The reasoning and task detail are in [`AI_IMPLEMENTATION_PLAN.md`](./AI_IMPLEMENTATION_PLAN.md).
 
-**Stages 1 to 4 are built:** server and web app are both Rust. **Next: stage 5.** Two stage 0 tasks remain, both in GitHub settings or support.
+**Stages 1 to 4 are built:** server and web app are both Rust. **Stage 5 has one task open,** the wrong "not found". Two stage 0 tasks remain, both in GitHub settings or support.
 
 A stage is finished when every exit criterion is met, not when its tasks are mostly done. Finish one before starting the next.
 
@@ -64,11 +64,11 @@ A stage is finished when every exit criterion is met, not when its tasks are mos
 
 ## Stage 5: Answer quality
 
-- [ ] Grow the golden set to 100 or more questions
+- [x] Grow the golden set to 100 or more questions: 140
 - [ ] Find why long conversations sometimes get "not found" for answerable questions
-- [ ] Test chunk size, evidence threshold, and a planner on a larger corpus
-- [ ] Reranker, kept only if it helps
-- [ ] Verifier, kept only if it catches unsupported claims
+- [x] Test chunk size, evidence threshold, and a planner on a larger corpus: [none helped](./evals/README.md)
+- [x] Reranker, kept only if it helps: not kept
+- [x] Verifier, kept only if it catches unsupported claims: not kept, it rejects half the correct ones
 - [x] More formats: TXT, Markdown and DOCX
 
 **Exit:** each shipped change has committed before-and-after results.

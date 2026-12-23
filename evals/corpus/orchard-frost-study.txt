@@ -1,0 +1,48 @@
+Predicting Frost in Apple Orchards of the Upper Vell: Summary
+Late frost destroys apple blossom. We tested whether cheap loggers can warn growers early
+enough to act. Twelve orchards took part from March to May 2023.
+
+A warning based on temperature and humidity at 18:00 predicted 27 of 31 frost nights, with 5
+false alarms. A warning based on the public weather forecast predicted only 16 of the 31.
+
+Growers had on average 7.5 hours between the warning and the first damage. This is enough to
+start sprinklers or candles.
+
+We conclude that one networked logger for each 2 hectares is enough on even ground. On
+slopes, a second logger at the lowest point is needed, because cold air collects there.
+
+Predicting Frost in Apple Orchards of the Upper Vell: Methods
+Loggers
+Each orchard had between 2 and 6 Kestrel 300 loggers, 41 in total, mounted 1.5 metres above
+the ground under a radiation shield. The sampling interval was 5 minutes. A gateway stood in
+the barn of each farm.
+
+Frost night
+We counted a night as a frost night when any logger in the orchard fell below minus 1 degree
+for at least 30 minutes.
+
+Model
+A logistic regression used the temperature, the humidity and the wind speed at 18:00. Wind
+speed came from the nearest public weather station. The model was trained on data from 2021
+and 2022 and tested on 2023.
+
+Missing data
+Three loggers stopped for more than a day because birds had damaged the antennas. Their
+readings were left out for those days.
+
+Predicting Frost in Apple Orchards of the Upper Vell: Results
+The model found 87 percent of the frost nights. The four missed nights had wind that dropped
+after midnight, which the model could not know at 18:00.
+
+Damage
+In orchards that used the warning, 6 percent of the blossom was lost. In orchards without
+the warning, 23 percent was lost. The difference in harvest was about 4 tonnes per hectare.
+
+Cost
+Sprinklers cost about 95 euros per hectare and night. A false alarm therefore costs a grower
+with 5 hectares about 475 euros. All growers said that they would accept up to 10 false
+alarms in a season.
+
+Limits
+The study covers one valley and one spring. Candles were used in only two orchards, so we
+cannot say whether they work as well as sprinklers.
