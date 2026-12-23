@@ -2,7 +2,7 @@
 
 Status and exit criteria for the move to Rust. The reasoning and task detail are in [`AI_IMPLEMENTATION_PLAN.md`](./AI_IMPLEMENTATION_PLAN.md).
 
-**Stages 1 to 4 are built:** server and web app are both Rust. **Stage 5 has one task open,** the wrong "not found". Two stage 0 tasks remain, both in GitHub settings or support.
+**Stages 1 to 4 are built:** server and web app are both Rust. **Stage 5 has one task open,** the wrong "not found".
 
 A stage is finished when every exit criterion is met, not when its tasks are mostly done. Finish one before starting the next.
 
@@ -11,9 +11,9 @@ A stage is finished when every exit criterion is met, not when its tasks are mos
 ## Stage 0: Baseline
 
 - [x] Purge `backend/.env`, `backend/uploads` and `backend/chroma_db` from `dev` and `main` (2026-12-22)
-- [ ] **Ask GitHub Support to remove the old commits** still served through pull requests 1 to 3
+- [x] GitHub Support asked to remove the old commits still served through pull requests 1 to 3
 - [x] Fix CI: ESLint back to 9, `trivy-action` pinned by commit, frontend image on Node 22
-- [ ] Require CI checks on `dev` and `main` (GitHub branch settings)
+- [x] CI checks required on `dev` and `main`
 - [x] Untrack the 36 committed `.pyc` files
 - [x] Fix search after delete in the prototype, with a test
 - [x] Apache-2.0 chosen and `LICENSE` added
