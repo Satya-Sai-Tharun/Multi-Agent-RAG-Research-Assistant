@@ -10,8 +10,12 @@ pub enum AppError {
     Unauthenticated,
     WrongCredentials,
     WrongOrigin,
+    Forbidden,
     NotFound,
     SetupDone,
+    Duplicate,
+    NotFailed,
+    TooLarge,
     DatabaseUnavailable(sqlx::Error),
     Internal(anyhow::Error),
 }
@@ -60,6 +64,26 @@ impl IntoResponse for AppError {
                 StatusCode::FORBIDDEN,
                 "wrong_origin",
                 "This request did not come from the application's own address.",
+            ),
+            Self::Forbidden => (
+                StatusCode::FORBIDDEN,
+                "forbidden",
+                "Your role does not allow this.",
+            ),
+            Self::Duplicate => (
+                StatusCode::CONFLICT,
+                "duplicate",
+                "This document has already been added.",
+            ),
+            Self::NotFailed => (
+                StatusCode::CONFLICT,
+                "not_failed",
+                "Only a failed document can be retried.",
+            ),
+            Self::TooLarge => (
+                StatusCode::PAYLOAD_TOO_LARGE,
+                "too_large",
+                "The file is larger than 50 MB.",
             ),
             Self::NotFound => (StatusCode::NOT_FOUND, "not_found", "Not found."),
             Self::SetupDone => (

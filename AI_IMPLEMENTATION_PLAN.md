@@ -56,7 +56,7 @@ Stable versions checked on crates.io on 2026-12-22. Pin exact versions in `Cargo
 | Object storage | local files | `object_store` | 0.14.3 | Local disk and S3 through one API |
 | Chunking | langchain-text-splitters | `text-splitter` | 0.33.6 | Token-aware; Markdown-aware |
 | HTML | BeautifulSoup | `scraper` | 0.29 | |
-| PDF | PyMuPDF | **decided by gate 2** | — | `pdfium-render` or `pdf_oxide` |
+| PDF | PyMuPDF | `pdf_oxide` | 0.3.78 | Chosen by gate 2 |
 | Reranker | none | `fastembed` | 8.0.0 | Stage 5 only. Depends on `ort`, which has only pre-releases |
 | UI | React, Zustand | `leptos` | 0.8.23 | 0.9 is a release candidate; do not start on it |
 | Markdown | none | `pulldown-cmark`, `ammonia` | 0.13, 4.2 | Render, then sanitize |
@@ -91,7 +91,7 @@ You cannot show that a rewrite is not a regression without measuring the origina
 
 ### Stage 2: Ingestion
 
-**Gate 2, PDF extraction.** Before writing the pipeline, run both candidates and PyMuPDF over about 30 varied PDFs: multi-column, tables, scanned, malformed, non-Latin.
+**Gate 2, PDF extraction.** Passed on 2026-12-23 with `pdf_oxide`; see [`evals/extraction.md`](./evals/extraction.md). The plan was: before writing the pipeline, run both candidates and PyMuPDF over about 30 varied PDFs: multi-column, tables, scanned, malformed, non-Latin.
 
 - Compare text similarity per page, reading order, page numbers, crashes and time.
 - `pdfium-render` wraps Google's PDFium: mature, but a native library to ship. `pdf_oxide` is pure Rust and MIT-licensed, but its published benchmarks are its own.
@@ -178,7 +178,7 @@ There are no time estimates here. The previous ones had no measured basis; stage
 
 1. Ask GitHub Support to remove the old pull request commits.
 2. Done: licence, search-after-delete fix, bytecode untracked, golden set, baseline, workspace.
-3. Done: stage 1. Next is stage 2. Prerequisites: Rust 1.94 or newer (required by sqlx 0.9.1), Docker, and for stage 4 `rustup target add wasm32-unknown-unknown` and `cargo install trunk`.
+3. Done: stages 1 and 2. Next is stage 3. Prerequisites: Rust 1.94 or newer (required by sqlx 0.9.1), Docker, and for stage 4 `rustup target add wasm32-unknown-unknown` and `cargo install trunk`.
 
 ---
 

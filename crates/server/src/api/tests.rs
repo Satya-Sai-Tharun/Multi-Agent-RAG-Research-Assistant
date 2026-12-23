@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use axum::{
     Router,
     body::{Body, to_bytes},
@@ -9,16 +11,37 @@ use sqlx::PgPool;
 use tower::ServiceExt;
 
 use super::{AppState, router};
-use crate::db::{MIGRATOR, tests as db_tests};
+use crate::{
+    db::{MIGRATOR, tests as db_tests},
+    providers::files::{Files, MAX_FILE_SIZE},
+};
 
 const ORIGIN: &str = "http://localhost:8080";
 const PASSWORD: &str = "correct horse battery";
+
+/// One folder per test, named after its database.
+fn data_dir(owner: &PgPool) -> PathBuf {
+    let options = owner.connect_options();
+    std::env::temp_dir()
+        .join("rag-tests")
+        .join(options.get_database().unwrap())
+}
+
+fn stored_files(owner: &PgPool) -> usize {
+    let Ok(tenants) = std::fs::read_dir(data_dir(owner)) else {
+        return 0;
+    };
+    tenants
+        .map(|tenant| std::fs::read_dir(tenant.unwrap().path()).unwrap().count())
+        .sum()
+}
 
 async fn app(owner: &PgPool) -> Router {
     let (db, system) = db_tests::databases(owner).await;
     router(AppState {
         db,
         system,
+        files: Files::open(data_dir(owner)).await.unwrap(),
         origin: ORIGIN.into(),
     })
 }
@@ -196,8 +219,8 @@ async fn documents_are_private_and_limited_to_the_tenant(owner: PgPool) {
     assert_eq!(list, json!([]));
 
     sqlx::query(
-        "INSERT INTO documents (tenant_id, name, source_kind, storage_key, content_hash)
-         SELECT tenant_id, 'mine.pdf', 'upload', 'k', 'h' FROM memberships",
+        "INSERT INTO documents (tenant_id, name, source_kind, content_hash)
+         SELECT tenant_id, 'mine.pdf', 'upload', 'h' FROM memberships",
     )
     .execute(&owner)
     .await
@@ -225,4 +248,146 @@ async fn a_database_failure_is_an_error_without_details(owner: PgPool) {
     let body = json_body(response).await;
     assert_eq!(body["code"], "internal");
     assert!(!body.to_string().contains("documents"), "{body}");
+}
+
+async fn upload(app: &Router, name: &str, session: &str, body: impl Into<Body>) -> Response {
+    let request = Request::post(format!("/api/documents?name={name}"))
+        .header(header::ORIGIN, ORIGIN)
+        .header(header::COOKIE, session)
+        .body(body.into())
+        .unwrap();
+    app.clone().oneshot(request).await.unwrap()
+}
+
+#[sqlx::test(migrator = "MIGRATOR")]
+async fn upload_retry_and_delete_leave_nothing_behind(owner: PgPool) {
+    let app = app(&owner).await;
+    let (_, session) = cookie(&send(&app, "POST", "/api/setup", "", login(PASSWORD)).await);
+
+    let created = upload(&app, "a.pdf", &session, "%PDF-1.7 content").await;
+    assert_eq!(created.status(), StatusCode::ACCEPTED);
+    let id = json_body(created).await["id"].as_str().unwrap().to_owned();
+    let path = format!("/api/documents/{id}");
+    let document = json_body(send(&app, "GET", &path, &session, Value::Null).await).await;
+    assert_eq!(
+        (&document["name"], &document["status"]),
+        (&json!("a.pdf"), &json!("pending"))
+    );
+
+    // The same content again, and files that are not PDFs or are too large.
+    let mut large = vec![b'x'; MAX_FILE_SIZE + 1];
+    large[..5].copy_from_slice(b"%PDF-");
+    for (body, expected) in [
+        (Body::from("%PDF-1.7 content"), StatusCode::CONFLICT),
+        (Body::from("MZ not a pdf"), StatusCode::UNPROCESSABLE_ENTITY),
+        (Body::from("%PD"), StatusCode::UNPROCESSABLE_ENTITY),
+        (Body::empty(), StatusCode::UNPROCESSABLE_ENTITY),
+        (Body::from(large), StatusCode::PAYLOAD_TOO_LARGE),
+    ] {
+        assert_eq!(
+            upload(&app, "b.pdf", &session, body).await.status(),
+            expected
+        );
+    }
+    assert_eq!(stored_files(&owner), 1, "refused uploads leave no file");
+
+    let retry = format!("{path}/retry");
+    assert_eq!(
+        status(&app, "POST", &retry, &session, Value::Null).await,
+        StatusCode::CONFLICT
+    );
+    // What the worker does when it gives up.
+    sqlx::query("UPDATE documents SET status = 'failed', error_code = 'x'")
+        .execute(&owner)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM jobs")
+        .execute(&owner)
+        .await
+        .unwrap();
+    assert_eq!(
+        status(&app, "POST", &retry, &session, Value::Null).await,
+        StatusCode::ACCEPTED
+    );
+    assert_eq!(
+        status(&app, "POST", &retry, &session, Value::Null).await,
+        StatusCode::CONFLICT
+    );
+
+    assert_eq!(
+        status(&app, "DELETE", &path, &session, Value::Null).await,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(
+        status(&app, "DELETE", &path, &session, Value::Null).await,
+        StatusCode::NOT_FOUND
+    );
+    let left: i64 =
+        sqlx::query_scalar("SELECT (SELECT count(*) FROM documents) + (SELECT count(*) FROM jobs)")
+            .fetch_one(&owner)
+            .await
+            .unwrap();
+    assert_eq!((left, stored_files(&owner)), (0, 0));
+    std::fs::remove_dir_all(data_dir(&owner)).unwrap();
+}
+
+#[sqlx::test(migrator = "MIGRATOR")]
+async fn another_tenants_document_does_not_exist_and_viewers_cannot_write(owner: PgPool) {
+    let app = app(&owner).await;
+    db_tests::tenant_with_data(&owner, "someone else").await;
+    let other: uuid::Uuid = sqlx::query_scalar("SELECT id FROM documents")
+        .fetch_one(&owner)
+        .await
+        .unwrap();
+    let (_, session) = cookie(&send(&app, "POST", "/api/setup", "", login(PASSWORD)).await);
+    let path = format!("/api/documents/{other}");
+    for (method, path) in [
+        ("GET", path.clone()),
+        ("DELETE", path.clone()),
+        ("POST", format!("{path}/retry")),
+        ("GET", "/api/documents/1".into()),
+    ] {
+        assert_eq!(
+            status(&app, method, &path, &session, Value::Null).await,
+            StatusCode::NOT_FOUND
+        );
+    }
+    let link = json!({ "url": "https://example.com/a" });
+    assert_eq!(
+        status(&app, "POST", "/api/documents/url", &session, link.clone()).await,
+        StatusCode::ACCEPTED
+    );
+    for url in [
+        "file:///etc/passwd",
+        "https://user:pass@example.com",
+        "example.com",
+    ] {
+        let body = json!({ "url": url });
+        assert_eq!(
+            status(&app, "POST", "/api/documents/url", &session, body).await,
+            StatusCode::UNPROCESSABLE_ENTITY
+        );
+    }
+
+    sqlx::query("UPDATE memberships SET role = 'viewer'")
+        .execute(&owner)
+        .await
+        .unwrap();
+    assert_eq!(
+        status(&app, "GET", "/api/documents", &session, Value::Null).await,
+        StatusCode::OK
+    );
+    assert_eq!(
+        status(&app, "POST", "/api/documents/url", &session, link).await,
+        StatusCode::FORBIDDEN
+    );
+    assert_eq!(
+        status(&app, "DELETE", &path, &session, Value::Null).await,
+        StatusCode::FORBIDDEN
+    );
+    assert_eq!(
+        upload(&app, "a.pdf", &session, "%PDF-1").await.status(),
+        StatusCode::FORBIDDEN
+    );
+    assert_eq!(stored_files(&owner), 0);
 }

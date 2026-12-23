@@ -2,7 +2,7 @@
 //! questions measure the Python prototype and the Rust server.
 
 mod client;
-mod pdf;
+pub mod pdf;
 mod score;
 
 use std::{fs, path::PathBuf, time::Duration};

@@ -1,0 +1,120 @@
+//! Stored source files, on local disk.
+
+use std::{io::ErrorKind, path::PathBuf};
+
+use anyhow::{Context, Result};
+use axum::body::Body;
+use http_body_util::BodyExt;
+use sha2::{Digest, Sha256};
+use tokio::{fs, io::AsyncWriteExt};
+use uuid::Uuid;
+
+use crate::{db::TenantContext, error::AppError};
+
+pub const MAX_FILE_SIZE: usize = 50 * 1024 * 1024;
+
+#[derive(Clone)]
+pub struct Files {
+    root: PathBuf,
+}
+
+impl Files {
+    pub async fn open(root: PathBuf) -> Result<Self> {
+        fs::create_dir_all(&root)
+            .await
+            .with_context(|| format!("cannot create the data directory {}", root.display()))?;
+        Ok(Self { root })
+    }
+
+    /// Built only from IDs, so a file name can never point outside the directory.
+    pub fn path(&self, tenant: &TenantContext, document: Uuid) -> PathBuf {
+        self.root
+            .join(tenant.id().to_string())
+            .join(document.to_string())
+    }
+
+    /// Streams a PDF to disk and returns its SHA-256. Leaves no file behind on failure.
+    pub async fn receive_pdf(
+        &self,
+        tenant: &TenantContext,
+        document: Uuid,
+        body: Body,
+    ) -> Result<[u8; 32], AppError> {
+        let result = self.receive(tenant, document, body).await;
+        if result.is_err() {
+            self.discard(tenant, document).await;
+        }
+        result
+    }
+
+    async fn receive(
+        &self,
+        tenant: &TenantContext,
+        document: Uuid,
+        mut body: Body,
+    ) -> Result<[u8; 32], AppError> {
+        let mut file = self.create(tenant, document).await?;
+        let mut hash = Sha256::new();
+        let mut size = 0;
+        let mut start = Vec::new();
+        while let Some(frame) = body.frame().await {
+            let frame = frame.map_err(|_| AppError::Invalid("The upload was interrupted."))?;
+            let Ok(data) = frame.into_data() else {
+                continue;
+            };
+            size += data.len();
+            if size > MAX_FILE_SIZE {
+                return Err(AppError::TooLarge);
+            }
+            let missing = 5_usize.saturating_sub(start.len()).min(data.len());
+            start.extend_from_slice(&data[..missing]);
+            if !b"%PDF-".starts_with(&start) {
+                return Err(AppError::Invalid("Only PDF files can be uploaded."));
+            }
+            hash.update(&data);
+            file.write_all(&data)
+                .await
+                .context("cannot store the upload")?;
+        }
+        if start.len() < 5 {
+            return Err(AppError::Invalid("Only PDF files can be uploaded."));
+        }
+        file.sync_all().await.context("cannot store the upload")?;
+        Ok(hash.finalize().into())
+    }
+
+    pub async fn write(&self, tenant: &TenantContext, document: Uuid, bytes: &[u8]) -> Result<()> {
+        let mut file = self.create(tenant, document).await?;
+        file.write_all(bytes).await?;
+        file.sync_all().await?;
+        Ok(())
+    }
+
+    async fn create(&self, tenant: &TenantContext, document: Uuid) -> Result<fs::File> {
+        let path = self.path(tenant, document);
+        if let Some(folder) = path.parent() {
+            fs::create_dir_all(folder)
+                .await
+                .context("cannot create the tenant folder")?;
+        }
+        fs::File::create(path)
+            .await
+            .context("cannot create the file")
+    }
+
+    pub async fn remove(&self, tenant: &TenantContext, document: Uuid) -> Result<()> {
+        match fs::remove_file(self.path(tenant, document)).await {
+            Err(error) if error.kind() != ErrorKind::NotFound => {
+                Err(error).context("cannot delete the stored file")
+            }
+            _ => Ok(()),
+        }
+    }
+
+    /// For cleanup after another error, which is the one worth reporting.
+    pub async fn discard(&self, tenant: &TenantContext, document: Uuid) {
+        if let Err(error) = self.remove(tenant, document).await {
+            tracing::warn!(%document, error = %format!("{error:#}"), "a stored file was left behind");
+        }
+    }
+}

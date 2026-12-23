@@ -2,7 +2,7 @@
 
 Target design for the Rust rewrite, and an honest account of what the prototype does today.
 
-- **Status:** in progress. The Rust code so far is the evaluation client, tenancy (section 4) and accounts with sessions. Section 1 describes the running prototype; the rest is the target.
+- **Status:** in progress. The Rust code so far is the evaluation client, tenancy (section 4), accounts with sessions, and ingestion (section 7). Section 1 describes the running prototype; the rest is the target.
 - **Companion docs:** [`AI_IMPLEMENTATION_PLAN.md`](./AI_IMPLEMENTATION_PLAN.md) (how we migrate), [`ROADMAP.md`](./ROADMAP.md) (order and exit criteria), [`AGENTS.md`](./AGENTS.md) (working rules).
 
 The product promise is **grounded answers over private documents**. Two consequences decide most arguments below:
@@ -211,10 +211,10 @@ tenants     (id, name, created_at)
 users       (id, email UNIQUE, password_hash, created_at)
 memberships (tenant_id, user_id, role)                 -- owner | admin | member | viewer
 sessions    (token_hash PRIMARY KEY, user_id, tenant_id, expires_at)
-jobs        (id, tenant_id, kind, payload, status, attempts, run_after, locked_until, last_error)
+jobs        (document_id PRIMARY KEY, tenant_id, attempts, run_after, locked_until, lock_token)
 
 -- tenant tables (TenantTx + RLS)
-documents     (id, tenant_id, name, source_kind, source_url, storage_key, content_hash,
+documents     (id, tenant_id, name, source_kind, source_url, content_hash,
                status, page_count, error_code, created_at,
                UNIQUE (tenant_id, id), UNIQUE (tenant_id, content_hash))
 chunks        (id, tenant_id, document_id, ordinal, page, heading, text, token_count,
@@ -225,7 +225,8 @@ citations     (tenant_id, message_id, marker, chunk_id, document_name, page, quo
 query_traces  (id, tenant_id, message_id, node, duration_ms, tokens_in, tokens_out, detail jsonb)
 ```
 
-- `jobs.payload` holds IDs only, never document content, because the table is outside RLS.
+- `jobs` holds IDs only, because the worker reads it across tenants. The application role may add a job for its own tenant, in the same transaction as the document, and cannot read the queue. A finished or failed job is deleted; `documents` holds the outcome.
+- A stored file is named by tenant and document ID, so no path is stored.
 - `citations.quote` stores a snapshot, so an old answer stays checkable after a re-index. Deleting a document deletes its chunks, stored file and quotes.
 - `embedding_model` is stored per chunk. Changing models means a full re-index: old and new vectors are not comparable, yet similarity scores would still look plausible.
 
@@ -298,9 +299,9 @@ Every stream ends with exactly one `Done` or `Error`. The server sends keep-aliv
 1. The API streams the upload to object storage, enforcing the size cap **while reading**, checks the file signature, and computes a SHA-256.
 2. In one transaction it inserts the document and its job, then returns `202`. If that fails, the stored file is removed.
 3. A worker claims the job with a lease and renews it while working. A crashed worker's job becomes claimable when the lease expires.
-4. `rag extract` runs as a **child process** with a time and memory limit. PDF parsers handle hostile input, and a stuck thread cannot be killed but a process can.
-5. Text is cleaned and split by structure, then by token count. Headings are kept with each chunk.
-6. Embeddings are requested in batches with bounded concurrency and the correct document prefix.
+4. `rag extract` runs as a **child process** with a time limit, and a memory limit except on Windows. PDF parsers handle hostile input, and a stuck thread cannot be killed but a process can.
+5. Text is cleaned and split by page, by heading, then by an estimated token count. Headings are guessed from the text and kept with each chunk.
+6. Embeddings are requested in batches, one batch at a time, and the correct document prefix.
 7. One transaction replaces the document's chunks and marks it `ready`. Re-running a job is therefore safe.
 
 A document with no extractable text becomes `failed` with a reason such as `no_text_found`, never `ready` with zero chunks. Jobs retry with backoff only for transient errors, then stop as `failed` and can be retried from the UI.
