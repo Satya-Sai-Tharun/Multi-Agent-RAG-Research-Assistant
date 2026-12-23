@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.stage, t.duration_ms, t.detail\n             FROM query_traces t\n             JOIN messages m ON m.id = t.message_id\n             JOIN conversations c ON c.id = m.conversation_id\n             WHERE t.message_id = $1 AND c.user_id = $2 ORDER BY t.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "stage",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "query_traces",
+            "name": "stage"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "duration_ms",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "query_traces",
+            "name": "duration_ms"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "detail",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "query_traces",
+            "name": "detail"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "c552fdf43552ebd0d935b8dd286bff453522e6b0dd3c86930b45b4713479c3b1"
+}

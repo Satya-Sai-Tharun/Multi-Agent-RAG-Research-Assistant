@@ -1,17 +1,17 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { Cpu, Brain, CheckCircle2, XCircle } from "lucide-react";
-import { checkHealth, HealthStatus } from "@/lib/api";
+import { Brain, CheckCircle2, Cloud, HardDrive, XCircle } from "lucide-react";
+import { fetchStatus, Status } from "@/lib/api";
 
 export default function StatusBar() {
-  const [health, setHealth] = useState<HealthStatus | null>(null);
+  const [status, setStatus] = useState<Status | null>(null);
   const [error, setError] = useState(false);
 
-  const fetchHealth = useCallback(async () => {
+  const refresh = useCallback(async () => {
     try {
-      const data = await checkHealth();
-      setHealth(data);
+      const data = await fetchStatus();
+      setStatus(data);
       setError(false);
     } catch {
       setError(true);
@@ -21,44 +21,41 @@ export default function StatusBar() {
   useEffect(() => {
     // Fetching on mount is the point of this effect.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchHealth();
-    const interval = setInterval(fetchHealth, 30_000);
+    refresh();
+    const interval = setInterval(refresh, 30_000);
     return () => clearInterval(interval);
-  }, [fetchHealth]);
+  }, [refresh]);
 
-  const connected = !error && health?.ollama_connected;
+  const connected = !error && status?.reachable;
 
   return (
-    <div className="flex items-center gap-3 animate-in">
-      {/* Engine Status */}
+    <div className="flex items-center gap-3 text-[11px] font-medium" style={{ color: "var(--text-muted)" }}>
       <div className="flex items-center gap-1.5">
-        <Cpu size={12} style={{ color: "var(--text-muted)" }} />
-        <span
-          className="text-[11px] font-medium tracking-wide"
-          style={{ color: "var(--text-muted)" }}
-        >
-          Engine
-        </span>
         {connected ? (
           <CheckCircle2 size={11} style={{ color: "var(--success)" }} />
         ) : (
           <XCircle size={11} style={{ color: "var(--error)" }} />
         )}
+        {connected ? "Model ready" : error ? "Server not reachable" : status ? "Model not reachable" : "Checking"}
       </div>
-
-      {health && (
+      {status && (
         <>
-          <div className="w-px h-3" style={{ background: "var(--border-medium)" }} />
-          {/* Active Model */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5" title={status.model}>
             <Brain size={12} style={{ color: "var(--accent-primary)" }} />
-            <span
-              className="text-[11px] font-medium truncate max-w-[120px]"
-              style={{ color: "var(--accent-primary)" }}
-              title={health.models.join(", ")}
-            >
-              {health.models[0] || "No model loaded"}
-            </span>
+            <span className="truncate max-w-[160px]">{status.model}</span>
+          </div>
+          {/* Privacy depends on this, so it is always visible. */}
+          <div
+            className="flex items-center gap-1.5"
+            style={{ color: status.local ? "var(--text-muted)" : "var(--warning)" }}
+            title={
+              status.local
+                ? "Questions and documents stay on your network."
+                : "Questions and excerpts of your documents are sent to this model's provider."
+            }
+          >
+            {status.local ? <HardDrive size={12} /> : <Cloud size={12} />}
+            {status.local ? "Local" : "Hosted: excerpts leave your network"}
           </div>
         </>
       )}

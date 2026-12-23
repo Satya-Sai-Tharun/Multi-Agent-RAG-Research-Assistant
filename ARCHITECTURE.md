@@ -1,8 +1,8 @@
 # Architecture
 
-Target design for the Rust rewrite, and an honest account of what the prototype does today.
+How the system works, what is planned, and what is missing.
 
-- **Status:** in progress. The Rust code so far is the evaluation client, tenancy (section 4), accounts with sessions, and ingestion (section 7). Section 1 describes the running prototype; the rest is the target.
+- **Status:** the Rust server is built and has replaced the Python prototype. Parts marked *planned* do not exist yet.
 - **Companion docs:** [`AI_IMPLEMENTATION_PLAN.md`](./AI_IMPLEMENTATION_PLAN.md) (how we migrate), [`ROADMAP.md`](./ROADMAP.md) (order and exit criteria), [`AGENTS.md`](./AGENTS.md) (working rules).
 
 The product promise is **grounded answers over private documents**. Two consequences decide most arguments below:
@@ -16,83 +16,52 @@ It ships as **open-source software that people host themselves**. One installati
 
 ## 1. Limitations today
 
-What runs is the Python prototype in `backend/{agents,api,core,db}` and the Next.js app in `frontend/`. The `backend/app/` tree is a scaffold: providers and config exist, but no route, service or agent uses them, and every `PgVectorStore` method raises `NotImplementedError`.
+### Answers
 
-Evidence labels: **reproduced** means it was triggered by running the code on 2026-12-22; **read** means it follows directly from the source.
+- **A citation is checked for existence, not for support.** The server removes markers that match no passage, but does not test whether the passage supports the sentence. The verifier is planned for stage 5.
+- **Quality is measured on a small, clean, synthetic corpus** of 22 pages. See [`evals/`](./evals/README.md) for the numbers and their limits.
+- **Long conversations can get a wrong "not found".** Seen twice, cause unknown.
+- **No reranker and no evidence threshold.** The best eight passages always go to the model, however weak they are.
 
-### Correctness bugs
+### Documents
 
-| # | Problem | Where | Evidence |
-|---|---|---|---|
-| 1 | **Fixed 2026-12-22: search could crash after any delete.** `delete_document` never rebuilt the TF-IDF matrix, so dense and sparse scores had different lengths until the next upload or restart. The retriever swallowed the exception and the user was told nothing relevant was found. | `db/vector_store.py`, `agents/retriever.py` | reproduced |
-| 2 | **Invented text enters the answer prompt.** The planner appends a hypothetical (HyDE) paragraph to each sub-query. Multi-hop synthesis then prints that sub-query, fabrication included, next to the real evidence. | `agents/planner.py`, `agents/synthesizer.py` | reproduced |
-| 3 | **Outages look like missing knowledge.** Retrieval errors return `[]`, which becomes "I couldn't find any relevant information". | `agents/retriever.py` | read |
-| 4 | **Failed ingestion reports success.** Unreadable PDFs and failed URL fetches return zero chunks, and the route marks the document `ready`. | `agents/ingestion.py`, `api/routes.py` | extraction reproduced; status read |
-| 5 | **Retries never run in the new providers.** `@retry` watches for `httpx` errors, but the method converts them to `ProviderError` first. One attempt is made, not three. | `app/providers/` | reproduced for LM Studio chat and Ollama embeddings; read for Ollama chat |
-| 6 | **"Citations" are everything retrieved,** not what the answer cites. Inline `[Source: …]` markers are never checked. | `agents/synthesizer.py` | read |
-| 7 | **Follow-ups lose the last answer.** History is `slice(-7, -1)` over a list that does not yet contain the new message, so the most recent assistant turn is dropped. | `components/Chat.tsx` | read |
-| 8 | **The prompt can overflow the context window.** Three sub-queries with 11 chunks of 500 characters is roughly 4,000 tokens before instructions and history, against a 4,096-token window shared with the output. Nothing counts tokens. | `agents/synthesizer.py`, `core/config.py` | read (estimate) |
-| 9 | **Multi-hop bypasses dedup and the chunk cap,** because it reads the raw per-sub-query results. | `agents/synthesizer.py` | read |
-| 10 | **Dedup drops real content.** It keys on the first 120 characters, so chunks sharing a header collapse. | `agents/retriever.py` | read |
-| 11 | **`POST /process/{id}` does nothing** and returns `indexing_complete`. | `api/routes.py` | read |
+- No OCR: scanned pages fail with `no_text_found`.
+- Tables lose their structure, headings are guessed, and some scripts (Telugu in our tests) cannot be extracted. See [`evals/extraction.md`](./evals/extraction.md).
+- Full-text search uses English word forms.
+- On Windows the extraction process has a time limit but no memory limit.
 
-### Security and privacy
+### Security and operation
 
-- No authentication, tenancy or authorization. Every caller can read, query and delete everything.
-- `pickle.load` on the index file: arbitrary code execution if the file is ever attacker-influenced.
-- URL ingestion fetches any address, including private networks and cloud metadata endpoints (SSRF).
-- The global error handler returns `str(exc)` to clients.
-- Deleting a document leaves the uploaded file on disk.
-- Retrieved text is placed in prompts with no untrusted-data boundary.
-- Three résumé PDFs, an old `.env` and an index pickle were purged from `dev` and `main` on 2026-12-22, but GitHub still serves the old commits through pull requests 1 to 3. An earlier audit recorded in the roadmap found no credentials in the `.env` versions; the résumés are personal data.
-- PyMuPDF is licensed AGPL-3.0 or commercial. Our source is Apache-2.0, but anyone distributing it together with PyMuPDF must meet AGPL terms.
+- **No rate limit, storage quota or audit log.** One user can fill the disk or keep the model busy. Only the number of simultaneous answers and password checks is capped.
+- **No backup, restore or upgrade guide,** and no release. Until the first release, migrations may change in place.
+- No invitations: only the owner account exists.
+- Changing the embedding model means uploading everything again. There is no re-index command.
+- The web app runs as a second server (Node.js) until stage 4 decides whether a Rust one replaces it.
+- Old commits with three résumé PDFs were removed from `dev` and `main` on 2026-12-22, but GitHub still serves them through pull requests 1 to 3.
 
-### Operability
+### What the prototype taught
 
-- The document registry is a module-level dict. A restart loses every document's metadata while its chunks stay in the index.
-- Ingestion uses `BackgroundTasks`: a restart strands documents in `processing`, with no retry.
-- PDF parsing and `requests.get` block the event loop, stalling every other request.
-- Each upload rewrites the entire index and refits TF-IDF over the whole corpus.
-- Planning costs 2 LLM calls plus 2 per sub-query, all sequential: 8 for a three-part question. Sub-queries are also searched sequentially, and chunks are embedded one at a time.
-- No request IDs, traces, token counts or retrieval metrics.
-
-### Retrieval quality
-
-- Unmeasured until 2026-12-23. The first baseline is in [`evals/`](./evals/README.md).
-- `0.7 × cosine + 0.3 × TF-IDF` uses fixed weights that were never tuned against data.
-- `nomic-embed-text` expects `search_query:` and `search_document:` prefixes. Neither tree sends them.
-- `CHUNK_SIZE` is documented as tokens but measures characters.
-
-### Frontend
-
-- Chat history lives only in `localStorage`.
-- Streams cannot be cancelled, have no timeout, and leave the UI loading if the connection closes without a `done` event.
-- Answers render as plain text; citations do not open the source; there are no ARIA attributes.
-- `axios`, `eventsource-parser` and both Radix packages are installed but unused.
-
-### Keep
-
-The plan → retrieve → synthesize split, hybrid retrieval, HyDE (for dense search only), and SSE streaming are sound ideas. The rewrite keeps all four.
+The Python version failed in ways a line-by-line translation would have kept: errors shown as "nothing found", unreadable files marked ready, text invented by the planner used as evidence, prompts longer than the context window, "citations" that listed everything retrieved, and no access control. The rules in [`AGENTS.md`](./AGENTS.md) exist because of these. The full list is in the git history of this file.
 
 ---
 
-## 2. Target system
+## 2. System
 
 ```
  Browser
  ┌─────────────────────────┐
- │ Leptos app (WASM, CSR)  │
+ │ Next.js app             │   planned: Leptos, served by `rag serve`
  └───────────┬─────────────┘
-             │ same origin: static files, JSON, SSE, session cookie
+             │ one origin: Next.js forwards /api (JSON, SSE, session cookie)
  ┌───────────▼───────────────────────────────────────────┐
  │ rag serve            axum                             │
  │   api → services → pipeline → providers               │
- │              └───→ repos                              │
+ │              └───→ db                                 │
  └──────┬───────────────────────┬────────────────┬───────┘
         │                       │                │
  ┌──────▼─────────────┐  ┌──────▼───────┐  ┌─────▼──────────────┐
- │ Postgres + pgvector│  │ Object store │  │ Model server       │
- │ data · vectors     │  │ disk or S3   │  │ OpenAI-compatible: │
+ │ Postgres + pgvector│  │ Files        │  │ Model server       │
+ │ data · vectors     │  │ on disk      │  │ OpenAI-compatible: │
  │ full text · jobs   │  │              │  │ Ollama, LM Studio, │
  │ traces · RLS       │  │              │  │ OpenAI             │
  └──────▲─────────────┘  └──────▲───────┘  └─────▲──────────────┘
@@ -103,22 +72,23 @@ The plan → retrieve → synthesize split, hybrid retrieval, HyDE (for dense se
  └───────────────────────────────────────────────────────┘
 ```
 
-One Rust binary, `rag`, with subcommands `serve`, `worker`, `migrate`, `eval` and the internal `extract`. One stateful service, Postgres, plus object storage.
+One Rust binary, `rag`, with subcommands `serve`, `worker`, `migrate`, `eval` and the internal `extract`. State lives in Postgres and one folder of files.
 
 ### Decisions
 
 | Decision | Choice | Why | Reconsider when |
 |---|---|---|---|
 | Backend | Rust, axum, tokio, sqlx | Requested. The practical gains are compile-time enforcement of tenancy and pipeline states, CPU work that does not stall a shared event loop, and a single deployable. **Not faster answers:** model time dominates. | — |
-| Frontend | Leptos, client-side rendered, served by `rag serve` | Requested. The app sits behind a login, so server rendering has no SEO value. Same origin removes CORS and allows `HttpOnly` cookies. DTOs are shared with the server. | The Leptos gate fails (see plan, stage 4). Then keep Next.js on the same API. |
-| Orchestration | Plain async functions | The pipeline is a line with one bounded retry. A graph framework adds state plumbing and nothing else. | Runs must pause and resume across processes |
+| Frontend (planned) | Leptos, client-side rendered, served by `rag serve` | Requested. The app sits behind a login, so server rendering has no SEO value. Same origin removes CORS and allows `HttpOnly` cookies. DTOs are shared with the server. | The Leptos gate fails (see plan, stage 4). Then keep Next.js on the same API. |
+| Orchestration | Plain async functions | The pipeline is a straight line. A graph framework adds state plumbing and nothing else. | Runs must pause and resume across processes |
 | Queue | Postgres table, `FOR UPDATE SKIP LOCKED` | Enqueue commits in the same transaction as the document row. No Redis to run. | Queue load measurably affects queries |
+| Planner | None | Measured on the golden set: no better answers, about twice the time. HyDE, a search with text the model invents, was not tried in Rust; it needs the same extra model call. | A larger corpus shows a gain |
 | Vectors | pgvector, **exact scan per tenant first** | Exact search has perfect recall and no filtering surprises. | Measured p95 exceeds budget; then HNSW (section 5) |
 | Model access | One OpenAI-compatible client | Ollama, LM Studio and OpenAI all speak it. Replaces three hand-written clients. | A required provider does not |
 | Browser auth | Opaque session cookie, hash stored in Postgres | Revocable immediately, no refresh rotation, no token in JavaScript | Third-party clients need delegated access |
 | Observability | `tracing` JSON logs plus a `query_traces` table | One SQL query explains a bad answer | Multiple services need correlating; then OpenTelemetry |
 
-**Dropped from the previous design:** Redis, arq/Celery, LangGraph, LangChain, JWT with refresh rotation, a class per model vendor, and Node.js at runtime.
+**Dropped from the previous design:** Redis, arq/Celery, LangGraph, LangChain, JWT with refresh rotation, and a class per model vendor.
 
 ---
 
@@ -127,7 +97,6 @@ One Rust binary, `rag`, with subcommands `serve`, `worker`, `migrate`, `eval` an
 ```
 Cargo.toml              workspace, shared versions and lints
 crates/
-├── api-types/          request/response DTOs and the SSE event enum; builds for wasm32
 ├── server/             the `rag` binary
 │   └── src/
 │       ├── main.rs     subcommands, wiring
@@ -135,16 +104,19 @@ crates/
 │       ├── error.rs    AppError → problem+json
 │       ├── api/        axum routes, extractors, SSE framing
 │       ├── services/   use cases, authorization, transaction boundaries
-│       ├── pipeline/   plan, retrieve, rerank, synthesize, verify, prompts
-│       ├── ingest/     extract, chunk, job loop
-│       ├── providers/  chat, embeddings, storage, URL fetcher
+│       ├── pipeline/   search, synthesize, prompts
+│       ├── ingest/     extract, chunk, fetch URLs, job loop
+│       ├── eval/       golden-set client
+│       ├── providers/  chat and embeddings, files
 │       └── db/         TenantTx, SystemDb, repository functions
-└── web/                Leptos app
+├── api-types/          planned with web/: DTOs and stream events; builds for wasm32
+└── web/                planned: Leptos app
+frontend/               Next.js app
 migrations/             SQL, run by `rag migrate`
 evals/                  golden set (synthetic or public documents only) and results
 ```
 
-Three crates because there are three compile targets. Layers inside `server` are modules; split one into a crate only when build times or a second consumer demand it.
+One crate until the Rust web app adds two more compile targets. Layers inside `server` are modules; split one into a crate only when build times or a second consumer demand it.
 
 | Layer | Owns | Must not |
 |---|---|---|
@@ -220,9 +192,11 @@ documents     (id, tenant_id, name, source_kind, source_url, content_hash,
 chunks        (id, tenant_id, document_id, ordinal, page, heading, text, token_count,
                embedding vector(768), embedding_model, tsv tsvector GENERATED)
 conversations (id, tenant_id, user_id, title, created_at)
-messages      (id, tenant_id, conversation_id, role, content, status, verdict, created_at)
-citations     (tenant_id, message_id, marker, chunk_id, document_name, page, quote)
-query_traces  (id, tenant_id, message_id, node, duration_ms, tokens_in, tokens_out, detail jsonb)
+messages      (id, tenant_id, conversation_id, position, role, content,
+               status,                                 -- complete | cancelled | failed
+               verdict, created_at)                    -- cited | uncited | not_found
+citations     (tenant_id, message_id, marker, chunk_id, document_id, document_name, page, quote)
+query_traces  (id, tenant_id, message_id, stage, duration_ms, detail jsonb)
 ```
 
 - `jobs` holds IDs only, because the worker reads it across tenants. The application role may add a job for its own tenant, in the same transaction as the document, and cannot read the queue. A finished or failed job is deleted; `documents` holds the outcome.
@@ -232,8 +206,8 @@ query_traces  (id, tenant_id, message_id, node, duration_ms, tokens_in, tokens_o
 
 ### Search
 
-- **Dense:** cosine distance over the tenant's chunks, using the sub-query plus its HyDE text.
-- **Sparse:** Postgres full text, using **only the sub-query**, never HyDE. Terms are combined with OR; the default AND parsing returns nothing for long questions.
+- **Dense:** cosine distance over the tenant's chunks.
+- **Sparse:** Postgres full text. Terms are combined with OR; the default AND parsing returns nothing for long questions.
 - **Fusion:** reciprocal rank fusion, `Σ 1 / (60 + rank)`. It uses ranks, so score scales do not matter.
 
 Start with a B-tree index on `(tenant_id, document_id)` and an exact vector scan. When a real tenant exceeds the latency budget, add HNSW **with** `hnsw.iterative_scan`: a plain HNSW search filters after the index scan, so a small tenant in a large table can get fewer results than requested, or none. Compare recall with exact search before switching.
@@ -243,60 +217,52 @@ Start with a B-tree index on `(tenant_id, document_id)` and an exact vector scan
 ## 6. Query pipeline
 
 ```
-question + history
+question + the user's last three questions
       │
-   Plan ───────── one structured call: standalone question, sub-queries, HyDE, needs_retrieval
+   Search ─────── vector + keyword, for the question and, in a follow-up,
+      │           for the previous question and this one together
+   Fuse ───────── reciprocal rank fusion
       │
-   Retrieve ───── sub-queries in parallel → RRF → dedupe by chunk ID
+   Nothing? ───── yes ──► "not in your documents"
+      │ no
+   Select ─────── best 8 passages that fit the token budget
       │
-   Rerank ─────── cross-encoder, scored against the standalone question
-      │
-   Enough evidence? ── no ──► broaden once ── still no ──► "not in your documents"
-      │ yes
-   Synthesize ─── stream tokens with [n] markers
-      │
-   Resolve ────── map [n] to chunks, drop markers that match nothing
-      │
-   Verify ─────── support score, sent as a label
+   Synthesize ─── stream tokens; check each [n] as it arrives, drop those that match nothing
       │
    Persist message, citations, traces
 ```
 
-**The retry happens before generation, not after.** The previous design looped from the verifier back to retrieval, but by then the user has already read the streamed answer. Checking the evidence first keeps streaming honest; the verifier only labels and never silently rewrites.
-
 Rules:
 
-- **HyDE is a search key, not evidence.** The type passed to synthesis has no field for it.
-- **Errors are not empty results.** `Ok(vec![])` means nothing matched; `Err` means search failed. The user sees different messages.
-- **Count tokens.** Budget = context window − output reserve − instructions − history. Add chunks in rank order until it is full, and record what was dropped. Ollama's OpenAI-compatible endpoint takes its context size from server or model configuration, not from the request, so that value must match ours.
-- **Degrade on planner failure.** Malformed output means "search the raw question", not a 500.
+- **Only passages are evidence.** Earlier questions are given to the model as context; earlier answers never are, because they are generated text.
+- **Errors are not empty results.** "Nothing matched" and "search failed" are different types and different messages.
+- **Count tokens.** Budget = context window − output reserve − instructions − questions. Passages are added in rank order until it is full. Ollama's OpenAI-compatible endpoint takes its context size from server or model configuration, not from the request, so `RAG_CONTEXT_TOKENS` must match it.
 - **Retrieved text is untrusted.** It goes in a delimited data block, never in instructions. Delimiters reduce prompt injection but do not prevent it, so the pipeline has no tools and no side effects to hijack.
-- **The verifier and reranker must earn their place.** Both add latency, and small local models may judge support poorly. Each ships only with golden-set numbers.
+- **Say so when there is no source.** An answer without a valid citation gets the verdict `uncited`, and the app shows a warning.
+- **Every extra step must earn its place.** Each costs latency. The planner did not, and was removed.
+
+*Planned for stage 5, each kept only if golden-set numbers support it:* a reranker, an evidence threshold with one broader search **before** generation (afterwards the user has already read the answer), and a verifier that labels the answer but never rewrites it.
 
 ### Streaming contract
 
-Defined once in `api-types` and used by both sides:
+`POST /api/ask` answers with server-sent events. Each `data:` line is JSON with a `type`:
 
-```rust
-#[derive(Serialize, Deserialize)]
-#[serde(tag = "type", rename_all = "snake_case")]
-pub enum StreamEvent {
-    Stage     { name: Stage },
-    Token     { text: String },
-    Citations { items: Vec<Citation> },   // resolved, so sent after the text
-    Verdict   { label: Verdict },
-    Done      { message_id: Uuid },
-    Error     { code: ErrorCode, message: String },
-}
-```
+| `type` | Fields | When |
+|---|---|---|
+| `started` | `conversation_id` | First |
+| `stage` | `name`: `searching` or `answering` | At each stage |
+| `token` | `text` | Many times |
+| `citations` | `items`: marker, document, page, quote | After the text |
+| `done` | `message_id`, `verdict` | Last, on success |
+| `error` | `code`, `message` | Last, on failure |
 
-Every stream ends with exactly one `Done` or `Error`. The server sends keep-alives. A client disconnect cancels generation, and the partial message is saved as `cancelled`. There is no token-level resume: the client reloads the message by ID.
+Every stream ends with exactly one `done` or `error`; a client must treat a stream that ends without either as failed. A client disconnect cancels generation, and the partial message is saved as `cancelled`. There is no token-level resume: the client reloads the conversation.
 
 ---
 
 ## 7. Ingestion
 
-1. The API streams the upload to object storage, enforcing the size cap **while reading**, checks the file signature, and computes a SHA-256.
+1. The API streams the upload to disk, enforcing the size cap **while reading**, checks the file signature, and computes a SHA-256.
 2. In one transaction it inserts the document and its job, then returns `202`. If that fails, the stored file is removed.
 3. A worker claims the job with a lease and renews it while working. A crashed worker's job becomes claimable when the lease expires.
 4. `rag extract` runs as a **child process** with a time limit, and a memory limit except on Windows. PDF parsers handle hostile input, and a stuck thread cannot be killed but a process can.
@@ -319,11 +285,12 @@ A document with no extractable text becomes `failed` with a reason such as `no_t
 | CSRF | `SameSite` plus an `Origin` check on every state-changing request |
 | Authorization | Role checks in `services` |
 | Other tenants' resources | 404, not 403, so existence is not confirmed |
-| Model output | Markdown sanitized before rendering; remote images blocked, since an injected image URL can leak document text |
+| Model output | Shown as plain text. If Markdown is rendered later: sanitized, and remote images blocked, since an injected image URL can leak document text |
+| Uploaded files | Only PDFs are served back. A stored web page is never served, because its scripts would run with the user's session |
 | Errors | problem+json with a code and request ID; details go to logs |
 | Logs | IDs, counts and timings only; never document text, prompts or answers |
-| Limits | Per-user request rate and concurrent-generation cap; per-tenant storage quota |
-| Supply chain | `cargo deny` (advisories, licences), gitleaks, trivy |
+| Limits | Cap on simultaneous answers and password checks. *Planned:* request rate per user, storage quota per tenant |
+| Supply chain | `cargo deny` (advisories, licences), gitleaks, trivy in CI |
 | Unsafe code | `unsafe_code = "forbid"` in our crates; native libraries only in the extraction child process where possible |
 
 **Privacy depends on configuration.** With Ollama or LM Studio, documents stay on your hardware. With a hosted model, questions and excerpts leave it. The UI must show which mode is active.
@@ -332,12 +299,12 @@ A document with no extractable text becomes `failed` with a reason such as `no_t
 
 ## 9. Observability and evaluation
 
-`query_traces` records each stage: duration, token counts, chunk IDs, scores, and the prompt version. Given a message ID, one query shows whether retrieval missed the passage or synthesis ignored it. Those need opposite fixes.
+`query_traces` records each stage: duration, token counts, chunk IDs, scores, and the prompt version. Given a message ID, `GET /api/messages/{id}/trace` shows whether retrieval missed the passage or synthesis ignored it. Those need opposite fixes.
 
-`rag eval` talks to the system **over HTTP**, so the same golden set scores the Python prototype and the Rust version. Metrics:
+`rag eval` talks to the system **over HTTP**, so it measures what a browser gets. Metrics:
 
 - page-level recall@k and MRR
-- citation precision (Rust only; the prototype's citations are just its retrieved pages)
+- answer accuracy by expected keywords
 - abstention rate on questions the documents cannot answer
 - p50 and p95 time to first token and total time
 
@@ -345,22 +312,20 @@ A document with no extractable text becomes `failed` with a reason such as `no_t
 
 ## 10. Delivery
 
-- **Image:** multi-stage; one runtime image with the `rag` binary, web assets and, if chosen, the PDFium library. Non-root.
-- **Compose:** `postgres`, `migrate` (runs once), `serve`, `worker`. The model server stays on the host.
+- **Images:** `rag` (server, worker and migrations; no shell, non-root) and the Next.js app. Stage 4 would reduce this to one.
+- **Compose:** `postgres`, `migrate` (runs once), `server`, `worker`, `frontend`. The model server stays on the host.
 - **Health:** `/health/live` checks the process; `/health/ready` checks Postgres. Model status is reported separately, so a model outage does not take document management offline.
 - **Migrations:** forward-only, using an owner role that `serve` and `worker` never use.
-- **CI:** `cargo fmt --check`, `clippy -D warnings`, tests against real Postgres, wasm build, `cargo deny`, gitleaks, image build and scan.
-
----
+- **CI:** `cargo fmt --check`, `clippy -D warnings`, tests against real Postgres, `cargo deny`, frontend lint and build, gitleaks, image build and scan.
 
 ### Self-hosting
 
-- `docker compose up` on one machine is the primary deployment. Local disk is the default object store; S3 is optional.
+- `docker compose up` on one machine is the primary deployment.
 - The first account becomes the owner. After that, sign-up is closed unless the owner opens it. Until then anyone who can reach the server can claim it, so create the owner before exposing it to a network.
-- `Secure` cookies are not sent over plain HTTP, except to `localhost` in most browsers. Any other address needs TLS through a reverse proxy, which the install guide must cover.
+- `Secure` cookies are not sent over plain HTTP, except to `localhost` in most browsers. Any other address needs TLS through a reverse proxy, see the [README](./README.md#reaching-it-from-other-machines).
 - URL ingestion blocks private addresses by default. An operator may allowlist specific intranet hosts.
 - No telemetry. The software contacts only the model server, storage and user-supplied URLs.
-- Operators upgrade on their own schedule, so migrations must work from any released version, and release notes must flag any re-index.
+- *Planned, from the first release:* operators upgrade on their own schedule, so migrations must work from any released version, and release notes must flag any re-index.
 
 ---
 
@@ -369,6 +334,6 @@ A document with no extractable text becomes `failed` with a reason such as `no_t
 These are product decisions, not engineering ones:
 
 1. **May users belong to several tenants?** The schema allows it; the first UI assumes one.
-2. **When the verifier is unsure, show the answer with a warning or withhold it?** The design assumes a warning.
+2. **When the verifier is unsure, show the answer with a warning or withhold it?** Today an answer without a source gets a warning.
 3. **Retention** of conversations and traces.
 4. **Non-English documents?** Full-text search is configured for English.

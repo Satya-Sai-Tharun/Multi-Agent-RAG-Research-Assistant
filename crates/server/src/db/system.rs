@@ -16,6 +16,7 @@ pub struct SystemDb {
 
 pub struct Session {
     pub tenant: TenantContext,
+    pub user_id: Uuid,
     pub email: String,
     pub role: String,
 }
@@ -98,7 +99,7 @@ impl SystemDb {
 
     pub async fn session(&self, token_hash: &[u8]) -> Result<Option<Session>, AppError> {
         let row = sqlx::query!(
-            "SELECT s.tenant_id, u.email, m.role
+            "SELECT s.tenant_id, s.user_id, u.email, m.role
              FROM sessions s
              JOIN users u ON u.id = s.user_id
              JOIN memberships m ON m.tenant_id = s.tenant_id AND m.user_id = s.user_id
@@ -111,6 +112,7 @@ impl SystemDb {
             tenant: TenantContext {
                 tenant_id: row.tenant_id,
             },
+            user_id: row.user_id,
             email: row.email,
             role: row.role,
         }))

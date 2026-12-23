@@ -85,6 +85,19 @@ async fn add(
     tx.commit().await
 }
 
+pub async fn pdf(db: &Db, files: &Files, session: &Session, id: Uuid) -> Result<Vec<u8>, AppError> {
+    let mut tx = db.tenant(&session.tenant).await?;
+    tx.document(id).await?;
+    tx.commit().await?;
+    // ponytail: the whole file, at most 50 MB, is held in memory. Stream it if many
+    // people open large files at once.
+    let bytes = files.read(&session.tenant, id).await?;
+    match bytes {
+        Some(bytes) if bytes.starts_with(b"%PDF-") => Ok(bytes),
+        _ => Err(AppError::NotFound),
+    }
+}
+
 pub async fn retry(db: &Db, session: &Session, id: Uuid) -> Result<(), AppError> {
     require_editor(session)?;
     let mut tx = db.tenant(&session.tenant).await?;

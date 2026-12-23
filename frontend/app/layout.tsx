@@ -7,7 +7,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 export const metadata: Metadata = {
   title: "Multi-Agent RAG Research Assistant",
   description:
-    "A fully local, multi-agent RAG system for document research and intelligent Q&A with citations. Upload PDFs or URLs and ask anything.",
+    "Ask questions about your documents and check every answer against the page it came from.",
   keywords: ["RAG", "AI", "research", "document analysis", "local LLM", "Ollama"],
   authors: [{ name: "RAG Research Assistant" }],
   openGraph: {

@@ -38,6 +38,7 @@ pub struct Document {
     pub status: String,
     pub page_count: Option<i32>,
     pub error_code: Option<String>,
+    pub source_url: Option<String>,
 }
 
 impl Db {
@@ -69,7 +70,7 @@ impl TenantTx {
         // ponytail: no paging; add it when a tenant has more than 500 documents.
         Ok(sqlx::query_as!(
             Document,
-            "SELECT id, name, status, page_count, error_code
+            "SELECT id, name, status, page_count, error_code, source_url
              FROM documents ORDER BY created_at DESC, id LIMIT 500"
         )
         .fetch_all(&mut *self.tx)
@@ -79,7 +80,7 @@ impl TenantTx {
     pub async fn document(&mut self, id: Uuid) -> Result<Document, AppError> {
         sqlx::query_as!(
             Document,
-            "SELECT id, name, status, page_count, error_code FROM documents WHERE id = $1",
+            "SELECT id, name, status, page_count, error_code, source_url FROM documents WHERE id = $1",
             id
         )
         .fetch_optional(&mut *self.tx)

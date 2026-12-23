@@ -1,31 +1,70 @@
-version: "3.8"
+# Copy .env.example to .env first. The model server (Ollama) runs on the host.
+x-rag: &rag
+  build: .
+  image: rag
+  volumes:
+    - files:/data
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  environment: &rag-env
+    RAG_APP_DATABASE_URL: postgres://rag_app:${RAG_APP_PASSWORD:?copy .env.example to .env}@postgres/rag
+    RAG_SYSTEM_DATABASE_URL: postgres://rag_system:${RAG_SYSTEM_PASSWORD:?copy .env.example to .env}@postgres/rag
+    RAG_PUBLIC_URL: ${RAG_PUBLIC_URL:-http://localhost:3000}
+    RAG_MODEL_URL: ${RAG_MODEL_URL:-http://host.docker.internal:11434/v1}
+    RAG_MODEL_API_KEY: ${RAG_MODEL_API_KEY:-}
+    RAG_CHAT_MODEL: ${RAG_CHAT_MODEL:-llama3.2:3b}
+    RAG_CONTEXT_TOKENS: ${RAG_CONTEXT_TOKENS:-4096}
+    RAG_EMBEDDING_MODEL: ${RAG_EMBEDDING_MODEL:-nomic-embed-text}
+    RAG_URL_ALLOWED_HOSTS: ${RAG_URL_ALLOWED_HOSTS:-}
+  restart: unless-stopped
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
 
 services:
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    ports:
-      - "8000:8000"
+  postgres:
+    image: pgvector/pgvector:pg17
     environment:
-      - OLLAMA_BASE_URL=http://host.docker.internal:11434
-      - APP_ENV=production
+      POSTGRES_DB: rag
+      POSTGRES_PASSWORD: ${RAG_OWNER_PASSWORD:?copy .env.example to .env}
     volumes:
-      - backend_data:/app/chroma_db
-      - ./uploads:/app/uploads
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: during first setup Postgres answers only on its socket, then restarts.
+      test: pg_isready -h 127.0.0.1 -U postgres -d rag
+      interval: 2s
+      retries: 30
+    restart: unless-stopped
+
+  # Runs once and stops. The only service that gets the owner password.
+  migrate:
+    <<: *rag
+    command: migrate
+    environment:
+      <<: *rag-env
+      RAG_OWNER_DATABASE_URL: postgres://postgres:${RAG_OWNER_PASSWORD}@postgres/rag
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  server:
+    <<: *rag
+    command: serve
+
+  worker:
+    <<: *rag
+    command: worker
 
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
+    build: ./frontend
     ports:
-      - "3000:3000"
-    environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:8000/api
+      # Only this machine. For other machines put a TLS reverse proxy in front.
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
     depends_on:
-      - backend
+      - server
 
 volumes:
-  backend_data:
+  database:
+  files:

@@ -1,6 +1,7 @@
 //! Turns a stored file or a URL into searchable chunks.
 
 mod chunk;
+pub use chunk::estimate_tokens;
 pub mod extract;
 mod fetch;
 pub mod worker;

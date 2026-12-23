@@ -14,6 +14,7 @@ path = "src/main.rs"
 anyhow = "1"
 argon2 = "0.6.0"
 axum = "0.8.9"
+futures-util = { version = "0.3.34", default-features = false }
 html2text = "0.17.4"
 http-body-util = "0.1.5"
 pdf_oxide = { version = "0.3.78", default-features = false, features = ["legacy-crypto"] }

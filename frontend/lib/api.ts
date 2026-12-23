@@ -1,191 +1,173 @@
-/**
- * API client — thin wrapper over fetch for communicating with the FastAPI backend.
- */
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
-
-// ─── Types ────────────────────────────────────────────────────────────────────
+/** All calls to the server. Paths are relative: next.config.js forwards /api to it. */
 
 export interface Citation {
-  source: string;
-  page: string | number;
-  doc_id: string;
-  score: number;
-}
-
-export interface UploadResponse {
-  doc_id: string;
-  source: string;
-  chunks_processed: number;
-  status: string;
+  /** The number in the answer, as in [2]. */
+  marker: number;
+  document_id: string;
+  document_name: string;
+  page: number | null;
+  quote: string;
 }
 
 export interface Document {
-  doc_id: string;
+  id: string;
   name: string;
-  chunk_count: number;
-  status?: string;
-  uploaded_at?: string;
-  source_url?: string;
+  status: "pending" | "processing" | "ready" | "failed";
+  page_count: number | null;
+  error_code: string | null;
+  source_url: string | null;
 }
 
-export interface StreamMeta {
-  type: "meta";
-  sub_queries: string[];
-  is_multi_hop: boolean;
-  strategy: string;
+export type Verdict = "cited" | "uncited" | "not_found";
+
+export interface Message {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  status: "complete" | "cancelled" | "failed";
+  verdict: Verdict | null;
   citations: Citation[];
 }
 
-export interface StreamToken {
-  type: "token";
-  content: string;
+export interface Conversation {
+  id: string;
+  title: string;
 }
 
-export interface StreamDone {
-  type: "done";
+export interface Status {
+  model: string;
+  local: boolean;
+  reachable: boolean;
 }
 
-export interface StreamStateChange {
-  type: "state_change";
-  node: string;
-}
+export type StreamEvent =
+  | { type: "started"; conversation_id: string }
+  | { type: "stage"; name: "searching" | "answering" }
+  | { type: "token"; text: string }
+  | { type: "citations"; items: Citation[] }
+  | { type: "done"; message_id: string; verdict: Verdict }
+  | { type: "error"; code: string; message: string };
 
-export type StreamEvent = StreamStateChange | StreamMeta | StreamToken | StreamDone;
+export const SIGNED_OUT = "rag-signed-out";
 
-export interface HealthStatus {
-  status: string;
-  ollama_connected: boolean;
-  total_chunks: number;
-  models: string[];
-  version: string;
-}
-
-// ─── API Functions ────────────────────────────────────────────────────────────
-
-export async function uploadPDF(
-  file: File,
-  onProgress?: (msg: string) => void
-): Promise<UploadResponse> {
-  const form = new FormData();
-  form.append("file", file);
-  form.append("doc_name", file.name);
-
-  onProgress?.("Uploading PDF...");
-  const res = await fetch(`${API_BASE}/upload`, {
-    method: "POST",
-    body: form,
-  });
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.detail || "Upload failed");
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number
+  ) {
+    super(message);
   }
-  onProgress?.("Processing document...");
-  return res.json();
 }
 
-export async function uploadURL(
-  url: string,
-  docName?: string
-): Promise<UploadResponse> {
-  const res = await fetch(`${API_BASE}/upload/url`, {
+async function request(path: string, init?: RequestInit): Promise<Response> {
+  let res: Response;
+  try {
+    res = await fetch(`/api/${path}`, init);
+  } catch (err) {
+    if (init?.signal?.aborted) throw err;
+    throw new ApiError("The server cannot be reached. Check your connection and try again.", 0);
+  }
+  if (!res.ok) {
+    // The session ended: the page listens for this and shows the sign-in form.
+    if (res.status === 401 && path !== "login") window.dispatchEvent(new Event(SIGNED_OUT));
+    const problem: { title?: string } | null = await res.json().catch(() => null);
+    throw new ApiError(problem?.title ?? "The server cannot be reached. Try again shortly.", res.status);
+  }
+  return res;
+}
+
+function post(path: string, body: unknown, signal?: AbortSignal): Promise<Response> {
+  return request(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ url, doc_name: docName }),
+    body: JSON.stringify(body),
+    signal,
   });
-  if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.detail || "URL upload failed");
+}
+
+export async function setupNeeded(): Promise<boolean> {
+  return (await (await request("setup")).json()).needed;
+}
+
+/** Null if nobody is signed in. */
+export async function currentUser(): Promise<{ email: string; role: string } | null> {
+  try {
+    return await (await request("me")).json();
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) return null;
+    throw err;
   }
-  return res.json();
+}
+
+export async function enter(kind: "setup" | "login", email: string, password: string) {
+  await post(kind, { email, password });
+}
+
+export async function logOut() {
+  await post("logout", {});
+}
+
+export async function fetchStatus(): Promise<Status> {
+  return (await request("status")).json();
 }
 
 export async function fetchDocuments(): Promise<Document[]> {
-  const res = await fetch(`${API_BASE}/documents`);
-  if (!res.ok) throw new Error("Failed to fetch documents");
-  const data = await res.json();
-  return data.documents as Document[];
+  return (await request("documents")).json();
 }
 
-export async function deleteDocument(docId: string): Promise<void> {
-  const res = await fetch(`${API_BASE}/documents/${docId}`, {
-    method: "DELETE",
-  });
-  if (!res.ok) throw new Error("Delete failed");
+export async function uploadPDF(file: File) {
+  await request(`documents?name=${encodeURIComponent(file.name)}`, { method: "POST", body: file });
 }
 
-export async function checkHealth(): Promise<HealthStatus> {
-  const res = await fetch(`${API_BASE}/health`);
-  if (!res.ok) throw new Error("Health check failed");
-  return res.json();
+export async function uploadURL(url: string) {
+  await post("documents/url", { url });
 }
 
-export interface ConversationMessage {
-  role: "user" | "assistant";
-  content: string;
+export async function retryDocument(id: string) {
+  await post(`documents/${id}/retry`, {});
+}
+
+export async function deleteDocument(id: string) {
+  await request(`documents/${id}`, { method: "DELETE" });
+}
+
+export async function fetchConversations(): Promise<Conversation[]> {
+  return (await request("conversations")).json();
+}
+
+export async function fetchMessages(id: string): Promise<Message[]> {
+  return (await (await request(`conversations/${id}`)).json()).messages;
+}
+
+export async function deleteConversation(id: string) {
+  await request(`conversations/${id}`, { method: "DELETE" });
 }
 
 /**
- * Query with streaming SSE.
- * Calls onMeta once, onToken for each token, onDone when finished.
+ * Asks a question and reports each event. Throws if the answer fails or breaks off, so
+ * a cut connection never looks like a finished answer.
  */
-export async function queryStream(
-  query: string,
-  filterDocIds?: string[],
-  callbacks?: {
-    onMeta?: (meta: StreamMeta) => void;
-    onToken?: (token: string) => void;
-    onDone?: () => void;
-    onError?: (err: Error) => void;
-    onStateChange?: (node: string) => void;
-  },
-  conversationHistory?: ConversationMessage[]
-): Promise<void> {
-  try {
-    const res = await fetch(`${API_BASE}/query`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        query,
-        stream: true,
-        filter_doc_ids: filterDocIds,
-        conversation_history: conversationHistory ?? [],
-      }),
-    });
-
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.detail || "Query failed");
+export async function ask(
+  question: string,
+  conversationId: string | null,
+  signal: AbortSignal,
+  onEvent: (event: StreamEvent) => void
+) {
+  const res = await post("ask", { question, conversation_id: conversationId }, signal);
+  const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) throw new ApiError("The connection was lost before the answer was complete.", 0);
+    buffer += value;
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? "";
+    for (const line of lines) {
+      if (!line.startsWith("data:")) continue;
+      const event: StreamEvent = JSON.parse(line.slice(5));
+      if (event.type === "error") throw new ApiError(event.message, 0);
+      onEvent(event);
+      if (event.type === "done") return;
     }
-
-    const reader = res.body!.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "";
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n");
-      buffer = lines.pop() || "";
-
-      for (const line of lines) {
-        if (line.startsWith("data: ")) {
-          try {
-            const event: StreamEvent = JSON.parse(line.slice(6));
-            if (event.type === "state_change") callbacks?.onStateChange?.(event.node);
-            else if (event.type === "meta") callbacks?.onMeta?.(event);
-            else if (event.type === "token") callbacks?.onToken?.(event.content);
-            else if (event.type === "done") callbacks?.onDone?.();
-          } catch {
-            // Skip parse errors
-          }
-        }
-      }
-    }
-  } catch (err) {
-    callbacks?.onError?.(err as Error);
   }
 }
-

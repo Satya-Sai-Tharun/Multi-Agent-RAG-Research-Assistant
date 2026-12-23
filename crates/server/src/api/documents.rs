@@ -5,7 +5,8 @@ use axum::{
         Path, Query, State,
         rejection::{JsonRejection, PathRejection, QueryRejection},
     },
-    http::StatusCode,
+    http::{StatusCode, header},
+    response::IntoResponse,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -27,7 +28,7 @@ pub struct AddUrl {
 type Id = Result<Path<Uuid>, PathRejection>;
 
 /// Something that is not an ID names no document.
-fn id(path: Id) -> Result<Uuid, AppError> {
+pub fn id(path: Id) -> Result<Uuid, AppError> {
     path.map(|Path(id)| id).map_err(|_| AppError::NotFound)
 }
 
@@ -46,6 +47,23 @@ pub async fn one(
 ) -> Result<Json<Document>, AppError> {
     let mut tx = state.db.tenant(&session.tenant).await?;
     Ok(Json(tx.document(id(path)?).await?))
+}
+
+/// The original PDF, so a citation can be opened at its page. Web pages are not served:
+/// their scripts would run with this application's cookies.
+pub async fn file(
+    State(state): State<AppState>,
+    CurrentUser(session): CurrentUser,
+    path: Id,
+) -> Result<impl IntoResponse, AppError> {
+    let bytes = documents::pdf(&state.db, &state.files, &session, id(path)?).await?;
+    let headers = [
+        (header::CONTENT_TYPE, "application/pdf"),
+        (header::CONTENT_DISPOSITION, "inline"),
+        (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+        (header::CACHE_CONTROL, "private, no-store"),
+    ];
+    Ok((headers, bytes))
 }
 
 /// The request body is the PDF itself.

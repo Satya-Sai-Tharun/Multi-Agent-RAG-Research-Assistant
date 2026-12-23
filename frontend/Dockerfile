@@ -1,25 +1,19 @@
-FROM node:22-alpine AS deps
+FROM node:22-slim AS builder
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
-
-FROM node:22-alpine AS builder
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+# Next.js writes this address into the build, so it cannot be changed at start.
+ARG RAG_SERVER_URL=http://server:8080
+ENV RAG_SERVER_URL=$RAG_SERVER_URL
 RUN npm run build
 
-FROM node:22-alpine AS runner
+# No shell or package manager; runs as user 65532.
+FROM gcr.io/distroless/nodejs22-debian13:nonroot
 WORKDIR /app
-ENV NODE_ENV production
-ENV NEXT_TELEMETRY_DISABLED 1
-
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
-
 EXPOSE 3000
-ENV PORT 3000
-ENV HOSTNAME "0.0.0.0"
-
-CMD ["node", "server.js"]
+CMD ["server.js"]

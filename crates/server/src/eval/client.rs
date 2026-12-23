@@ -1,9 +1,9 @@
-//! The prototype's HTTP API. Stage 3 changes this file, not the scoring.
+//! The server's HTTP API, as a browser would use it.
 
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, bail, ensure};
-use reqwest::multipart::{Form, Part};
+use reqwest::{StatusCode, header};
 use serde_json::{Value, json};
 
 use super::{Page, Question};
@@ -11,6 +11,7 @@ use super::{Page, Question};
 pub struct Client {
     http: reqwest::Client,
     api: String,
+    cookie: String,
 }
 
 #[derive(Debug, Default)]
@@ -22,137 +23,165 @@ pub struct Reply {
 }
 
 impl Client {
-    pub fn new(api: String) -> Result<Self> {
+    /// Creates the owner account on a new server, or signs in to one that an earlier
+    /// evaluation set up. The account is fixed because the server is a throwaway.
+    pub async fn connect(api: String) -> Result<Self> {
         let http = reqwest::Client::builder()
             .connect_timeout(Duration::from_secs(5))
             .timeout(Duration::from_secs(300))
             .build()?;
-        Ok(Self { http, api })
+        let account = json!({ "email": "eval@localhost", "password": "evaluation only" });
+        let enter = async |path: &str| {
+            http.post(format!("{api}/api/{path}"))
+                .header(header::ORIGIN, &api)
+                .json(&account)
+                .send()
+                .await
+                .with_context(|| format!("is the server running at {api}?"))
+        };
+        let mut response = enter("setup").await?;
+        if response.status() == StatusCode::CONFLICT {
+            response = enter("login").await?;
+        }
+        ensure!(
+            response.status().is_success(),
+            "cannot sign in ({}). Use a server with a new database, and check that \
+             RAG_PUBLIC_URL is {api}",
+            response.status()
+        );
+        let cookie = response
+            .headers()
+            .get(header::SET_COOKIE)
+            .and_then(|value| value.to_str().ok())
+            .and_then(|value| value.split(';').next())
+            .context("the server sent no session cookie")?
+            .to_owned();
+        Ok(Self { http, api, cookie })
     }
 
-    pub async fn total_chunks(&self) -> Result<u64> {
-        let body = self.get("health").await?;
-        body["total_chunks"]
-            .as_u64()
-            .context("health has no total_chunks")
+    pub async fn document_count(&self) -> Result<usize> {
+        let documents = self.get("documents").await?;
+        Ok(documents.as_array().context("not a list")?.len())
     }
 
     pub async fn upload(&self, name: &str, pdf: Vec<u8>) -> Result<String> {
-        let file = Part::bytes(pdf)
-            .file_name(format!("{name}.pdf"))
-            .mime_str("application/pdf")?;
-        let form = Form::new()
-            .part("file", file)
-            .text("doc_name", name.to_owned());
         let body: Value = self
-            .http
-            .post(format!("{}/upload", self.api))
-            .multipart(form)
+            .request(reqwest::Method::POST, &format!("documents?name={name}.pdf"))
+            .body(pdf)
             .send()
             .await?
             .error_for_status()?
             .json()
             .await?;
-        Ok(body["doc_id"]
-            .as_str()
-            .context("upload returned no doc_id")?
-            .to_owned())
+        Ok(body["id"].as_str().context("no document id")?.to_owned())
     }
 
-    pub async fn wait_ready(&self, id: &str, limit: Duration) -> Result<u64> {
+    pub async fn wait_ready(&self, id: &str, limit: Duration) -> Result<()> {
         let started = Instant::now();
         while started.elapsed() < limit {
-            let body = self.get(&format!("documents/{id}/status")).await?;
-            match body["status"].as_str() {
-                Some("ready") => return Ok(body["chunk_count"].as_u64().unwrap_or(0)),
-                Some("failed") => bail!("ingestion of {id} failed"),
+            let document = self.get(&format!("documents/{id}")).await?;
+            match document["status"].as_str() {
+                Some("ready") => return Ok(()),
+                Some("failed") => bail!("ingestion of {id} failed: {}", document["error_code"]),
                 _ => tokio::time::sleep(Duration::from_millis(250)).await,
             }
         }
-        bail!("ingestion of {id} did not finish in {limit:?}")
+        bail!("ingestion of {id} did not finish in {limit:?}; is a worker running?")
     }
 
     pub async fn delete(&self, id: &str) -> Result<()> {
-        self.http
-            .delete(format!("{}/documents/{id}", self.api))
+        self.request(reqwest::Method::DELETE, &format!("documents/{id}"))
             .send()
             .await?
             .error_for_status()?;
         Ok(())
     }
 
+    /// Earlier user turns are really asked first, so a follow-up is judged on the
+    /// conversation the server itself produced. Only the last question is timed.
     pub async fn ask(&self, q: &Question) -> Result<Reply> {
+        let mut conversation = Value::Null;
+        for turn in q.history.iter().filter(|turn| turn.role == "user") {
+            self.stream(&turn.content, &mut conversation).await?;
+        }
+        let (mut reply, message_id) = self.stream(&q.question, &mut conversation).await?;
+        let trace = self.get(&format!("messages/{message_id}/trace")).await?;
+        reply.retrieved = trace
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|stage| stage["stage"] == "search")
+            .flat_map(|stage| stage["detail"]["found"].as_array())
+            .flatten()
+            .filter_map(|found| {
+                Some(Page {
+                    doc: found["document"]
+                        .as_str()?
+                        .trim_end_matches(".pdf")
+                        .to_owned(),
+                    page: u32::try_from(found["page"].as_u64()?).ok()?,
+                })
+            })
+            .collect();
+        Ok(reply)
+    }
+
+    async fn stream(&self, question: &str, conversation: &mut Value) -> Result<(Reply, String)> {
         let started = Instant::now();
         let mut response = self
-            .http
-            .post(format!("{}/query", self.api))
-            .json(&json!({
-                "query": q.question,
-                "stream": true,
-                "conversation_history": q.history,
-            }))
+            .request(reqwest::Method::POST, "ask")
+            .json(&json!({ "question": question, "conversation_id": conversation }))
             .send()
             .await?
             .error_for_status()?;
-
         let mut reply = Reply::default();
         let mut buffer = Vec::new();
-        let mut done = false;
+        let mut message_id = None;
         while let Some(bytes) = response.chunk().await? {
             buffer.extend_from_slice(&bytes);
             // Split on whole lines, so a character cut by a network chunk stays intact.
             while let Some(end) = buffer.iter().position(|b| *b == b'\n') {
                 let line: Vec<u8> = buffer.drain(..=end).collect();
                 let line = std::str::from_utf8(&line)?.trim_end();
-                if let Some(data) = line.strip_prefix("data:") {
-                    let event: Value = serde_json::from_str(data).context("stream event")?;
-                    done |= reply.apply(&event, started);
+                let Some(data) = line.strip_prefix("data:") else {
+                    continue;
+                };
+                let event: Value = serde_json::from_str(data).context("stream event")?;
+                match event["type"].as_str() {
+                    Some("started") => *conversation = event["conversation_id"].clone(),
+                    Some("token") => {
+                        reply.first_token.get_or_insert_with(|| started.elapsed());
+                        reply
+                            .answer
+                            .push_str(event["text"].as_str().unwrap_or_default());
+                    }
+                    Some("done") => message_id = event["message_id"].as_str().map(str::to_owned),
+                    Some("error") => bail!("the server reported {}", event["code"]),
+                    _ => {}
                 }
             }
         }
-        ensure!(done, "the stream ended without a done event");
         reply.total = started.elapsed();
-        Ok(reply)
+        Ok((
+            reply,
+            message_id.context("the stream ended without a done event")?,
+        ))
+    }
+
+    fn request(&self, method: reqwest::Method, path: &str) -> reqwest::RequestBuilder {
+        self.http
+            .request(method, format!("{}/api/{path}", self.api))
+            .header(header::ORIGIN, &self.api)
+            .header(header::COOKIE, &self.cookie)
     }
 
     async fn get(&self, path: &str) -> Result<Value> {
         Ok(self
-            .http
-            .get(format!("{}/{path}", self.api))
+            .request(reqwest::Method::GET, path)
             .send()
-            .await
-            .with_context(|| format!("is the server running at {}?", self.api))?
+            .await?
             .error_for_status()?
             .json()
             .await?)
-    }
-}
-
-impl Reply {
-    /// Returns true on the final event.
-    fn apply(&mut self, event: &Value, started: Instant) -> bool {
-        match event["type"].as_str() {
-            Some("token") => {
-                self.first_token.get_or_insert_with(|| started.elapsed());
-                self.answer
-                    .push_str(event["content"].as_str().unwrap_or_default());
-            }
-            Some("meta") => {
-                self.retrieved = event["citations"]
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .filter_map(|c| {
-                        Some(Page {
-                            doc: c["source"].as_str()?.to_owned(),
-                            page: u32::try_from(c["page"].as_u64()?).ok()?,
-                        })
-                    })
-                    .collect();
-            }
-            Some("done") => return true,
-            _ => {}
-        }
-        false
     }
 }

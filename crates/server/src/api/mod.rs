@@ -1,3 +1,4 @@
+mod ask;
 mod auth;
 mod documents;
 #[cfg(test)]
@@ -6,7 +7,7 @@ mod tests;
 use std::sync::Arc;
 
 use axum::{
-    Router,
+    Json, Router,
     extract::{Request, State},
     http::{HeaderName, HeaderValue, Method, header},
     middleware::{self, Next},
@@ -14,13 +15,14 @@ use axum::{
     routing::{delete, get, post},
 };
 use serde_json::json;
+use tokio::sync::Semaphore;
 use tracing::Instrument;
 use uuid::Uuid;
 
 use crate::{
     db::{Db, SystemDb},
     error::{AppError, Problem},
-    providers::files::Files,
+    providers::{files::Files, models::Models},
 };
 
 #[derive(Clone)]
@@ -28,12 +30,15 @@ pub struct AppState {
     pub db: Db,
     pub system: SystemDb,
     pub files: Files,
+    pub models: Arc<Models>,
+    /// Limits how many answers are written at once.
+    pub answering: Arc<Semaphore>,
     pub origin: Arc<str>,
 }
 
 pub fn router(state: AppState) -> Router {
     Router::new()
-        .route("/api/setup", post(auth::set_up))
+        .route("/api/setup", get(auth::setup_needed).post(auth::set_up))
         .route("/api/login", post(auth::log_in))
         .route("/api/logout", post(auth::log_out))
         .route("/api/me", get(auth::me))
@@ -47,12 +52,28 @@ pub fn router(state: AppState) -> Router {
             delete(documents::remove).get(documents::one),
         )
         .route("/api/documents/{id}/retry", post(documents::retry))
+        .route("/api/documents/{id}/file", get(documents::file))
+        .route("/api/status", get(status))
+        .route("/api/ask", post(ask::ask))
+        .route("/api/conversations", get(ask::list))
+        .route("/api/conversations/{id}", get(ask::one).delete(ask::remove))
+        .route("/api/messages/{id}/trace", get(ask::trace))
         .route("/health/live", get(|| async { "ok" }))
         .route("/health/ready", get(ready))
         .fallback(|| async { AppError::NotFound })
         .layer(middleware::from_fn_with_state(state.clone(), check_origin))
         .layer(middleware::from_fn(request_context))
         .with_state(state)
+}
+
+/// Which model answers, whether it can be reached, and whether questions and excerpts
+/// leave this network to get there.
+async fn status(State(state): State<AppState>, _: auth::CurrentUser) -> Json<serde_json::Value> {
+    Json(json!({
+        "model": state.models.chat_model(),
+        "local": state.models.is_local(),
+        "reachable": state.models.is_reachable().await,
+    }))
 }
 
 async fn ready(State(state): State<AppState>) -> Result<&'static str, AppError> {

@@ -2,19 +2,9 @@
 
 Status and exit criteria for the move to Rust. The reasoning and task detail are in [`AI_IMPLEMENTATION_PLAN.md`](./AI_IMPLEMENTATION_PLAN.md).
 
-**Stages 1 and 2 are built** and tested locally. **Next: stage 3.** Two stage 0 tasks remain, both in GitHub settings or support.
+**Stages 1 to 3 are built:** the Rust server has replaced the Python prototype. **Next: stage 4,** which starts with a gate. Two stage 0 tasks remain, both in GitHub settings or support.
 
 A stage is finished when every exit criterion is met, not when its tasks are mostly done. Finish one before starting the next.
-
----
-
-## Already done (Python prototype)
-
-- [x] Test suite repaired and running in CI
-- [x] `.env.example`; production config checks in `backend/app/core/config.py` (not used by the running server)
-- [x] Multi-stage, non-root backend image with a health check
-- [x] CI: ruff, mypy, pytest, gitleaks, trivy, frontend lint and build
-- [x] `.env`, uploads and index untracked; no credentials found in past `.env` versions
 
 ---
 
@@ -27,7 +17,7 @@ A stage is finished when every exit criterion is met, not when its tasks are mos
 - [x] Untrack the 36 committed `.pyc` files
 - [x] Fix search after delete in the prototype, with a test
 - [x] Apache-2.0 chosen and `LICENSE` added
-- [ ] Account for PyMuPDF's AGPL terms while Python remains
+- [x] PyMuPDF's AGPL terms no longer apply: Python is gone
 - [x] Golden set: 50 questions, 10 unanswerable
 - [x] Eval client and [recorded prototype results](./evals/README.md)
 
@@ -54,11 +44,12 @@ A stage is finished when every exit criterion is met, not when its tasks are mos
 
 ## Stage 3: Query and cutover
 
-- [ ] Planner, hybrid search, token budget, synthesis
-- [ ] Verified citations, streaming, cancellation
-- [ ] Saved conversations and query traces
-- [ ] Next.js switched to the new API
-- [ ] `backend/` deleted
+- [x] Hybrid search, token budget, synthesis
+- [x] Planner built, measured and [removed](./evals/README.md): no better answers for about twice the time
+- [x] Verified citations, streaming, cancellation
+- [x] Saved conversations and query traces
+- [x] Next.js switched to the new API
+- [x] `backend/` deleted; Docker image and Compose file for the Rust server
 
 **Exit:** recall@k and abstention at least match the baseline with the same models; model and database outages produce errors, never "not found"; no Python remains.
 
@@ -74,7 +65,8 @@ A stage is finished when every exit criterion is met, not when its tasks are mos
 ## Stage 5: Answer quality
 
 - [ ] Grow the golden set to 100 or more questions
-- [ ] Test chunk size, embedding prefixes and evidence threshold
+- [ ] Find why long conversations sometimes get "not found" for answerable questions
+- [ ] Test chunk size, evidence threshold, and a planner on a larger corpus
 - [ ] Reranker, kept only if it helps
 - [ ] Verifier, kept only if it catches unsupported claims
 - [ ] More formats: TXT and Markdown first, then DOCX

@@ -1,49 +1,50 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Loader2, Bot, User, BookOpen, ChevronDown, ChevronUp, Zap, Network, ArrowUp, Sparkles, Database
+  Loader2, Bot, User, BookOpen, ChevronDown, ChevronUp, ArrowUp, Sparkles, Database, Square, AlertTriangle, ExternalLink
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { queryStream, Citation, StreamMeta } from "@/lib/api";
-import { useAppStore, HistoryMessage } from "@/lib/store";
+import { ask, fetchMessages, Citation, Message as SavedMessage } from "@/lib/api";
 
-interface Message {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
+type Message = SavedMessage & {
   isStreaming?: boolean;
-  citations?: Citation[];
-  subQueries?: string[];
-  isMultiHop?: boolean;
-  strategy?: string;
-  activeNode?: string;
-}
+  stage?: "searching" | "answering";
+  error?: string;
+};
 
 interface ChatInterfaceProps {
-  sessionId: string;
-  totalChunks: number;
+  /** Null for a new conversation, which the server creates with the first question. */
+  conversationId: string | null;
+  hasDocuments: boolean;
+  onStarted: (id: string) => void;
 }
 
-export default function ChatInterface({
-  sessionId,
-  totalChunks,
-}: ChatInterfaceProps) {
-  const { messages: storeMessages, appendMessage, updateMessage } = useAppStore();
-  const sessionMessages = storeMessages[sessionId] || [];
-  
+export default function ChatInterface({ conversationId, hasDocuments, onStarted }: ChatInterfaceProps) {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [expandedCitations, setExpandedCitations] = useState<Set<string>>(new Set());
   const bottomRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const conversation = useRef(conversationId);
+  const running = useRef<AbortController | null>(null);
 
-
+  // The page gives this component a new key for each conversation, so this runs once.
+  useEffect(() => {
+    if (conversation.current) {
+      fetchMessages(conversation.current)
+        .then(setMessages)
+        .catch((err: Error) => setLoadError(err.message));
+    }
+    return () => running.current?.abort();
+  }, []);
 
   const scrollToBottom = () =>
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
 
-  useEffect(() => { scrollToBottom(); }, [sessionMessages]);
+  useEffect(() => { scrollToBottom(); }, [messages]);
 
   // Auto-resize textarea
   useEffect(() => {
@@ -57,79 +58,64 @@ export default function ChatInterface({
   const toggleCitations = (msgId: string) => {
     setExpandedCitations((prev) => {
       const next = new Set(prev);
-      next.has(msgId) ? next.delete(msgId) : next.add(msgId);
+      if (!next.delete(msgId)) next.add(msgId);
       return next;
     });
   };
 
   const handleSubmit = useCallback(async () => {
-    const query = input.trim();
-    if (!query || isLoading) return;
+    const question = input.trim();
+    if (!question || isLoading) return;
 
-    const userMsgId = `user-${Date.now()}`;
-    const assistantId = `assistant-${Date.now()}`;
-
-    appendMessage(sessionId, { id: userMsgId, role: "user", content: query });
-    
-    // Add empty assistant message that will stream
-    appendMessage(sessionId, { id: assistantId, role: "assistant", content: "", isStreaming: true });
-    
+    const blank = { status: "complete" as const, verdict: null, citations: [] };
+    const answerId = crypto.randomUUID();
+    const update = (change: (message: Message) => Partial<Message>) =>
+      setMessages((all) => all.map((m) => (m.id === answerId ? { ...m, ...change(m) } : m)));
+    setMessages((all) => [
+      ...all,
+      { ...blank, id: crypto.randomUUID(), role: "user", content: question },
+      { ...blank, id: answerId, role: "assistant", content: "", isStreaming: true },
+    ]);
     setInput("");
     setIsLoading(true);
 
-    // Build history (last 6 messages before the user message we just added)
-    const history = (storeMessages[sessionId] || []).slice(-7, -1);
-    
-    let accumulated = "";
+    const controller = new AbortController();
+    running.current = controller;
+    try {
+      await ask(question, conversation.current, controller.signal, (event) => {
+        if (event.type === "started") {
+          if (!conversation.current) onStarted(event.conversation_id);
+          conversation.current = event.conversation_id;
+        } else if (event.type === "stage") update(() => ({ stage: event.name }));
+        else if (event.type === "token") update((m) => ({ content: m.content + event.text }));
+        else if (event.type === "citations") update(() => ({ citations: event.items }));
+        else if (event.type === "done") update(() => ({ verdict: event.verdict }));
+      });
+    } catch (err) {
+      if (controller.signal.aborted) update(() => ({ status: "cancelled" }));
+      else update(() => ({ status: "failed", error: (err as Error).message }));
+    } finally {
+      update(() => ({ isStreaming: false }));
+      setIsLoading(false);
+    }
+  }, [input, isLoading, onStarted]);
 
-    await queryStream(
-      query,
-      undefined,
-      {
-        onMeta: (meta) => {
-          updateMessage(sessionId, assistantId, {
-            citations: meta.citations,
-            subQueries: meta.sub_queries,
-            isMultiHop: meta.is_multi_hop,
-            strategy: meta.strategy,
-            activeNode: "synthesizer", // once we have meta, we are synthesizing
-          });
-        },
-        onStateChange: (node) => {
-          updateMessage(sessionId, assistantId, {
-            activeNode: node,
-          });
-        },
-        onToken: (token) => {
-          accumulated += token;
-          updateMessage(sessionId, assistantId, { content: accumulated });
-        },
-        onDone: () => {
-          updateMessage(sessionId, assistantId, { isStreaming: false, activeNode: "done" });
-          setIsLoading(false);
-        },
-        onError: (err) => {
-          const errMsg = `⚠️ Error: ${err.message}`;
-          updateMessage(sessionId, assistantId, { content: errMsg, isStreaming: false });
-          setIsLoading(false);
-        },
-      },
-      history
-    );
-  }, [input, isLoading, sessionId, appendMessage, updateMessage, storeMessages]);
-
-  const isEmpty = sessionMessages.length === 0;
+  const isEmpty = messages.length === 0;
 
   return (
     <div className="flex flex-col h-full relative">
       {/* Message Area */}
       <div className="flex-1 overflow-y-auto px-4 sm:px-10 pt-8 pb-4">
-        {isEmpty ? (
-          <EmptyState hasDocuments={totalChunks > 0} setInput={setInput} />
+        {loadError ? (
+          <p role="alert" className="text-center" style={{ color: "var(--error)" }}>{loadError}</p>
+        ) : isEmpty && conversationId ? (
+          <Loader2 className="animate-spin mx-auto" aria-label="Loading" />
+        ) : isEmpty ? (
+          <EmptyState hasDocuments={hasDocuments} setInput={setInput} />
         ) : (
           <div className="space-y-8 max-w-5xl mx-auto">
             <AnimatePresence initial={false}>
-              {sessionMessages.map((msg) => (
+              {messages.map((msg) => (
                 <motion.div
                   key={msg.id}
                   initial={{ opacity: 0, y: 15 }}
@@ -137,9 +123,9 @@ export default function ChatInterface({
                   transition={{ duration: 0.3 }}
                 >
                   <MessageBubble
-                    message={msg as Message}
-                    showCitations={expandedCitations.has(msg.id!)}
-                    onToggleCitations={() => toggleCitations(msg.id!)}
+                    message={msg}
+                    showCitations={expandedCitations.has(msg.id)}
+                    onToggleCitations={() => toggleCitations(msg.id)}
                   />
                 </motion.div>
               ))}
@@ -166,7 +152,7 @@ export default function ChatInterface({
               rows={1}
               className="input-field flex-1 py-1 px-0"
               placeholder={
-                totalChunks > 0
+                hasDocuments
                   ? "Ask anything about your documents..."
                   : "Upload a document first to start querying..."
               }
@@ -178,30 +164,31 @@ export default function ChatInterface({
                   handleSubmit();
                 }
               }}
-              disabled={isLoading || totalChunks === 0}
+              disabled={isLoading || !hasDocuments}
             />
             <button
               id="chat-send-btn"
               className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 transition-all ${
-                input.trim() && !isLoading && totalChunks > 0
+                isLoading || (input.trim() && hasDocuments)
                   ? "text-white"
                   : "opacity-40"
               }`}
               style={{
                 background:
-                  input.trim() && !isLoading && totalChunks > 0
+                  isLoading || (input.trim() && hasDocuments)
                     ? "var(--accent-gradient)"
                     : "var(--bg-card-high)",
                 transform:
-                  input.trim() && !isLoading && totalChunks > 0
+                  isLoading || (input.trim() && hasDocuments)
                     ? "scale(1)"
                     : "scale(0.9)",
               }}
-              onClick={handleSubmit}
-              disabled={isLoading || !input.trim() || totalChunks === 0}
+              onClick={isLoading ? () => running.current?.abort() : handleSubmit}
+              disabled={!isLoading && (!input.trim() || !hasDocuments)}
+              aria-label={isLoading ? "Stop" : "Send"}
             >
               {isLoading ? (
-                <Loader2 size={16} className="animate-spin" />
+                <Square size={13} fill="currentColor" />
               ) : (
                 <ArrowUp size={17} strokeWidth={2.5} />
               )}
@@ -252,41 +239,10 @@ function MessageBubble({
 
       {/* Content */}
       <div className={`flex-1 flex flex-col gap-2 max-w-[95%] ${isUser ? "items-end" : "items-start"}`}>
-        {/* Agent Workflow Stepper (only for assistant while streaming) */}
-        {!isUser && message.isStreaming && message.activeNode && (
-          <div className="flex items-center gap-2 mb-2 text-xs font-medium px-3 py-1.5 rounded-full bg-[var(--bg-card-high)] border border-[var(--border-light)] w-max">
-            <span className={`flex items-center gap-1.5 ${message.activeNode === 'planner' ? 'text-[var(--accent-primary)] animate-pulse' : 'text-[var(--text-muted)]'}`}>
-              <Zap size={12} /> Planning
-            </span>
-            <span className="text-[var(--border-medium)]">›</span>
-            <span className={`flex items-center gap-1.5 ${message.activeNode === 'retriever' ? 'text-[var(--accent-primary)] animate-pulse' : 'text-[var(--text-muted)]'}`}>
-              <Database size={12} /> Retrieving
-            </span>
-            <span className="text-[var(--border-medium)]">›</span>
-            <span className={`flex items-center gap-1.5 ${message.activeNode === 'synthesizer' ? 'text-[var(--accent-primary)] animate-pulse' : 'text-[var(--text-muted)]'}`}>
-              <Bot size={12} /> Synthesizing
-            </span>
-          </div>
-        )}
-
-        {/* Meta chips */}
-        {!isUser && (message.isMultiHop || message.strategy) && (
-          <div className="flex flex-wrap gap-1.5 mb-1">
-            {message.isMultiHop && (
-              <span className="badge badge-info">
-                <Network size={10} /> Multi-hop reasoning
-              </span>
-            )}
-            {message.strategy && (
-              <span className="badge badge-info">
-                <Zap size={10} /> {message.strategy}
-              </span>
-            )}
-            {message.subQueries && message.subQueries.length > 1 && (
-              <span className="badge badge-info">
-                {message.subQueries.length} sub-queries
-              </span>
-            )}
+        {!isUser && message.isStreaming && message.stage && (
+          <div className="flex items-center gap-1.5 mb-2 text-xs font-medium text-[var(--accent-primary)]">
+            {message.stage === "searching" ? <Database size={12} /> : <Bot size={12} />}
+            {message.stage === "searching" ? "Searching your documents" : "Writing the answer"}
           </div>
         )}
 
@@ -307,7 +263,7 @@ function MessageBubble({
             >
               {message.content}
             </div>
-          ) : (
+          ) : message.isStreaming && (
             <div className="flex items-center gap-3 py-2" style={{ color: "var(--text-secondary)" }}>
               <div className="flex gap-1">
                 {[0, 150, 300].map((delay) => (
@@ -318,13 +274,14 @@ function MessageBubble({
                   />
                 ))}
               </div>
-              <span className="text-[13px] font-medium tracking-wide">Synthesizing...</span>
             </div>
           )}
         </div>
 
+        {!isUser && <Notice message={message} />}
+
         {/* Citations */}
-        {!isUser && message.citations && message.citations.length > 0 && (
+        {!isUser && message.citations.length > 0 && (
           <div className="w-full mt-1">
             <button
               className="flex items-center gap-1.5 text-[12px] font-medium px-3 py-1.5 rounded transition-all"
@@ -351,27 +308,12 @@ function MessageBubble({
 
             {showCitations && (
               <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 animate-in">
-                {message.citations.map((c, i) => (
-                  <div key={i} className="citation-card">
-                    <BookOpen size={13} style={{ color: "var(--accent-primary)", flexShrink: 0 }} />
-                    <div className="min-w-0 flex-1">
-                      <p className="source-name truncate text-[13px]">{c.source}</p>
-                      {c.page && (
-                        <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-                          Page {c.page}
-                        </p>
-                      )}
-                    </div>
-                    <div
-                      className="text-[10px] font-bold px-1.5 py-0.5 rounded flex-shrink-0"
-                      style={{
-                        background: "rgba(78,222,163,0.12)",
-                        color: "var(--success)",
-                        borderRadius: "3px",
-                      }}
-                    >
-                      {(c.score * 100).toFixed(0)}%
-                    </div>
+                {message.citations.map((c) => (
+                  <div key={c.marker} className="citation-card flex-col !items-start">
+                    <CitationLink citation={c} />
+                    <p className="text-[12px] whitespace-pre-wrap max-h-40 overflow-y-auto" style={{ color: "var(--text-secondary)" }}>
+                      {c.quote}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -380,6 +322,40 @@ function MessageBubble({
         )}
       </div>
     </div>
+  );
+}
+
+/** Says so when an answer is incomplete or has no source. Never by colour alone. */
+function Notice({ message }: { message: Message }) {
+  const text =
+    message.status === "failed"
+      ? message.error ?? "This answer failed. Ask again."
+      : message.status === "cancelled"
+        ? "Stopped. This answer is incomplete."
+        : message.verdict === "uncited"
+          ? "This answer names no source in your documents. Do not rely on it."
+          : null;
+  if (!text) return null;
+  return (
+    <p role="status" className="flex items-center gap-1.5 text-[13px]" style={{ color: "var(--warning)" }}>
+      <AlertTriangle size={13} className="flex-shrink-0" /> {text}
+    </p>
+  );
+}
+
+function CitationLink({ citation }: { citation: Citation }) {
+  const label = `[${citation.marker}] ${citation.document_name}${citation.page ? `, page ${citation.page}` : ""}`;
+  // Only PDFs have pages. For a web page the quote below is what was read.
+  if (!citation.page) return <p className="source-name text-[13px]">{label}</p>;
+  return (
+    <a
+      className="source-name text-[13px] flex items-center gap-1.5 underline"
+      href={`/api/documents/${citation.document_id}/file#page=${citation.page}`}
+      target="_blank"
+      rel="noreferrer"
+    >
+      {label} <ExternalLink size={12} className="flex-shrink-0" />
+    </a>
   );
 }
 
@@ -426,7 +402,7 @@ function EmptyState({
         </h3>
         <p className="text-[15px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
           {hasDocuments
-            ? "Ask questions about your documents. I can perform multi-hop reasoning across sources and remember our conversation."
+            ? "Ask questions about your documents. Every answer names the pages it came from."
             : "Upload a PDF or provide a web link in the sidebar to start building your knowledge base."}
         </p>
       </div>

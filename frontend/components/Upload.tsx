@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { Upload, Link2, FileText, Loader2, CheckCircle2, AlertCircle, X, ChevronRight } from "lucide-react";
-import { uploadPDF, uploadURL, UploadResponse } from "@/lib/api";
+import { Upload, Link2, FileText, CheckCircle2, AlertCircle, X, ChevronRight } from "lucide-react";
+import { uploadPDF, uploadURL } from "@/lib/api";
 
 interface UploadWidgetProps {
   onSuccess?: () => void;
@@ -34,8 +34,8 @@ export default function UploadWidget({ onSuccess }: UploadWidgetProps) {
     setIsLoading(true);
 
     try {
-      const result = await uploadPDF(file, setStatusMsg);
-      setStatusMsg(`Ingested ${result.chunks_processed} chunks successfully`);
+      await uploadPDF(file);
+      setStatusMsg("Added. You can ask about it once it is ready.");
       onSuccess?.();
     } catch (err: unknown) {
       setError((err as Error).message || "Upload failed");
@@ -61,11 +61,10 @@ export default function UploadWidget({ onSuccess }: UploadWidgetProps) {
     if (!url.trim()) return;
     resetState();
     setIsLoading(true);
-    setStatusMsg("Fetching and processing content...");
 
     try {
-      const result = await uploadURL(url.trim());
-      setStatusMsg(`Ingested ${result.chunks_processed} chunks from source`);
+      await uploadURL(url.trim());
+      setStatusMsg("Added. You can ask about it once it is ready.");
       onSuccess?.();
       setUrl("");
     } catch (err: unknown) {

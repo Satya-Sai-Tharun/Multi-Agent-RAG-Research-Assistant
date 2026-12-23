@@ -2,52 +2,61 @@
 
 import { useEffect, useState, useCallback } from "react";
 import {
-  FileText, Trash2, RefreshCw, Database, ExternalLink, Clock, FileCheck2, Loader2
+  FileText, Trash2, RefreshCw, RotateCcw, Database, ExternalLink, FileCheck2, Loader2
 } from "lucide-react";
-import { fetchDocuments, deleteDocument, Document } from "@/lib/api";
+import { fetchDocuments, deleteDocument, retryDocument, Document } from "@/lib/api";
+
+/** What went wrong and what to do about it, by the server's error code. */
+const FAILURES: Record<string, string> = {
+  password_protected: "This PDF needs a password. Remove it and upload the file again.",
+  no_text_found: "No text found. Scanned pages need text recognition (OCR) first.",
+  unreadable_file: "The file is damaged or not a valid PDF.",
+  extraction_timed_out: "Reading this file took too long.",
+  too_much_text: "This file holds too much text.",
+  too_large: "The page is larger than 50 MB.",
+  model_unavailable: "The model server could not be reached. Start it, then retry.",
+  model_rejected: "The model server refused. Check that the embedding model is installed.",
+  url_blocked: "This address is on a private network and is blocked.",
+  url_not_found: "The page was not found.",
+  url_unreachable: "The site could not be reached.",
+  unsupported_type: "Only PDFs, web pages and plain text are supported.",
+};
 
 interface DocumentManagerProps {
   refreshTrigger: number;
-  onDocumentsChange: (count: number) => void;
+  onReadyChange: (ready: number) => void;
 }
 
-export default function DocumentManager({
-  refreshTrigger,
-  onDocumentsChange,
-}: DocumentManagerProps) {
+export default function DocumentManager({ refreshTrigger, onReadyChange }: DocumentManagerProps) {
   const [documents, setDocuments] = useState<Document[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const loadDocuments = useCallback(async () => {
-    setIsLoading(true);
+  const refresh = useCallback(async () => {
     try {
       const docs = await fetchDocuments();
       setDocuments(docs);
-      const total = docs.reduce((sum, d) => sum + d.chunk_count, 0);
-      onDocumentsChange(total);
+      setError(null);
+      onReadyChange(docs.filter((d) => d.status === "ready").length);
     } catch (err) {
-      console.error("Failed to load documents:", err);
-    } finally {
-      setIsLoading(false);
+      setError((err as Error).message);
     }
-  }, [onDocumentsChange]);
+  }, [onReadyChange]);
 
-  // Poll for status updates if any document is processing
+  const loadDocuments = useCallback(async () => {
+    setIsLoading(true);
+    await refresh();
+    setIsLoading(false);
+  }, [refresh]);
+
+  // Poll while the worker still has something to do.
+  const isWorking = documents.some((d) => d.status === "pending" || d.status === "processing");
   useEffect(() => {
-    const hasProcessing = documents.some((d) => d.status === "processing");
-    if (!hasProcessing) return;
-
-    const intervalId = setInterval(() => {
-      fetchDocuments().then((docs) => {
-        setDocuments(docs);
-        const total = docs.reduce((sum, d) => sum + d.chunk_count, 0);
-        onDocumentsChange(total);
-      }).catch(console.error);
-    }, 2000); // poll every 2 seconds
-
+    if (!isWorking) return;
+    const intervalId = setInterval(refresh, 2000);
     return () => clearInterval(intervalId);
-  }, [documents, onDocumentsChange]);
+  }, [isWorking, refresh]);
 
   useEffect(() => {
     // Fetching on mount is the point of this effect.
@@ -55,29 +64,16 @@ export default function DocumentManager({
     loadDocuments();
   }, [loadDocuments, refreshTrigger]);
 
-  const handleDelete = async (docId: string) => {
-    setDeletingId(docId);
+  const change = async (id: string, action: (id: string) => Promise<void>) => {
+    setBusyId(id);
     try {
-      await deleteDocument(docId);
-      setDocuments((prev) => prev.filter((d) => d.doc_id !== docId));
-      const remaining = documents.filter((d) => d.doc_id !== docId);
-      const total = remaining.reduce((sum, d) => sum + d.chunk_count, 0);
-      onDocumentsChange(total);
+      await action(id);
+      await refresh();
     } catch (err) {
-      console.error("Delete failed:", err);
+      setError((err as Error).message);
     } finally {
-      setDeletingId(null);
+      setBusyId(null);
     }
-  };
-
-  const formatDate = (iso?: string) => {
-    if (!iso) return null;
-    return new Date(iso).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
   };
 
   return (
@@ -106,6 +102,10 @@ export default function DocumentManager({
         </div>
       </div>
 
+      {error && (
+        <p role="alert" className="text-xs text-[var(--error)]">{error}</p>
+      )}
+
       {/* Document List */}
       {documents.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 px-4 text-center border border-dashed border-[var(--border-subtle)] rounded-xl bg-[rgba(255,255,255,0.01)]">
@@ -119,7 +119,7 @@ export default function DocumentManager({
         <ul className="space-y-2.5 max-h-72 overflow-y-auto pr-1 pb-1">
           {documents.map((doc) => (
             <li
-              key={doc.doc_id}
+              key={doc.id}
               className="flex items-start gap-3 p-3.5 rounded-xl bg-[rgba(255,255,255,0.02)] border border-[var(--border-subtle)] hover:border-[var(--border-medium)] hover:bg-[rgba(255,255,255,0.04)] transition-all group shadow-sm hover:shadow-md relative overflow-hidden"
             >
               <div className="absolute left-0 top-0 bottom-0 w-1 bg-[var(--accent-gradient)] opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -142,40 +142,41 @@ export default function DocumentManager({
                   {doc.name}
                 </p>
                 <div className="flex items-center gap-2 mt-1">
-                  {doc.status === "processing" ? (
+                  {doc.status === "pending" || doc.status === "processing" ? (
                     <span className="text-[11px] font-medium text-[var(--accent-primary)] bg-[rgba(46,91,255,0.1)] px-1.5 py-0.5 rounded tracking-wider flex items-center gap-1">
-                      <Loader2 size={10} className="animate-spin" /> PROCESSING
+                      <Loader2 size={10} className="animate-spin" />
+                      {doc.status === "pending" ? "WAITING" : "PROCESSING"}
                     </span>
                   ) : doc.status === "failed" ? (
-                    <span className="text-[11px] font-medium text-[var(--error)] bg-[rgba(255,180,171,0.1)] px-1.5 py-0.5 rounded tracking-wider">
-                      FAILED
-                    </span>
+                    <button
+                      className="text-[11px] font-medium text-[var(--error)] bg-[rgba(255,180,171,0.1)] px-1.5 py-0.5 rounded tracking-wider flex items-center gap-1"
+                      onClick={() => change(doc.id, retryDocument)}
+                      disabled={busyId === doc.id}
+                    >
+                      <RotateCcw size={10} /> FAILED, RETRY
+                    </button>
                   ) : (
                     <span className="text-[11px] font-medium text-[var(--success)] bg-[rgba(52,211,153,0.1)] px-1.5 py-0.5 rounded uppercase tracking-wider">
-                      {doc.chunk_count} {doc.chunk_count === 1 ? 'CHUNK' : 'CHUNKS'}
+                      {doc.page_count ? `${doc.page_count} ${doc.page_count === 1 ? "page" : "pages"}` : "Ready"}
                     </span>
                   )}
-                  {doc.uploaded_at && (
-                    <>
-                      <span className="text-[var(--border-medium)]">·</span>
-                      <span className="text-[11px] text-[var(--text-muted)] flex items-center gap-1 font-medium tracking-wide">
-                        <Clock size={10} />
-                        {formatDate(doc.uploaded_at)}
-                      </span>
-                    </>
-                  )}
                 </div>
+                {doc.status === "failed" && (
+                  <p className="text-[11px] mt-1 text-[var(--text-muted)]">
+                    {FAILURES[doc.error_code ?? ""] ?? "Something went wrong on the server."}
+                  </p>
+                )}
               </div>
 
               {/* Delete */}
               <button
-                id={`delete-doc-${doc.doc_id}`}
-                className="btn-danger opacity-0 group-hover:opacity-100 transition-all p-2 rounded-lg mt-0.5 bg-[rgba(248,113,113,0.1)] border-transparent hover:border-[rgba(248,113,113,0.3)] hover:bg-[rgba(248,113,113,0.15)]"
-                onClick={() => handleDelete(doc.doc_id)}
-                disabled={deletingId === doc.doc_id}
+                id={`delete-doc-${doc.id}`}
+                className="btn-danger opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-all p-2 rounded-lg mt-0.5 bg-[rgba(248,113,113,0.1)] border-transparent hover:border-[rgba(248,113,113,0.3)] hover:bg-[rgba(248,113,113,0.15)]"
+                onClick={() => change(doc.id, deleteDocument)}
+                disabled={busyId === doc.id}
                 title="Delete document"
               >
-                {deletingId === doc.doc_id ? (
+                {busyId === doc.id ? (
                   <div className="spinner w-3.5 h-3.5 border-t-[var(--error)]" />
                 ) : (
                   <Trash2 size={14} className="text-[var(--error)]" />
@@ -184,16 +185,6 @@ export default function DocumentManager({
             </li>
           ))}
         </ul>
-      )}
-
-      {/* Aggregate stats */}
-      {documents.length > 0 && (
-        <div className="border-t border-[var(--border-subtle)] pt-4 mt-1 flex items-center justify-between text-xs text-[var(--text-muted)] font-medium tracking-wide">
-          <span>{documents.length} SOURCE{documents.length > 1 ? "S" : ""} INDEXED</span>
-          <span className="text-[var(--accent-primary)]">
-            {documents.reduce((s, d) => s + d.chunk_count, 0)} TOTAL CHUNKS
-          </span>
-        </div>
       )}
     </div>
   );

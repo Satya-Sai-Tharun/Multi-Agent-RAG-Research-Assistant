@@ -1,0 +1,8 @@
+# Only what the Rust build needs. New files stay out of the image unless listed.
+*
+!.cargo
+!.sqlx
+!Cargo.toml
+!Cargo.lock
+!crates
+!migrations

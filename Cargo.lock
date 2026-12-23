@@ -2372,6 +2372,7 @@ dependencies = [
  "anyhow",
  "argon2",
  "axum",
+ "futures-util",
  "html2text",
  "http-body-util",
  "pdf_oxide",

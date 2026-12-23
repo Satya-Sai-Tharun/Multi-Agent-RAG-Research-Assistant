@@ -1,136 +1,87 @@
 # Multi-Agent RAG Research Assistant
 
-Upload PDFs or web pages, ask questions, and get answers that point to their sources. Runs against local models through [Ollama](https://ollama.com), so documents can stay on your machine. Open source and self-hosted.
+Upload PDFs or web pages, ask questions, and get answers that link to the exact page they came from. It works with local models through [Ollama](https://ollama.com), so documents can stay on your machine. Open source and self-hosted.
 
-> **Status: prototype, being rewritten in Rust.** What runs today is a Python backend and a Next.js frontend. It has **no login and no access control**: run it on your own machine only, and do not expose it to a network. The Rust version is designed but not started.
+> **Status: under development, no release yet.** The server is written in Rust and replaced the Python prototype. It has accounts and keeps each workspace's data separate, but there is no upgrade guide, backup guide or rate limiting yet. Until the first release a database may have to be recreated.
 
 | Document | Read it for |
 |---|---|
-| [`ARCHITECTURE.md`](./ARCHITECTURE.md) | Known limitations and the target design |
-| [`AI_IMPLEMENTATION_PLAN.md`](./AI_IMPLEMENTATION_PLAN.md) | How the move to Rust works |
+| [`ARCHITECTURE.md`](./ARCHITECTURE.md) | How it works and what is missing |
+| [`evals/README.md`](./evals/README.md) | Measured answer quality |
 | [`ROADMAP.md`](./ROADMAP.md) | Current stage and what is next |
-| [`AGENTS.md`](./AGENTS.md) | Contributing rules |
-
----
-
-## How it works today
-
-```
-Next.js  ──►  FastAPI  ──►  Planner ──► Retriever ──► Synthesizer
-                               │            │              │
-                               └────────── Ollama ─────────┘
-                                            │
-                               in-memory index, saved to a file
-```
-
-1. **Ingestion** extracts text from a PDF or URL, splits it into chunks and embeds them.
-2. **Planner** splits a complex question into up to three searches.
-3. **Retriever** combines vector similarity with TF-IDF keyword matching.
-4. **Synthesizer** streams an answer based on the retrieved chunks.
-
-| | Today | Target |
-|---|---|---|
-| Backend | Python 3.12, FastAPI, LangGraph | Rust, axum |
-| Frontend | Next.js 16, TypeScript, Tailwind | Rust, Leptos (WebAssembly) |
-| Storage | In-memory NumPy index and pickle file | Postgres with pgvector |
-| Models | Ollama | Ollama, LM Studio or OpenAI |
-| Accounts | None | Tenants with row-level security |
+| [`AI_IMPLEMENTATION_PLAN.md`](./AI_IMPLEMENTATION_PLAN.md) | The move to Rust |
+| [`AGENTS.md`](./AGENTS.md) | Contributing rules, commands and tests |
 
 ---
 
 ## Run it
 
-You need Python 3.12, Node.js 20.9 or newer, and Ollama running.
+You need Docker, and Ollama running on the same machine.
 
 **1. Models**
 
 ```bash
 ollama pull llama3.2:3b         # answers
-ollama pull llama3.2:1b         # planning
-ollama pull nomic-embed-text    # embeddings
+ollama pull nomic-embed-text    # search
 ```
 
-**2. Backend**
+**2. Passwords**
 
 ```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate       # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
+cp .env.example .env
 ```
 
-The API is at <http://localhost:8000>, with interactive docs at `/docs`.
+Set the three passwords in `.env`. Each must be different and use only letters and digits, for example from `openssl rand -hex 24`.
 
-**3. Frontend**, in a second terminal
+**3. Start**
 
 ```bash
-cd frontend
-npm ci
-npm run dev
+docker compose up --build -d
 ```
 
-Open <http://localhost:3000>. To use another API address, set `NEXT_PUBLIC_API_URL` in `frontend/.env.local`.
+The first build takes several minutes. Then open <http://localhost:3000> and create the owner account. **Whoever opens a new server first can claim it,** so do this before letting anyone else reach it.
 
-**Docker:** with Ollama running on the host, `docker compose up --build` starts both parts.
+On Linux, Ollama listens only on `127.0.0.1` by default, which containers cannot reach. Set `OLLAMA_HOST` to an address they can, and keep that port closed to other machines.
 
-### Settings
+### Reaching it from other machines
 
-The defaults work without a file. To change them, create `backend/.env`:
+Port 3000 is open only to the machine it runs on. Put a reverse proxy with TLS in front of it and set `RAG_PUBLIC_URL` in `.env` to its `https://` address. Plain HTTP works only on `localhost`, because browsers do not send the session cookie otherwise.
 
-```env
-OLLAMA_BASE_URL=http://localhost:11434
-LLM_MODEL=llama3.2:3b
-PLANNER_MODEL=llama3.2:1b
-EMBEDDING_MODEL=nomic-embed-text
-CHUNK_SIZE=500        # characters
-CHUNK_OVERLAP=50      # characters
-TOP_K=8
-```
+### Other models
 
-`backend/.env.example` describes the unfinished `backend/app/` scaffold, not the running server, and some defaults differ. After changing `EMBEDDING_MODEL`, delete `backend/chroma_db/` and upload your documents again.
+Any server with an OpenAI-compatible API works; the settings are in [`.env.example`](./.env.example). With a hosted model, your questions and excerpts of your documents are sent to its provider, and the app says so at the top of the page.
+
+`RAG_CONTEXT_TOKENS` must match the context length your model server uses. Ollama silently cuts off longer prompts. The embedding model must produce 768 dimensions; after changing it, delete your documents and upload them again.
 
 ---
 
-## API
+## How it works
 
-| Method | Path | Purpose |
-|---|---|---|
-| `GET` | `/api/health` | Server and Ollama status |
-| `POST` | `/api/upload` | Upload a PDF |
-| `POST` | `/api/upload/url` | Add a web page |
-| `POST` | `/api/query` | Ask a question; streams by default |
-| `GET` | `/api/documents` | List documents |
-| `GET` | `/api/documents/{doc_id}/status` | Ingestion status |
-| `DELETE` | `/api/documents/{doc_id}` | Remove a document from the index |
+1. **Ingestion:** a worker extracts the text page by page, splits it into chunks and stores them with their embeddings in Postgres.
+2. **Search:** each question runs as a vector search and a keyword search, and the two rankings are merged.
+3. **Answer:** the model gets only the best passages and must name one after each statement. References to passages that do not exist are removed.
+4. **Check:** each citation shows the quoted text and opens the PDF at that page. An answer without any source is marked as unreliable.
+
+| Part | Built with |
+|---|---|
+| Server and worker | Rust, axum, sqlx |
+| Storage | Postgres 17 with pgvector; files on disk |
+| Web app | Next.js 16; a Rust version is [planned](./ROADMAP.md) |
 
 ---
 
-## Known problems
+## Limits
 
-The ones you are most likely to meet:
-
-- **Restarting the backend empties the document list,** although the content stays searchable.
-- **A scanned or damaged PDF shows as ready with 0 chunks.** There is no OCR.
-- **Listed sources are everything retrieved,** not only what the answer used. Check them.
-- **Deleting a document leaves the uploaded file** in `backend/uploads/`.
+- **A citation shows where to look, not that the answer is right.** The server checks that the passage exists, not that it supports the sentence.
+- **No OCR.** Scanned pages fail with a message saying no text was found.
+- **English works best.** Keyword search is set up for English, and Telugu text could not be extracted in [our tests](./evals/extraction.md).
+- **PDF, web pages and plain text by link only.** Uploads must be PDFs of up to 50 MB.
+- **One user per server for now.** There are no invitations yet.
 
 The full list is in [ARCHITECTURE.md §1](./ARCHITECTURE.md#1-limitations-today).
 
 ---
 
-## Tests
-
-```bash
-cd backend
-pip install -r requirements-dev.txt
-pytest tests -q
-```
-
-These cover helpers, configuration and model providers. They do not cover the full question-answering path.
-
----
-
 ## Licence
 
-[Apache-2.0](./LICENSE). The Python prototype depends on PyMuPDF, which is AGPL-3.0 or commercial, so distributing the two together, for example as a Docker image, must meet AGPL terms. See the [implementation plan](./AI_IMPLEMENTATION_PLAN.md#8-licence).
+[Apache-2.0](./LICENSE).

@@ -56,7 +56,8 @@
 }
 
 /* ─── Reset & Base ────────────────────────────────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* No `* { margin: 0 }` here: Tailwind resets already, and a rule outside its layers
+   overrides every spacing class. */
 
 html { scroll-behavior: smooth; height: 100%; }
 
