@@ -3,6 +3,7 @@ mod auth;
 mod documents;
 #[cfg(test)]
 mod tests;
+pub mod web;
 
 use std::sync::Arc;
 
@@ -12,7 +13,7 @@ use axum::{
     http::{HeaderName, HeaderValue, Method, header},
     middleware::{self, Next},
     response::{IntoResponse, Response},
-    routing::{delete, get, post},
+    routing::{any, delete, get, post},
 };
 use serde_json::json;
 use tokio::sync::Semaphore;
@@ -36,8 +37,8 @@ pub struct AppState {
     pub origin: Arc<str>,
 }
 
-pub fn router(state: AppState) -> Router {
-    Router::new()
+pub fn router(state: AppState, web: Option<Router>) -> Router {
+    let router = Router::new()
         .route("/api/setup", get(auth::setup_needed).post(auth::set_up))
         .route("/api/login", post(auth::log_in))
         .route("/api/logout", post(auth::log_out))
@@ -60,10 +61,14 @@ pub fn router(state: AppState) -> Router {
         .route("/api/messages/{id}/trace", get(ask::trace))
         .route("/health/live", get(|| async { "ok" }))
         .route("/health/ready", get(ready))
-        .fallback(|| async { AppError::NotFound })
-        .layer(middleware::from_fn_with_state(state.clone(), check_origin))
-        .layer(middleware::from_fn(request_context))
-        .with_state(state)
+        .route("/api/{*path}", any(|| async { AppError::NotFound }));
+    match web {
+        Some(web) => router.fallback_service(web),
+        None => router.fallback(|| async { AppError::NotFound }),
+    }
+    .layer(middleware::from_fn_with_state(state.clone(), check_origin))
+    .layer(middleware::from_fn(request_context))
+    .with_state(state)
 }
 
 /// Which model answers, whether it can be reached, and whether questions and excerpts

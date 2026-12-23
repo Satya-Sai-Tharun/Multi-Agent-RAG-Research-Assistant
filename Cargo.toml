@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/server"]
+members = ["crates/server", "crates/web"]
 
 [workspace.package]
 edition = "2024"
@@ -20,3 +20,12 @@ opt-level = 3
 
 [profile.dev.package.blake2]
 opt-level = 3
+
+# For crates/web: the browser downloads it, so size matters more than speed.
+[profile.web]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"

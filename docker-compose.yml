@@ -9,7 +9,7 @@ x-rag: &rag
   environment: &rag-env
     RAG_APP_DATABASE_URL: postgres://rag_app:${RAG_APP_PASSWORD:?copy .env.example to .env}@postgres/rag
     RAG_SYSTEM_DATABASE_URL: postgres://rag_system:${RAG_SYSTEM_PASSWORD:?copy .env.example to .env}@postgres/rag
-    RAG_PUBLIC_URL: ${RAG_PUBLIC_URL:-http://localhost:3000}
+    RAG_PUBLIC_URL: ${RAG_PUBLIC_URL:-http://localhost:8080}
     RAG_MODEL_URL: ${RAG_MODEL_URL:-http://host.docker.internal:11434/v1}
     RAG_MODEL_API_KEY: ${RAG_MODEL_API_KEY:-}
     RAG_CHAT_MODEL: ${RAG_CHAT_MODEL:-llama3.2:3b}
@@ -51,19 +51,13 @@ services:
   server:
     <<: *rag
     command: serve
+    ports:
+      # Only this machine. For other machines put a TLS reverse proxy in front.
+      - "127.0.0.1:8080:8080"
 
   worker:
     <<: *rag
     command: worker
-
-  frontend:
-    build: ./frontend
-    ports:
-      # Only this machine. For other machines put a TLS reverse proxy in front.
-      - "127.0.0.1:3000:3000"
-    restart: unless-stopped
-    depends_on:
-      - server
 
 volumes:
   database:

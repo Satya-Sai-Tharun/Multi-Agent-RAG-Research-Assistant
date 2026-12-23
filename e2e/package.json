@@ -1,0 +1,7 @@
+{
+  "name": "e2e",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test --test-timeout=240000 test.mjs" },
+  "dependencies": { "pg": "^8.16.0", "playwright": "^1.50.0" }
+}

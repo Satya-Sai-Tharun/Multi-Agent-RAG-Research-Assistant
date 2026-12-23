@@ -53,11 +53,12 @@ async fn serve(config: ServeConfig) -> Result<()> {
         files: providers::files::Files::open(config.data_dir).await?,
         origin: config.origin.into(),
     };
+    let web = api::web::router(&config.web_dir)?;
     let listener = tokio::net::TcpListener::bind(config.listen)
         .await
         .with_context(|| format!("cannot listen on {}", config.listen))?;
     tracing::info!(address = %config.listen, "listening");
-    axum::serve(listener, api::router(state))
+    axum::serve(listener, api::router(state, web))
         .with_graceful_shutdown(async {
             // If the handler cannot be installed, keep serving instead of stopping at once.
             if tokio::signal::ctrl_c().await.is_err() {

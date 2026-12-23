@@ -2,7 +2,7 @@
 
 Upload PDFs or web pages, ask questions, and get answers that link to the exact page they came from. It works with local models through [Ollama](https://ollama.com), so documents can stay on your machine. Open source and self-hosted.
 
-> **Status: under development, no release yet.** The server is written in Rust and replaced the Python prototype. It has accounts and keeps each workspace's data separate, but there is no upgrade guide, backup guide or rate limiting yet. Until the first release a database may have to be recreated.
+> **Status: under development, no release yet.** It is written entirely in Rust and replaced a Python and Next.js prototype. It has accounts and keeps each workspace's data separate, but there is no upgrade guide, backup guide or rate limiting yet. Until the first release a database may have to be recreated.
 
 | Document | Read it for |
 |---|---|
@@ -39,13 +39,13 @@ Set the three passwords in `.env`. Each must be different and use only letters a
 docker compose up --build -d
 ```
 
-The first build takes several minutes. Then open <http://localhost:3000> and create the owner account. **Whoever opens a new server first can claim it,** so do this before letting anyone else reach it.
+The first build takes several minutes. Then open <http://localhost:8080> and create the owner account. **Whoever opens a new server first can claim it,** so do this before letting anyone else reach it.
 
 On Linux, Ollama listens only on `127.0.0.1` by default, which containers cannot reach. Set `OLLAMA_HOST` to an address they can, and keep that port closed to other machines.
 
 ### Reaching it from other machines
 
-Port 3000 is open only to the machine it runs on. Put a reverse proxy with TLS in front of it and set `RAG_PUBLIC_URL` in `.env` to its `https://` address. Plain HTTP works only on `localhost`, because browsers do not send the session cookie otherwise.
+Port 8080 is open only to the machine it runs on. Put a reverse proxy with TLS in front of it and set `RAG_PUBLIC_URL` in `.env` to its `https://` address. Plain HTTP works only on `localhost`, because browsers do not send the session cookie otherwise.
 
 ### Other models
 
@@ -66,7 +66,7 @@ Any server with an OpenAI-compatible API works; the settings are in [`.env.examp
 |---|---|
 | Server and worker | Rust, axum, sqlx |
 | Storage | Postgres 17 with pgvector; files on disk |
-| Web app | Next.js 16; a Rust version is [planned](./ROADMAP.md) |
+| Web app | Rust, Leptos (WebAssembly), served by the same program |
 
 ---
 

@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("./src");
 
 /* ═══════════════════════════════════════════════════════════════════════════
    Stitch "Obsidian Research" Design System
@@ -7,7 +7,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 :root {
-  --font-inter: "Inter", system-ui, sans-serif;
+  --font-inter: "Inter", system-ui, sans-serif;  /* the reader's own copy; nothing is downloaded */
 
   /* ── Surface Hierarchy (Stitch tonal layers, no hard borders) ─────────── */
   --bg-primary:      #131314;  /* surface / background */
@@ -87,21 +87,6 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-primary);
 }
 
-/* ─── Surface Layers ─────────────────────────────────────────────────────── */
-.surface-0 { background: var(--bg-primary); }
-.surface-1 { background: var(--bg-secondary); }
-.surface-2 { background: var(--bg-card); }
-.surface-3 { background: var(--bg-card-high); }
-
-/* ─── Glass Panel (overlays, floating modals — Level 2) ──────────────────── */
-.glass-panel {
-  background: rgba(32, 31, 32, 0.80);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-sm);
-}
-
 /* ─── Cards (Level 1 — tonal only, no shadow) ───────────────────────────── */
 .glass-card {
   background: var(--bg-card);
@@ -125,14 +110,6 @@ h1, h2, h3, h4, h5, h6 {
 .floating-input:focus-within {
   border-color: rgba(46, 91, 255, 0.50);
   box-shadow: 0 0 0 3px rgba(46, 91, 255, 0.12), var(--shadow-md);
-}
-
-/* ─── Gradient Text ───────────────────────────────────────────────────────── */
-.gradient-text {
-  background: var(--accent-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
 }
 
 /* ─── Buttons ─────────────────────────────────────────────────────────────── */
@@ -266,21 +243,6 @@ h1, h2, h3, h4, h5, h6 {
 .badge-error   { background: rgba(255,180,171,0.10); color: var(--error);   border: 1px solid rgba(255,180,171,0.20); }
 .badge-info    { background: rgba(184,195,255,0.10); color: var(--accent-primary); border: 1px solid rgba(184,195,255,0.20); }
 
-/* ─── Status Pip (Stitch 8px circle indicator) ───────────────────────────── */
-.dot-pulse {
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  background: var(--success);
-  box-shadow: 0 0 8px var(--success);
-  animation: pulse-dot 2.5s ease-in-out infinite;
-}
-.dot-offline { background: var(--error); box-shadow: none; animation: none; }
-
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50%       { opacity: 0.55; transform: scale(0.8); }
-}
-
 /* ─── Spinner ─────────────────────────────────────────────────────────────── */
 .spinner {
   width: 18px; height: 18px;
@@ -365,19 +327,33 @@ h1, h2, h3, h4, h5, h6 {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-@keyframes slideInLeft {
-  from { opacity: 0; transform: translateX(-12px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-
 .animate-in   { animation: slideUpFade 0.35s cubic-bezier(0.16,1,0.3,1) forwards; }
-.animate-left { animation: slideInLeft 0.30s cubic-bezier(0.16,1,0.3,1) forwards; }
-
 /* ─── Utility ─────────────────────────────────────────────────────────────── */
 .divider { height: 1px; background: var(--border-subtle); margin: 12px 0; }
-.truncate-2 {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+
+:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* The box around the question shows the focus itself. */
+.floating-input textarea:focus-visible { outline: none; }
+
+/* ─── Chat log ────────────────────────────────────────────────────────────── */
+/* Reversed, so the browser keeps the end in view while an answer grows, and stops doing
+   so once the reader scrolls up. */
+.chat-log { display: flex; flex-direction: column-reverse; overflow-y: auto; }
+.chat-log > * { margin-bottom: auto; width: 100%; }
+
+/* ─── Rendered answers ────────────────────────────────────────────────────── */
+.answer { overflow-wrap: anywhere; }
+.answer p, .answer ul, .answer ol, .answer pre, .answer table, .answer blockquote { margin: 0 0 0.75em; }
+.answer h1, .answer h2, .answer h3, .answer h4 { margin: 1em 0 0.5em; font-size: 1.1em; }
+.answer ul { list-style: disc; padding-left: 1.5em; }
+.answer ol { list-style: decimal; padding-left: 1.5em; }
+.answer a { color: var(--accent-primary); text-decoration: underline; }
+.answer pre { background: var(--bg-input); padding: 0.75em 1em; border-radius: var(--radius-xs); overflow-x: auto; }
+.answer code { font-size: 0.9em; }
+.answer th, .answer td { border: 1px solid var(--border-medium); padding: 0.25em 0.75em; text-align: left; }
+.answer blockquote { border-left: 2px solid var(--border-accent); padding-left: 1em; color: var(--text-secondary); }

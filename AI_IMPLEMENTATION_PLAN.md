@@ -11,12 +11,11 @@ This replaces the earlier plan in this file, which called for ChromaDB + FAISS, 
 | Was | Becomes | State |
 |---|---|---|
 | Python backend | `crates/server` | Done |
-| TypeScript/Next.js frontend, `frontend/` | `crates/web` | Stage 4, starts with a gate |
-| Types duplicated in Python and TypeScript | `crates/api-types` | Stage 4 |
+| TypeScript/Next.js frontend | `crates/web` | Done |
 
 **What Rust will and will not fix.** Most of the prototype's faults were design faults and would have survived a line-by-line translation. The rewrite fixes them because it changes the design. Answer latency is mostly model time: it fell because each question now needs one chat call instead of several, not because of the language.
 
-**Main costs:** two unfamiliar stacks if the team is new to Rust, slower builds, a smaller UI ecosystem, and weaker PDF tooling than Python's. Stage 4 therefore begins with a gate that can change the plan, as stage 2 did.
+**Main costs:** two unfamiliar stacks if the team is new to Rust, slower builds, a smaller UI ecosystem, and weaker PDF tooling than Python's. Stages 2 and 4 therefore began with a gate that could have changed the plan.
 
 ---
 
@@ -32,7 +31,6 @@ There were no production users (confirmed 2026-12-22), so the cutover in stage 3
 
 Rules during migration:
 
-- Next.js stays as the client until stage 4. It is also the fallback if Leptos fails its gate.
 - Each stage deletes what it replaces, in the same stage.
 
 ---
@@ -71,24 +69,24 @@ Baseline, foundation, ingestion, then query and cutover. The tasks are in the [r
 
 ### Stage 4: Leptos frontend
 
-**Gate 4, spike.** Build only the chat screen: stream a long answer, render Markdown, open a citation, cancel midway.
+**Gate 4, spike: passed on 2026-12-23.** The chat screen alone was built in Leptos and compared with the Next.js app: same server, a stub model that streams 20 paragraphs, Chromium with the CPU slowed 4 times, three answers in one conversation.
 
-- **Pass if** typing and scrolling stay smooth during streaming, keyboard and screen-reader use work, and the compressed download is acceptable. Record the size next to the current Next.js build.
-- **If it fails,** keep Next.js and stop here. The backend is unaffected, because both clients use the same API.
-
-Then port in this order:
-
-| From | To | Change |
+| | Leptos spike | Next.js app |
 |---|---|---|
-| `lib/api.ts` | `api-types` + `web/src/api.rs` | One stream reader, with cancel and timeout |
-| `lib/store.ts` | server data + signals | No chat history in `localStorage` |
-| `StatusBar.tsx` | `status_bar.rs` | Shows local or hosted model |
-| `Upload.tsx`, `DocumentManager.tsx` | `documents/` | Failure reasons, retry |
-| `Chat.tsx` | `chat/` | Split into list, message, composer, citation, progress |
-| `page.tsx` | routes | Conversation ID in the URL |
-| `globals.css` | reused | Keep the design; this is a port, not a redesign |
+| Download, brotli | 146 KB | 164 KB |
+| Usable after | 416 ms | 842 ms |
+| Main thread busy while streaming | 31 to 56% | 94 to 98% |
+| Frame gap, p95 / worst | 19 / 65 ms | 29 to 48 / 217 ms |
 
-A browser test covers sign in → upload → ask → open the citation. Then delete `frontend/`.
+Typing during a stream, stopping by keyboard, opening a citation and one announcement per answer for screen readers all worked; no real screen reader was used. Markdown is rendered without raw HTML or images.
+
+**The complete app, measured the same way:** 214 KB, usable after 384 ms, main thread busy 44 to 62%, frame gap p95 19 ms. So the download ended up larger than the 164 KB of Next.js, and everything else stayed better. Much of the Next.js cost is that it renders every message again for each token, which could be fixed there too. All numbers are from one machine and one run.
+
+The other screens followed with the same design. Differences from the plan:
+
+- **No `api-types` crate.** The web app repeats about ten small types in `api.rs`, and the browser test fails if they drift apart. Share them when that stops being enough.
+- **No router.** The conversation ID is the part after `#` in the address.
+- **No Node.js at runtime.** It is only needed to run the browser test.
 
 ### Stage 5: Answer quality
 
@@ -122,7 +120,6 @@ Written for people running their own copy: install and upgrade guide, TLS setup,
 
 | Risk | Early signal | Response |
 |---|---|---|
-| Leptos slows UI work | Gate 4 | Keep Next.js |
 | Rewrite stalls with two systems alive | A stage ends without deleting anything | Stop new work until the deletion happens |
 | Quality drops unnoticed | Golden set | The change is not merged |
 | Prompts tuned for one model fail on another | Eval run per supported model | Publish results per model |
@@ -132,7 +129,7 @@ Written for people running their own copy: install and upgrade guide, TLS setup,
 ## 7. Next tasks
 
 1. Ask GitHub Support to remove the old pull request commits.
-2. Stage 4, gate 4. Needs `rustup target add wasm32-unknown-unknown` and `cargo install trunk`.
+2. Stage 5. Start with more and harder questions: at 0.975 to 1.000 the current golden set can hardly show an improvement.
 
 ---
 

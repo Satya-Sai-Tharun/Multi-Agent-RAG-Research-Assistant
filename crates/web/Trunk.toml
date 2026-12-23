@@ -1,0 +1,9 @@
+[tools]
+tailwindcss = "4.2.4"
+
+# `trunk serve` for development. Set RAG_PUBLIC_URL=http://localhost:3000 for the server.
+[serve]
+port = 3000
+
+[[proxy]]
+backend = "http://localhost:8080/api"
